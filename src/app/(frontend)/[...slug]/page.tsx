@@ -38,6 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonical = abs(path) + (page > 1 ? `?page=${page - 1}` : '')
   const a = archive(path)
   if (a) return { title: `Parenting blog posts from ${a[2] ? MONTHS[Number(a[2]) - 1] + ' ' : ''}${a[1]}${suffix}`, alternates: { canonical } }
+  if (path.startsWith('articles/topic/')) { const c = await resolvePath(path.slice('articles/topic/'.length)); return c && c.type === 'category' ? { title: `Articles on ${c.doc.name.toLowerCase()}${suffix}`, alternates: { canonical } } : {} }
   if (fixed[path]) return { title: fixed[path].title + suffix, description: fixed[path].description, alternates: { canonical } }
   const r = await resolvePath(path)
   if (!r || r.type === 'redirect') return {}
@@ -51,11 +52,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function Page({ params }: Props) {
+export default async function Page({ params }: Props): Promise<React.ReactElement> {
   const { path, page } = parse((await params).slug)
   const a = archive(path)
   if (a) return <BlogArchive year={a[1]} month={a[2]} page={page} path={path} />
   if (path === 'articles') return <BlogIndex page={page} />
+  if (path.startsWith('articles/topic/')) return <BlogTopic catPath={path.slice('articles/topic/'.length)} page={page} path={path} />
   if (path === 'experts') return <ExpertsIndex />
   if (path === 'experts/glossary') return <ExpertsAZ />
   if (path === 'playlists') return <PlaylistsIndex />
@@ -67,7 +69,7 @@ export default async function Page({ params }: Props) {
     if (path === 'forum') return <><h1>Parent to Parent</h1><p className="notice">The Parent to Parent forum has been retired. Thousands of expert videos and articles answer the same questions: use the search above or <Link href="/all-parents">browse by topic</Link>.</p></>
     const kinds: Record<string, string> = { press: 'press', cartoons: 'cartoon', 'top-products': 'top-product', livetv: 'livetv' }
     if (kinds[path]) return <PagesIndex kind={kinds[path]} path={path} page={page} />
-    notFound()
+    return notFound()
   }
   switch (r.type) {
     case 'video': return <VideoPage v={r.doc} />
@@ -81,14 +83,16 @@ export default async function Page({ params }: Props) {
   }
 }
 
-async function legacyId(kind: string, id: number) {
+async function legacyId(kind: string, id: number): Promise<never> {
   const p = await db()
   const cols: [any, string][] = kind === 'node' ? [['videos', 'legacyNid'], ['posts', 'legacyNid'], ['articles', 'legacyNid'], ['experts', 'legacyNid'], ['pages', 'legacyNid'], ['playlists', 'legacyNid']] : [['categories', 'legacyTid'], ['expert-categories', 'legacyTid']]
   for (const [collection, field] of cols) {
     const r = await p.find({ collection, where: { [field]: { equals: id } }, limit: 1, depth: 0, select: { path: true } as any })
-    if (r.docs[0]) permanentRedirect(href((r.docs[0] as any).path))
+    if (r.docs[0]) return permanentRedirect(href((r.docs[0] as any).path))
   }
-  notFound()
+  const red = await p.find({ collection: 'redirects', where: { from: { equals: `${kind}/${id}` } }, limit: 1, depth: 0 })
+  if (red.docs[0]) return permanentRedirect(href((red.docs[0] as any).to))
+  return notFound()
 }
 
 const crumbsFor = async (catId?: number | null) => {
@@ -163,7 +167,7 @@ async function CategoryPage({ c, page }: { c: any; page: number }) {
       )}
       {topic && topic.subtopics.length > 0 && page === 1 && (<div className="directory"><section><ul>{topic.subtopics.map((s: any) => <li key={s.id}><Link href={href(s.path)}>{s.name}</Link></li>)}</ul></section></div>)}
       {videos && (<><h2>Videos</h2><VideoGrid videos={videos.docs} /><Pagination base={c.path} page={page} totalPages={videos.totalPages} /></>)}
-      {page === 1 && posts.docs.length + articles.docs.length > 0 && (<><h2>Articles on {c.name.toLowerCase()}</h2><PostList posts={[...articles.docs, ...posts.docs]} /></>)}
+      {page === 1 && posts.docs.length + articles.docs.length > 0 && (<><h2>Articles on {c.name.toLowerCase()}</h2><PostList posts={[...articles.docs, ...posts.docs]} />{posts.totalDocs > posts.docs.length && <p><Link href={`/articles/topic/${c.path}`}>All {posts.totalDocs} articles on {c.name.toLowerCase()} ›</Link></p>}</>)}
     </>
   )
 }
@@ -206,7 +210,7 @@ async function BlogSidebar() {
   const years = [...new Set(months.map((m) => m.ym.slice(0, 4)))]
   return (
     <aside>
-      <h2 style={{ marginTop: 0 }}>By topic</h2><ul>{tree.map((g: any) => <li key={g.id}><Link href={href(g.path)}>{g.name[0] + g.name.slice(1).toLowerCase()}</Link></li>)}</ul>
+      <h2 style={{ marginTop: 0 }}>By topic</h2><ul>{tree.map((g: any) => <li key={g.id}><Link href={`/articles/topic/${g.path}`}>{g.name[0] + g.name.slice(1).toLowerCase()}</Link></li>)}</ul>
       <h2>By date</h2><ul>{years.map((y) => <li key={y}><Link href={`/articles/${y}`}>{y}</Link> ({months.filter((m) => m.ym.startsWith(y)).reduce((n, m) => n + m.n, 0)})</li>)}</ul>
     </aside>
   )
@@ -214,6 +218,13 @@ async function BlogSidebar() {
 async function BlogIndex({ page }: { page: number }) {
   const posts = await list('posts', {}, { page, limit: 20, select: cardPost })
   return (<><Breadcrumb items={[{ name: 'Blog', path: 'articles' }]} /><h1>Parenting Blog</h1><div className="blog-layout"><div><PostList posts={posts.docs} /><Pagination base="articles" page={page} totalPages={posts.totalPages} /></div><BlogSidebar /></div></>)
+}
+async function BlogTopic({ catPath, page, path }: { catPath: string; page: number; path: string }) {
+  const r = await resolvePath(catPath)
+  if (!r || r.type !== 'category') return notFound()
+  const c = r.doc; const ids = await descendantIds(c.id); const crumbs = await crumbsFor(c.id)
+  const posts = await postsIn(ids, 20, page)
+  return (<><Breadcrumb items={[{ name: 'Blog', path: 'articles' }, ...crumbs.map((x: any) => ({ name: x.name, path: x.path })), { name: 'Articles', path }]} /><h1>Articles on {c.name}</h1><div className="blog-layout"><div><PostList posts={posts.docs} /><Pagination base={path} page={page} totalPages={posts.totalPages} /></div><BlogSidebar /></div></>)
 }
 async function BlogArchive({ year, month, page, path }: { year: string; month?: string; page: number; path: string }) {
   const from = new Date(Date.UTC(Number(year), month ? Number(month) - 1 : 0, 1)); const to = new Date(Date.UTC(Number(year) + (month ? 0 : 1), month ? Number(month) : 0, 1))

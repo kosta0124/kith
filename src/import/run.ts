@@ -198,7 +198,7 @@ const run: Record<string, () => Promise<void>> = {
       taken.add(from.toLowerCase()); data.push({ from, to, source: 'drupal' })
     }
     // member-made playlists are not migrated: send them to the playlists page
-    for (const r of await rows<any>(c, `select a.alias from node n join url_alias a on a.source=concat('node/',n.nid) where n.type='playlist' and n.status=1 and not ${STAFF}`)) {
+    for (const r of await rows<any>(c, `select coalesce(a.alias, concat('node/',n.nid)) alias from node n left join url_alias a on a.source=concat('node/',n.nid) where n.type='playlist' and n.status=1 and not ${STAFF}`)) {
       const from = String(r.alias).replace(/^\/+|\/+$/g, '')
       if (!live.has(from) && !taken.has(from.toLowerCase())) { taken.add(from.toLowerCase()); data.push({ from, to: 'playlists', source: 'member' }) }
     }

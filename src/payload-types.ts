@@ -259,6 +259,9 @@ export interface Expert {
  */
 export interface Media {
   id: number;
+  /**
+   * Describe the image for people who cannot see it.
+   */
   alt: string;
   updatedAt: string;
   createdAt: string;
@@ -406,9 +409,9 @@ export interface Post {
   id: number;
   title: string;
   /**
-   * Page address without the leading slash. Changing it breaks existing links.
+   * Page address without the leading slash. Leave empty on a new post: it is created from the author and title.
    */
-  path: string;
+  path?: string | null;
   author?: (number | null) | Author;
   /**
    * Byline to show instead of the author account.
@@ -464,6 +467,7 @@ export interface Post {
     description?: string | null;
     keywords?: string | null;
   };
+  createdBy?: (number | null) | User;
   /**
    * ID in the old Drupal site.
    */
@@ -504,15 +508,50 @@ export interface Author {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name?: string | null;
+  /**
+   * Contributors can write and edit their own blog posts as drafts. Editors and administrators publish.
+   */
+  role: 'admin' | 'editor' | 'contributor';
+  /**
+   * Byline used for this person’s blog posts.
+   */
+  author?: (number | null) | Author;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "articles".
  */
 export interface Article {
   id: number;
   title: string;
   /**
-   * Page address without the leading slash. Changing it breaks existing links.
+   * Page address without the leading slash. Leave empty on a new post: it is created from the author and title.
    */
-  path: string;
+  path?: string | null;
   author?: (number | null) | Author;
   /**
    * Byline to show instead of the author account.
@@ -568,6 +607,7 @@ export interface Article {
     description?: string | null;
     keywords?: string | null;
   };
+  createdBy?: (number | null) | User;
   /**
    * ID in the old Drupal site.
    */
@@ -661,32 +701,6 @@ export interface Redirect {
   source?: ('drupal' | 'forum' | 'member' | 'manual') | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1075,6 +1089,7 @@ export interface PostsSelect<T extends boolean = true> {
         description?: T;
         keywords?: T;
       };
+  createdBy?: T;
   legacyNid?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1109,6 +1124,7 @@ export interface ArticlesSelect<T extends boolean = true> {
         description?: T;
         keywords?: T;
       };
+  createdBy?: T;
   legacyNid?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1191,6 +1207,9 @@ export interface MediaSelect<T extends boolean = true> {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  author?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

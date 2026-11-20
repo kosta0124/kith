@@ -77,3 +77,6 @@ main.wrap { padding-top: 14px; padding-bottom: 40px; min-height: 50vh; }
   .lead, .video-layout, .blog-layout { grid-template-columns: 1fr; } .cta-row { grid-template-columns: 1fr; gap: 10px; } .post-card { grid-template-columns: 110px 1fr; } .post-thumb img { width: 110px; height: 76px; }
   .search input::placeholder { font-size: 11px; }
 }
+
+.btn { background: var(--red); color: #fff; border: 0; padding: 8px 18px; font: 500 15px var(--cond); text-transform: uppercase; cursor: pointer; }
+.comments { margin-top: 26px; }

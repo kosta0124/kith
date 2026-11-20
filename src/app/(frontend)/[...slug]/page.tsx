@@ -6,6 +6,9 @@ import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn,
 import { href, abs, img, hls, poster, strip, fixHtml, fmtDate, isoDuration, SITE } from '@/lib/urls'
 import { Html, JsonLd, Breadcrumb, VideoGrid, VideoCard, PostList, ExpertCard, Pagination, byline } from '@/components/ui'
 import VideoPlayer from '@/components/VideoPlayer'
+import Comments from '@/components/Comments'
+
+const LIVE = 'https://www.kidsinthehouse.com'
 
 export const revalidate = 3600
 export const dynamicParams = true
@@ -133,6 +136,7 @@ async function VideoPage({ v }: { v: any }) {
           {v.transcript && (<section><h2>Transcript</h2><div className="prose transcript">{v.transcript}</div></section>)}
           {posts.docs.length > 0 && (<section><h2>Related articles</h2><PostList posts={posts.docs} /></section>)}
           {more.docs.length > 0 && (<section><h2>More from {e?.shortName || e?.name || 'this expert'}</h2><VideoGrid videos={more.docs} /></section>)}
+          <Comments identifier={v.legacyNid ? `node/${v.legacyNid}` : `video/${v.id}`} url={`${LIVE}/${v.path}`} title={v.title} />
         </article>
         <aside className="side-list"><h2>Related videos</h2>{related.docs.map((x: any) => <VideoCard key={x.id} v={x} />)}</aside>
       </div>
@@ -194,6 +198,7 @@ async function PostPage({ p, type }: { p: any; type: 'post' | 'article' }) {
           <Html html={fixHtml(p.bodyHtml)} />
           {videos.docs.length > 0 && (<section><h2>Related videos</h2><VideoGrid videos={videos.docs} /></section>)}
           {related.docs.length > 0 && (<section><h2>More on this topic</h2><PostList posts={related.docs} /></section>)}
+          <Comments identifier={p.legacyNid ? `node/${p.legacyNid}` : `${type}/${p.id}`} url={`${LIVE}/${p.path}`} title={p.title} />
         </article>
         <aside>
           <h2 style={{ marginTop: 0 }}>Latest articles</h2><ul>{latest.docs.map((x: any) => <li key={x.id}><Link href={href(x.path)}>{x.title}</Link></li>)}</ul>

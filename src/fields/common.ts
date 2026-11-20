@@ -1,10 +1,13 @@
-import type { Field, CollectionConfig } from 'payload'
+import type { Field, CollectionConfig, Access } from 'payload'
+
+const staff: Access = ({ req }) => ['admin', 'editor'].includes((req.user as any)?.role)
+const staffWrite = { create: staff, update: staff, delete: staff }
 
 /** URL path without leading slash, e.g. "baby/sleep/co-sleeping". Unique per collection. */
-export const pathField = (description?: string): Field => ({
+export const pathField = (description?: string, required = true): Field => ({
   name: 'path',
   type: 'text',
-  required: true,
+  required,
   unique: true,
   index: true,
   admin: {
@@ -19,7 +22,7 @@ export const seoFields: Field = {
   label: 'Search listing',
   fields: [
     { name: 'title', type: 'text', admin: { description: 'Title shown in search results. Leave empty to use the page title.' } },
-    { name: 'description', type: 'textarea', admin: { description: 'One or two sentences shown under the title in search results.' } },
+    { name: 'description', type: 'textarea', validate: ((v: any, { data }: any) => (data?.legacyNid || data?._status !== 'published' || !('primaryCategory' in (data || {})) || (v && String(v).trim().length >= 50) ? true : 'Write a search description of at least 50 characters before publishing.')) as any, admin: { description: 'One or two sentences shown under the title in search results.' } },
     { name: 'keywords', type: 'text' },
   ],
 }
@@ -37,12 +40,13 @@ export const legacyImage = (name: string, label?: string): Field => ({
 })
 
 export const publicRead: CollectionConfig['access'] = {
+  ...staffWrite,
   read: ({ req }) => {
     if (req.user) return true
     return { _status: { equals: 'published' } }
   },
 }
-export const openRead: CollectionConfig['access'] = { read: () => true }
+export const openRead: CollectionConfig['access'] = { ...staffWrite, read: () => true }
 
 export const htmlBody: Field = {
   name: 'bodyHtml',

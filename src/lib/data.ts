@@ -1,0 +1,87 @@
+import { getPayload, type Where } from 'payload'
+import config from '@payload-config'
+import { cache } from 'react'
+import { unstable_cache } from 'next/cache'
+
+export const db = cache(async () => getPayload({ config }))
+const cached = <A extends any[], R>(fn: (...a: A) => Promise<R>, key: string, revalidate = 3600) => unstable_cache(fn, [key], { revalidate, tags: ['listings'] })
+
+export const PAGE = 24
+export const cardVideo = { title: true, path: true, videoId: true, thumbnail: true, duration: true, expert: true, views: true } as const
+export const cardPost = { title: true, path: true, image: true, summary: true, publishedAt: true, author: true, otherAuthor: true, seo: true } as const
+
+const first = async (collection: any, path: string, depth = 1) => {
+  const p = await db()
+  const r = await p.find({ collection, where: { path: { equals: path } }, limit: 1, depth, draft: false })
+  return (r.docs[0] as any) || null
+}
+
+export type Resolved = { type: 'video' | 'category' | 'article' | 'page' | 'expert' | 'expertCategory' | 'post' | 'author' | 'playlist'; doc: any } | { type: 'redirect'; to: string } | null
+
+/** Find what lives at a path. Prefixes narrow the lookup; everything else checks the shared namespace. */
+export const resolvePath = cache(async (path: string): Promise<Resolved> => {
+  const tryIn = async (pairs: [Exclude<Resolved, null>['type'], string][]) => {
+    const docs = await Promise.all(pairs.map(([, c]) => first(c, path)))
+    const i = docs.findIndex(Boolean)
+    return i >= 0 ? ({ type: pairs[i][0], doc: docs[i] } as Resolved) : null
+  }
+  let hit: Resolved = null
+  if (path.startsWith('expert/')) hit = await tryIn([['expert', 'experts']])
+  else if (path.startsWith('experts/')) hit = await tryIn([['expertCategory', 'expert-categories']])
+  else if (path.startsWith('blogs/')) hit = await tryIn(path.split('/').length > 2 ? [['post', 'posts']] : [['author', 'authors']])
+  else if (path.startsWith('playlist/')) hit = await tryIn([['playlist', 'playlists']])
+  if (!hit) hit = await tryIn([['category', 'categories'], ['video', 'videos'], ['article', 'articles'], ['page', 'pages'], ['post', 'posts'], ['expert', 'experts'], ['playlist', 'playlists']])
+  if (hit) return hit
+  const p = await db()
+  const r = await p.find({ collection: 'redirects', where: { from: { in: [path, path.toLowerCase()] } }, limit: 1, depth: 0 })
+  return r.docs[0] ? { type: 'redirect', to: (r.docs[0] as any).to } : null
+})
+
+export const topCategories = cached(async () => {
+  const p = await db()
+  const all = (await p.find({ collection: 'categories', limit: 1000, depth: 0, sort: 'weight', select: { name: true, shortName: true, path: true, parent: true, level: true, weight: true } })).docs as any[]
+  const kids = (id: number) => all.filter((c) => c.parent === id)
+  return all.filter((c) => c.level === 0).map((g) => ({ ...g, topics: kids(g.id).map((t) => ({ ...t, subtopics: kids(t.id) })) }))
+}, 'topCategories')
+
+export const descendantIds = async (id: number): Promise<number[]> => {
+  const tree = await topCategories()
+  for (const g of tree) {
+    if (g.id === id) return [g.id, ...g.topics.flatMap((t: any) => [t.id, ...t.subtopics.map((s: any) => s.id)])]
+    for (const t of g.topics) {
+      if (t.id === id) return [t.id, ...t.subtopics.map((s: any) => s.id)]
+      if (t.subtopics.some((s: any) => s.id === id)) return [id]
+    }
+  }
+  return [id]
+}
+
+export const list = async (collection: 'videos' | 'posts' | 'articles' | 'experts' | 'playlists' | 'pages' | 'authors', where: Where, opts: { page?: number; limit?: number; sort?: string; select?: any; depth?: number } = {}) => {
+  const p = await db()
+  return p.find({ collection, where, page: opts.page ?? 1, limit: opts.limit ?? PAGE, sort: opts.sort ?? '-publishedAt', select: opts.select, depth: opts.depth ?? 1, draft: false } as any)
+}
+
+export const videosIn = (catIds: number[], page = 1, limit = PAGE) => list('videos', { categories: { in: catIds } }, { page, limit, sort: '-views', select: cardVideo })
+export const postsIn = (catIds: number[], limit = 6, page = 1) => list('posts', { or: [{ primaryCategory: { in: catIds } }, { categories: { in: catIds } }] }, { page, limit, select: cardPost })
+export const articlesIn = (catIds: number[], limit = 6) => list('articles', { categories: { in: catIds } }, { limit, select: cardPost })
+export const latestPosts = cached(async (limit: number) => (await list('posts', {}, { limit, select: cardPost })).docs, 'latestPosts', 600)
+export const trendingVideos = cached(async (limit: number) => (await list('videos', {}, { limit, sort: '-views', select: cardVideo })).docs, 'trendingVideos')
+export const featuredExperts = cached(async (limit: number) => (await list('experts', { hidden: { not_equals: true } }, { limit, sort: '-videoCount', select: { name: true, path: true, photo: true, jobTitle: true, videoCount: true }, depth: 0 })).docs, 'featuredExperts')
+
+/** Month archive buckets for the blog: [{ ym: '2024-05', n: 21 }] newest first. */
+export const blogMonths = cached(async () => {
+  const p: any = await db()
+  const r = await p.db.pool.query(`select to_char(published_at at time zone 'UTC','YYYY-MM') ym, count(*)::int n from posts where _status='published' and published_at is not null group by 1 order by 1 desc`)
+  return r.rows as { ym: string; n: number }[]
+}, 'blogMonths')
+
+export const search = async (q: string, limit = 20) => {
+  const like = q.trim()
+  if (like.length < 2) return { videos: [], posts: [], experts: [] }
+  const [videos, posts, experts] = await Promise.all([
+    list('videos', { or: [{ title: { like } }, { keywords: { like } }, { transcript: { like } }] }, { limit, sort: '-views', select: cardVideo }),
+    list('posts', { or: [{ title: { like } }, { keywords: { like } }] }, { limit: 10, select: cardPost }),
+    list('experts', { name: { like } }, { limit: 8, sort: 'name', select: { name: true, path: true, photo: true, jobTitle: true }, depth: 0 }),
+  ])
+  return { videos: videos.docs, posts: posts.docs, experts: experts.docs }
+}

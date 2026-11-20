@@ -1,0 +1,36 @@
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import path from 'path'
+import { buildConfig } from 'payload'
+import { fileURLToPath } from 'url'
+import sharp from 'sharp'
+
+import { Users } from './collections/Users'
+import { Media } from './collections/Media'
+import { Categories } from './collections/Categories'
+import { ExpertCategories } from './collections/ExpertCategories'
+import { Experts } from './collections/Experts'
+import { Authors } from './collections/Authors'
+import { Videos } from './collections/Videos'
+import { Posts, Articles } from './collections/Posts'
+import { Playlists } from './collections/Playlists'
+import { Pages } from './collections/Pages'
+import { Redirects } from './collections/Redirects'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+export default buildConfig({
+  admin: {
+    user: Users.slug,
+    importMap: { baseDir: path.resolve(dirname) },
+    meta: { titleSuffix: ' · Kids in the House' },
+  },
+  collections: [Videos, Experts, Categories, ExpertCategories, Playlists, Posts, Articles, Authors, Pages, Redirects, Media, Users],
+  editor: lexicalEditor(),
+  secret: process.env.PAYLOAD_SECRET || '',
+  typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+  db: postgresAdapter({ pool: { connectionString: process.env.DATABASE_URL || '' } }),
+  sharp,
+  plugins: [],
+})

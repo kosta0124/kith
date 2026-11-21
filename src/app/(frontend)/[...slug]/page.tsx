@@ -259,6 +259,7 @@ async function ExpertPage({ e, page }: { e: any; page: number }) {
       <h1 style={{ textTransform: 'none' }}>{e.name}</h1>
       {e.jobTitle && <p><strong>{strip(e.jobTitle, 300)}</strong></p>}
       <div className={img(e.photo, e.photoUpload) ? 'lead' : undefined}><Html html={fixHtml(e.bioHtml)} />{img(e.photo, e.photoUpload) && <span className="polaroid"><img src={img(e.photo, e.photoUpload)} alt={e.name} width={270} /></span>}</div>
+      {e.introVideoId && hls(e.introVideoId) && (<section><h2>Meet {e.shortName || e.name}</h2><VideoPlayer src={hls(e.introVideoId)!} poster={`${hls(e.introVideoId)!.replace('index.m3u8', 'thumb_270p_0.jpg')}`} title={`Meet ${e.name}`} /></section>)}
       {e.booksHtml && (<section><h2>Books</h2><Html html={fixHtml(e.booksHtml)} /></section>)}
       {e.resourcesHtml && (<section><h2>Resources</h2><Html html={fixHtml(e.resourcesHtml)} /></section>)}
       {videos.totalDocs > 0 && (<section><h2>Videos with {e.shortName || e.name} ({videos.totalDocs})</h2><VideoGrid videos={videos.docs} /><Pagination base={e.path} page={page} totalPages={videos.totalPages} /></section>)}
@@ -314,6 +315,9 @@ function GenericPage({ p }: { p: any }) {
       {x.subtitle && <p><strong>{x.subtitle}</strong></p>}
       {img(p.image, p.imageUpload) && <p><img src={img(p.image, p.imageUpload)} alt="" /></p>}
       {x.videoId && hls(String(x.videoId)) && <VideoPlayer src={hls(String(x.videoId))!} title={p.title} />}
+      {x.embed && <Html className="prose embed" html={fixHtml(String(x.embed))} />}
+      {x.sizzle && !x.embed && <Html className="prose embed" html={fixHtml(String(x.sizzle))} />}
+      {x.video && <Html className="prose embed" html={fixHtml(String(x.video))} />}
       <Html html={fixHtml(p.bodyHtml)} />
       {x.price && <p><strong>{strip(String(x.price), 200)}</strong></p>}
       {x.shopUrl && <p><a className="cta" style={{ maxWidth: 260 }} href={x.shopUrl} target="_blank" rel="noopener">Shop now</a></p>}

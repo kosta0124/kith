@@ -80,3 +80,4 @@ main.wrap { padding-top: 14px; padding-bottom: 40px; min-height: 50vh; }
 
 .btn { background: var(--red); color: #fff; border: 0; padding: 8px 18px; font: 500 15px var(--cond); text-transform: uppercase; cursor: pointer; }
 .comments { margin-top: 26px; }
+.embed iframe { width: 100%; max-width: 720px; aspect-ratio: 16/9; height: auto; border: 0; }

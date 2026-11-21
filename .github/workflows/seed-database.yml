@@ -1,0 +1,23 @@
+# One-time: loads the migrated content into the production database.
+# Run it from the repository's Actions tab ("Run workflow") after adding the DATABASE_URL secret.
+name: Seed database
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type LOAD to load the content into the database in the DATABASE_URL secret (it must be empty)'
+        required: true
+jobs:
+  seed:
+    if: ${{ inputs.confirm == 'LOAD' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load content
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          test -n "$DATABASE_URL" || (echo "Add the DATABASE_URL secret first" && exit 1)
+          if psql "$DATABASE_URL" -Atc "select 1 from information_schema.tables where table_name='videos'" | grep -q 1; then echo "Database already has content; refusing to load twice." && exit 1; fi
+          gunzip -c seed/kith-seed.sql.gz | psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1
+          psql "$DATABASE_URL" -Atc "select 'videos: '||count(*) from videos union all select 'posts: '||count(*) from posts"

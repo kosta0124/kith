@@ -4,6 +4,7 @@ import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
+import { s3Storage } from '@payloadcms/storage-s3'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -32,5 +33,12 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({ pool: { connectionString: process.env.DATABASE_URL || '' } }),
   sharp,
-  plugins: [],
+  // Uploaded images go to S3 when a bucket is configured (required on Vercel, where local disk is not kept).
+  plugins: process.env.S3_BUCKET
+    ? [s3Storage({
+        collections: { media: { prefix: 'uploads' } },
+        bucket: process.env.S3_BUCKET,
+        config: { region: process.env.S3_REGION || 'us-west-1', credentials: { accessKeyId: process.env.S3_ACCESS_KEY_ID || '', secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '' } },
+      })]
+    : [],
 })

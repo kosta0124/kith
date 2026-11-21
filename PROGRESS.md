@@ -37,7 +37,7 @@ Plan doc: https://claude.ai/artifact/F9m2j97iUJkchcMBRb6QmR (Claude Doc id 72990
        blog index/post/month/author, playlists, search, static pages, sitemap.xml, robots.txt, redirects
 - [x] M4 Blog visibility features (first pass; topic quality still to improve) (topic classification of posts, related blocks)
 - [x] M5 Verification (first full pass done, re-run before hand-off): crawl all 14,389 sitemap paths + redirects against local build; fix gaps
-- [ ] M6 Deployment hand-off: needs from Konstantin = GitHub, Vercel, Neon accounts + AWS for media
+- [x] M6 Deployment hand-off kit written (DEPLOY.md); actual deployment blocked on: needs from Konstantin = GitHub, Vercel, Neon accounts + AWS for media
 
 ## Log
 - 2026-11-20: M0 done. create-payload-app needs a TTY, so the project was copied from the
@@ -73,22 +73,26 @@ Plan doc: https://claude.ai/artifact/F9m2j97iUJkchcMBRb6QmR (Claude Doc id 72990
   Schema changes are pushed in dev by `npx payload run src/import/noop.ts`; production will need payload migrations.
   Test users were deleted again: the users table is empty so Konstantin's first sign-up at /admin becomes admin.
 
-## Known gaps / ideas (work through these in order)
-1. Better topics for the 1,673 posts sitting in generic `all-parents`: list them in batches of ~300
-   (`select id, title from posts where topic_source='auto' and primary_category_id=(select id from categories where path='all-parents') order by id limit 300 offset N`),
-   choose a level-1 topic path for each by reading the titles, write id->path TSV, apply with a small payload script
-   (keep topicSource='auto'). Off-topic commercial posts can stay in all-parents.
-2. Home page blocks still missing: slider, newsletter block, cartoon of the week, press logos. Category CTA links are guesses.
-   Design fidelity is from one screenshot (Baby category); logo is text in Oswald.
-3. Sitemap: add /articles/topic/* listings? (optional). Search: move to Postgres full-text if `like` is slow at scale.
-4. Special layouts: landing pages, livetv (embed code in extra.embed), premium_content (4 nodes not imported),
-   playlist ?id= deep link, expert intro video.
-5. Payload migrations for production (`npx payload migrate:create`), S3 storage adapter for media uploads
-   (@payloadcms/storage-s3), video upload -> MediaConvert pipeline (AWS side; needs Konstantin's AWS access).
-6. M6 deployment hand-off doc (DEPLOY.md): GitHub repo, Vercel project, Neon database, env vars, copy of
-   /sites/default/files to S3 (then set NEXT_PUBLIC_LEGACY_FILES), public/migrated images to S3, DNS cutover.
-7. When 1-6 are in reasonable shape: full re-crawl, then alert Konstantin that the site is functional locally and
-   that deployment needs his GitHub/Vercel/Neon accounts (this is the one planned alert).
+- 2026-11-20 (wake-up 2): second-pass topics (src/import/classify2.ts, title keywords) refiled 1,416 of the 1,673
+  generic posts into broad topics; 257 stay in generic all-parents. Home page: cartoon + press blocks added.
+  Deployment kit: src/migrations (initial), scripts/make-seed.sh -> seed/kith-seed.sql.gz (33 MB, restore tested,
+  `payload migrate` is then a no-op), .github/workflows/seed-database.yml, `npm run ci`, S3 upload adapter
+  (enabled when S3_BUCKET is set; NOT tested against real S3), DEPLOY.md, public/migrated now committed.
+  Final re-crawl of 14,388 old sitemap paths: 13,074 x 200, 1,244 x 308 (member playlists), 2 x 301, 68 x 404
+  (unpublished in Drupal). Konstantin was ALERTED after this wake-up: site works locally, deployment needs his
+  GitHub / Neon / Vercel accounts. A zip of the project was sent to him (kidsinthehouse-site.zip).
+
+## Waiting on Konstantin
+GitHub connected to claude.ai (then: add_repo with push access and push this repo), Neon + Vercel accounts,
+optional: saved copies of live pages for visual matching. Do NOT message him again about this.
+
+## Known gaps / ideas (low-risk polish while waiting; keep wake-ups short)
+1. Special layouts: livetv pages (extra.embed HTML), landing pages, playlist ?id= deep link, expert intro video.
+2. 257 posts still generic; `premium_content` (4 nodes) not imported; newsletter block needs provider details.
+3. Search: Postgres full-text index if `like` gets slow. Sitemap: /articles/topic/* listings (optional).
+4. Video upload -> MediaConvert pipeline (needs AWS access); sign-up + Stripe premium (phase 8).
+5. Re-run make-seed.sh after any data change so seed/kith-seed.sql.gz stays current.
 
 ## Next step
-Known-gaps item 1 (first batch of 300 titles), then items 2 and 6.
+If nothing new from Konstantin: one small item from the polish list per wake-up, rebuild, spot-check, commit,
+re-arm the wake-up. If he has connected GitHub or sent accounts/files: follow DEPLOY.md with him.

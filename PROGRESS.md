@@ -96,3 +96,8 @@ optional: saved copies of live pages for visual matching. Do NOT message him aga
 ## Next step
 If nothing new from Konstantin: one small item from the polish list per wake-up, rebuild, spot-check, commit,
 re-arm the wake-up. If he has connected GitHub or sent accounts/files: follow DEPLOY.md with him.
+- 2026-11-21 (wake-up 3): live TV / product embed HTML and expert intro video rendered; build + spot checks pass. GitHub still not linked.
+- 2026-11-21 (wake-up 4): search moved to Postgres full-text (GIN indexes videos_fts_idx / posts_fts_idx, migration
+  20261121_010000_search_index, websearch_to_tsquery, ranked). Seed regenerated. LOOP PAUSED after this wake-up:
+  everything left needs Konstantin (GitHub/Neon/Vercel accounts, AWS access, saved pages for the look). No wake-up is
+  scheduled. When he replies: run /home/claude/kith/start-dbs.sh, read this file, continue from "Waiting on Konstantin".

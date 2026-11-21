@@ -75,13 +75,24 @@ export const blogMonths = cached(async () => {
   return r.rows as { ym: string; n: number }[]
 }, 'blogMonths')
 
-export const search = async (q: string, limit = 20) => {
-  const like = q.trim()
-  if (like.length < 2) return { videos: [], posts: [], experts: [] }
-  const [videos, posts, experts] = await Promise.all([
-    list('videos', { or: [{ title: { like } }, { keywords: { like } }, { transcript: { like } }] }, { limit, sort: '-views', select: cardVideo }),
-    list('posts', { or: [{ title: { like } }, { keywords: { like } }] }, { limit: 10, select: cardPost }),
-    list('experts', { name: { like } }, { limit: 8, sort: 'name', select: { name: true, path: true, photo: true, jobTitle: true }, depth: 0 }),
+const VIDEO_FTS = `to_tsvector('english', coalesce(title,'') || ' ' || coalesce(keywords,'') || ' ' || coalesce(transcript,''))`
+const POST_FTS = `to_tsvector('english', coalesce(title,'') || ' ' || coalesce(keywords,'') || ' ' || coalesce(summary,''))`
+/** Full-text search (Postgres), ranked by relevance then popularity. */
+export const search = async (q: string, limit = 24) => {
+  const term = q.trim()
+  if (term.length < 2) return { videos: [], posts: [], experts: [] }
+  const pg = ((await db()) as any).db.pool
+  const ids = async (table: string, vec: string, order: string, n: number) =>
+    ((await pg.query(`select id from ${table} where _status='published' and ${vec} @@ websearch_to_tsquery('english', $1) order by ts_rank(${vec}, websearch_to_tsquery('english', $1)) desc, ${order} limit ${n}`, [term])).rows as any[]).map((r) => r.id)
+  const [vIds, pIds, experts] = await Promise.all([
+    ids('videos', VIDEO_FTS, 'views desc nulls last', limit),
+    ids('posts', POST_FTS, 'published_at desc nulls last', 10),
+    list('experts', { name: { like: term } }, { limit: 8, sort: 'name', select: { name: true, path: true, photo: true, jobTitle: true }, depth: 0 }),
   ])
-  return { videos: videos.docs, posts: posts.docs, experts: experts.docs }
+  const inOrder = async (collection: 'videos' | 'posts', idList: number[], select: any) => {
+    if (!idList.length) return []
+    const docs = (await list(collection, { id: { in: idList } }, { limit: idList.length, select })).docs as any[]
+    return idList.map((id) => docs.find((d) => d.id === id)).filter(Boolean)
+  }
+  return { videos: await inOrder('videos', vIds, cardVideo), posts: await inOrder('posts', pIds, cardPost), experts: experts.docs }
 }

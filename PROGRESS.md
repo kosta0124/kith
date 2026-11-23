@@ -101,3 +101,9 @@ re-arm the wake-up. If he has connected GitHub or sent accounts/files: follow DE
   20261121_010000_search_index, websearch_to_tsquery, ranked). Seed regenerated. LOOP PAUSED after this wake-up:
   everything left needs Konstantin (GitHub/Neon/Vercel accounts, AWS access, saved pages for the look). No wake-up is
   scheduled. When he replies: run /home/claude/kith/start-dbs.sh, read this file, continue from "Waiting on Konstantin".
+- 2026-11-23: Konstantin said the live category pages work again; checked /baby, /baby/sleep, /baby/sleep/naps-and-schedules
+  via WebFetch and rebuilt CategoryPage to match: age group = intro + photo + 3 buttons + directory; topic = one section per
+  subtopic (3 most-watched videos + "See All (N)") + Related Articles + sidebar; subtopic = player + all videos (60/page) + sidebar.
+  Old address {category}/articles now works (paginated); /articles/topic/* redirects there. Video cards show expert role line.
+  He questioned Vercel ("isn't it serverless?"): hosting choice is OPEN again (Vercel vs one small AWS server behind CloudFront).
+  The app runs either way (`next start`). Wait for his answer before writing more deployment material. Loop still paused.

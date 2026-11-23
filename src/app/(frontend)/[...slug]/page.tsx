@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonical = abs(path) + (page > 1 ? `?page=${page - 1}` : '')
   const a = archive(path)
   if (a) return { title: `Parenting blog posts from ${a[2] ? MONTHS[Number(a[2]) - 1] + ' ' : ''}${a[1]}${suffix}`, alternates: { canonical } }
-  if (path.startsWith('articles/topic/')) { const c = await resolvePath(path.slice('articles/topic/'.length)); return c && c.type === 'category' ? { title: `Articles on ${c.doc.name.toLowerCase()}${suffix}`, alternates: { canonical } } : {} }
+  if (path.endsWith('/articles')) { const c = await resolvePath(path.slice(0, -'/articles'.length)); if (c && c.type === 'category') return { title: `${c.doc.name} articles${suffix}`, description: `Parenting articles about ${c.doc.name.toLowerCase()} from Kids in the House experts and parents.`, alternates: { canonical } } }
   if (fixed[path]) return { title: fixed[path].title + suffix, description: fixed[path].description, alternates: { canonical } }
   const r = await resolvePath(path)
   if (!r || r.type === 'redirect') return {}
@@ -60,7 +60,8 @@ export default async function Page({ params }: Props): Promise<React.ReactElemen
   const a = archive(path)
   if (a) return <BlogArchive year={a[1]} month={a[2]} page={page} path={path} />
   if (path === 'articles') return <BlogIndex page={page} />
-  if (path.startsWith('articles/topic/')) return <BlogTopic catPath={path.slice('articles/topic/'.length)} page={page} path={path} />
+  if (path.startsWith('articles/topic/')) permanentRedirect(href(`${path.slice('articles/topic/'.length)}/articles`))
+  if (path.endsWith('/articles')) { const c = await resolvePath(path.slice(0, -'/articles'.length)); if (c && c.type === 'category') return <BlogTopic c={c.doc} page={page} path={path} /> }
   if (path === 'experts') return <ExpertsIndex />
   if (path === 'experts/glossary') return <ExpertsAZ />
   if (path === 'playlists') return <PlaylistsIndex />
@@ -145,33 +146,84 @@ async function VideoPage({ v }: { v: any }) {
   )
 }
 
+async function CategorySidebar({ c }: { c: any }) {
+  const latest = await list('posts', {}, { limit: 4, select: cardPost })
+  const pl = c.featuredPlaylist && typeof c.featuredPlaylist === 'object' ? c.featuredPlaylist : null
+  return (
+    <aside>
+      <h2 style={{ marginTop: 0 }}>Recent blog posts</h2>
+      <ul>{latest.docs.map((x: any) => <li key={x.id}><Link href={href(x.path)}>{x.title}</Link></li>)}</ul>
+      {pl && (<><h2>Listen or watch</h2><ul><li><Link href={href(pl.path)}>{pl.title}</Link></li><li><Link href="/playlists">More playlists ›</Link></li></ul></>)}
+    </aside>
+  )
+}
+
 async function CategoryPage({ c, page }: { c: any; page: number }) {
   const tree = await topCategories()
   const crumbs = await crumbsFor(c.id)
   const ids = await descendantIds(c.id)
   const group = tree.find((g: any) => g.id === c.id)
   const topic = tree.flatMap((g: any) => g.topics).find((t: any) => t.id === c.id)
-  const [videos, posts, articles] = await Promise.all([group ? Promise.resolve(null) : videosIn(ids, page), postsIn(ids, 6), articlesIn(ids, 6)])
-  const featured = (c.featuredVideos || []).filter((x: any) => x && typeof x === 'object')
-  return (
+  const sections = topic && topic.subtopics.length > 0
+  const [posts, articles] = await Promise.all([postsIn(ids, 3), articlesIn(ids, 3)])
+  const articleCount = posts.totalDocs + articles.totalDocs
+  const related = articleCount > 0 && (<section><h2><Link href={`/${c.path}/articles`}>Related Articles</Link> <Link className="see-all" href={`/${c.path}/articles`}>See All ({articleCount})</Link></h2><PostList posts={[...articles.docs, ...posts.docs].slice(0, 3)} /></section>)
+  const head = (
     <>
       <Breadcrumb items={crumbs.map((x: any) => ({ name: x.name, path: x.path }))} />
-      <h1>{c.name}</h1>
-      <div className={img(c.image, c.imageUpload) ? 'lead' : undefined}>
-        <Html html={fixHtml(c.descriptionHtml)} />
-        {img(c.image, c.imageUpload) && <span className="polaroid"><img src={img(c.image, c.imageUpload)} alt="" width={270} height={180} /></span>}
+      <h1 style={group ? undefined : { textTransform: 'none' }}>{c.name}</h1>
+    </>
+  )
+  // age group: intro, photo, shortcut buttons and the directory of topics
+  if (group) {
+    return (
+      <>
+        {head}
+        <div className={img(c.image, c.imageUpload) ? 'lead' : undefined}>
+          <Html html={fixHtml(c.descriptionHtml)} />
+          {img(c.image, c.imageUpload) && <span className="polaroid"><img src={img(c.image, c.imageUpload)} alt="" width={270} height={180} /></span>}
+        </div>
+        <div className="cta-row"><Link className="cta" href="/top-products">Best New Products</Link><Link className="cta" href="/experts">Ask an Expert</Link><Link className="cta" href="/livetv">{group.name[0] + group.name.slice(1).toLowerCase()} TV Shows</Link></div>
+        <h2>Categories</h2>
+        <div className="directory">{group.topics.map((t: any) => (<section key={t.id}><h3><Link href={href(t.path)}>{t.name}</Link></h3><ul>{t.subtopics.map((s: any) => <li key={s.id}><Link href={href(s.path)}>{s.name}</Link></li>)}</ul></section>))}</div>
+      </>
+    )
+  }
+  // topic with subtopics: one section per subtopic with its three most-watched videos and a See All link
+  if (sections) {
+    const rows = await Promise.all(topic.subtopics.map((s: any) => videosIn([s.id], 1, 3)))
+    return (
+      <>
+        {head}
+        <div className="blog-layout">
+          <div>
+            <Html html={fixHtml(c.descriptionHtml)} />
+            {topic.subtopics.map((s: any, i: number) => rows[i].totalDocs > 0 && (
+              <section key={s.id}><h2><Link href={href(s.path)}>{s.name}</Link> <Link className="see-all" href={href(s.path)}>See All ({rows[i].totalDocs})</Link></h2><VideoGrid videos={rows[i].docs} /></section>
+            ))}
+            {related}
+          </div>
+          <CategorySidebar c={c} />
+        </div>
+      </>
+    )
+  }
+  // subtopic: featured player, then every video in the subtopic
+  const videos = await videosIn(ids, page, 60)
+  const first: any = page === 1 ? ((c.featuredVideos || []).find((x: any) => x && typeof x === 'object' && x.videoId) || videos.docs[0]) : null
+  return (
+    <>
+      {head}
+      <div className="blog-layout">
+        <div>
+          {first && hls(first.videoId) && <VideoPlayer src={hls(first.videoId)!} poster={poster(first)} title={first.title} />}
+          <Html html={fixHtml(c.descriptionHtml)} />
+          <VideoGrid videos={videos.docs} />
+          <Pagination base={c.path} page={page} totalPages={videos.totalPages} />
+          {page === 1 && related}
+        </div>
+        <CategorySidebar c={c} />
       </div>
-      {group && (
-        <>
-          <div className="cta-row"><Link className="cta" href="/top-products">Best New Products</Link><Link className="cta" href="/experts">Ask an Expert</Link><Link className="cta" href="/livetv">{group.name[0] + group.name.slice(1).toLowerCase()} TV Shows</Link></div>
-          <h2>Categories</h2>
-          <div className="directory">{group.topics.map((t: any) => (<section key={t.id}><h3><Link href={href(t.path)}>{t.name}</Link></h3><ul>{t.subtopics.map((s: any) => <li key={s.id}><Link href={href(s.path)}>{s.name}</Link></li>)}</ul></section>))}</div>
-          {featured.length > 0 && (<><h2>Featured videos</h2><VideoGrid videos={featured.slice(0, 8)} /></>)}
-        </>
-      )}
-      {topic && topic.subtopics.length > 0 && page === 1 && (<div className="directory"><section><ul>{topic.subtopics.map((s: any) => <li key={s.id}><Link href={href(s.path)}>{s.name}</Link></li>)}</ul></section></div>)}
-      {videos && (<><h2>Videos</h2><VideoGrid videos={videos.docs} /><Pagination base={c.path} page={page} totalPages={videos.totalPages} /></>)}
-      {page === 1 && posts.docs.length + articles.docs.length > 0 && (<><h2>Articles on {c.name.toLowerCase()}</h2><PostList posts={[...articles.docs, ...posts.docs]} />{posts.totalDocs > posts.docs.length && <p><Link href={`/articles/topic/${c.path}`}>All {posts.totalDocs} articles on {c.name.toLowerCase()} ›</Link></p>}</>)}
     </>
   )
 }
@@ -215,7 +267,7 @@ async function BlogSidebar() {
   const years = [...new Set(months.map((m) => m.ym.slice(0, 4)))]
   return (
     <aside>
-      <h2 style={{ marginTop: 0 }}>By topic</h2><ul>{tree.map((g: any) => <li key={g.id}><Link href={`/articles/topic/${g.path}`}>{g.name[0] + g.name.slice(1).toLowerCase()}</Link></li>)}</ul>
+      <h2 style={{ marginTop: 0 }}>By topic</h2><ul>{tree.map((g: any) => <li key={g.id}><Link href={`/${g.path}/articles`}>{g.name[0] + g.name.slice(1).toLowerCase()}</Link></li>)}</ul>
       <h2>By date</h2><ul>{years.map((y) => <li key={y}><Link href={`/articles/${y}`}>{y}</Link> ({months.filter((m) => m.ym.startsWith(y)).reduce((n, m) => n + m.n, 0)})</li>)}</ul>
     </aside>
   )
@@ -224,10 +276,8 @@ async function BlogIndex({ page }: { page: number }) {
   const posts = await list('posts', {}, { page, limit: 20, select: cardPost })
   return (<><Breadcrumb items={[{ name: 'Blog', path: 'articles' }]} /><h1>Parenting Blog</h1><div className="blog-layout"><div><PostList posts={posts.docs} /><Pagination base="articles" page={page} totalPages={posts.totalPages} /></div><BlogSidebar /></div></>)
 }
-async function BlogTopic({ catPath, page, path }: { catPath: string; page: number; path: string }) {
-  const r = await resolvePath(catPath)
-  if (!r || r.type !== 'category') return notFound()
-  const c = r.doc; const ids = await descendantIds(c.id); const crumbs = await crumbsFor(c.id)
+async function BlogTopic({ c, page, path }: { c: any; page: number; path: string }) {
+  const ids = await descendantIds(c.id); const crumbs = await crumbsFor(c.id)
   const posts = await postsIn(ids, 20, page)
   return (<><Breadcrumb items={[{ name: 'Blog', path: 'articles' }, ...crumbs.map((x: any) => ({ name: x.name, path: x.path })), { name: 'Articles', path }]} /><h1>Articles on {c.name}</h1><div className="blog-layout"><div><PostList posts={posts.docs} /><Pagination base={path} page={page} totalPages={posts.totalPages} /></div><BlogSidebar /></div></>)
 }

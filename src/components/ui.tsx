@@ -24,7 +24,7 @@ export const VideoCard = ({ v }: { v: any }) => (
       {v.duration ? <span className="dur">{duration(v.duration)}</span> : null}
     </span>
     <span className="card-title">{v.title}</span>
-    {v.expert && typeof v.expert === 'object' ? <span className="card-meta">{v.expert.name}</span> : null}
+    {v.expert && typeof v.expert === 'object' ? <span className="card-meta"><strong>{v.expert.name}</strong>{v.expert.jobTitle ? <><br />{strip(v.expert.jobTitle, 70)}</> : null}</span> : null}
   </Link>
 )
 export const VideoGrid = ({ videos }: { videos: any[] }) => (videos.length ? <div className="grid videos">{videos.map((v) => <VideoCard key={v.id} v={v} />)}</div> : null)

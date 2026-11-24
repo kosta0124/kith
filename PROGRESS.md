@@ -111,3 +111,7 @@ re-arm the wake-up. If he has connected GitHub or sent accounts/files: follow DE
   client-side (clientUploads, enabled only when S3_BUCKET is set; importMap regenerated), DEPLOY.md updated (CORS, spend cap).
   Still waiting on him: connect GitHub in claude.ai settings + empty private repo, Neon account, Vercel account.
   When GitHub is linked: add_repo (push access) -> push this repo -> walk him through DEPLOY.md steps 2-3.
+- 2026-11-24: Konstantin chose SUPABASE (Pro, $25/mo) over Neon for the database. DEPLOY.md section 2 rewritten:
+  Data API off, Session pooler string for the seed workflow, Transaction pooler string for Vercel. Untested against
+  real Supabase (workspace has no outside network): verify on the first preview deploy that Payload works through the
+  transaction pooler; fall back to the Session pooler string if it does not.

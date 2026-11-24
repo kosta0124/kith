@@ -1,23 +1,31 @@
 # Putting the new Kids in the House site online
 
-The site is one Next.js + Payload app. It needs three services: GitHub (code), Neon (Postgres database)
+The site is one Next.js + Payload app. It needs three services: GitHub (code), Supabase (Postgres database)
 and Vercel (hosting). Video stays where it is, in the `kith` S3 bucket behind CloudFront.
 
 ## 1. Code on GitHub
 1. Create a private repository, for example `kidsinthehouse-site`.
 2. Push this project to it (Claude can do this once GitHub is connected in claude.ai settings).
 
-## 2. Database on Neon
-1. Create a Neon project (region close to Vercel's, e.g. US West). Copy the **pooled** connection string.
-2. In the GitHub repository: Settings → Secrets and variables → Actions → New secret
-   `DATABASE_URL` = that connection string.
-3. Actions tab → "Seed database" → Run workflow → type `LOAD`. It loads `seed/kith-seed.sql.gz`
+## 2. Database on Supabase
+1. Create a Supabase organization on the **Pro** plan and a project in a US West region. Save the database
+   password it shows you. When creating the project, turn the **Data API off** (the site talks to Postgres
+   directly and never uses Supabase's REST or GraphQL endpoints). On an existing project: Project Settings →
+   Data API → disable.
+2. Click **Connect** at the top of the project. You need two connection strings from that dialog
+   (replace `[YOUR-PASSWORD]` in each):
+   - **Session pooler** (port 5432) – used once, to load the content.
+   - **Transaction pooler** (port 6543) – used by the live site on Vercel.
+3. In the GitHub repository: Settings → Secrets and variables → Actions → New secret
+   `DATABASE_URL` = the **Session pooler** string.
+4. Actions tab → "Seed database" → Run workflow → type `LOAD`. It loads `seed/kith-seed.sql.gz`
    (9,414 videos, 3,139 posts, 526 experts, 18,289 redirects …) and refuses to run twice.
+5. Daily backups are included on Pro (kept 7 days): Database → Backups.
 
 ## 3. Hosting on Vercel
 1. New Project → import the GitHub repository. Vercel reads `vercel.json`, so the framework and build command are already set.
 2. Environment variables (see `.env.example`):
-   - `DATABASE_URL` – the Neon pooled connection string
+   - `DATABASE_URL` – the Supabase **Transaction pooler** connection string
    - `PAYLOAD_SECRET` – a long random string (keep it secret; do not change it later)
    - `NEXT_PUBLIC_SITE_URL` – the address the site is served from (the Vercel preview URL first, later `https://www.kidsinthehouse.com`)
    - `NEXT_PUBLIC_VIDEO_CDN` – `https://d1kw3mr4aru3di.cloudfront.net`

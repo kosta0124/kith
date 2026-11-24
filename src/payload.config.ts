@@ -34,11 +34,14 @@ export default buildConfig({
   db: postgresAdapter({ pool: { connectionString: process.env.DATABASE_URL || '' } }),
   sharp,
   // Uploaded images go to S3 when a bucket is configured (required on Vercel, where local disk is not kept).
-  plugins: process.env.S3_BUCKET
-    ? [s3Storage({
-        collections: { media: { prefix: 'uploads' } },
-        bucket: process.env.S3_BUCKET,
-        config: { region: process.env.S3_REGION || 'us-west-1', credentials: { accessKeyId: process.env.S3_ACCESS_KEY_ID || '', secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '' } },
-      })]
-    : [],
+  // clientUploads sends files from the browser straight to S3, so Vercel's 4.5 MB request limit does not apply.
+  plugins: [
+    s3Storage({
+      enabled: Boolean(process.env.S3_BUCKET),
+      clientUploads: true,
+      collections: { media: { prefix: 'uploads' } },
+      bucket: process.env.S3_BUCKET || 'unset',
+      config: { region: process.env.S3_REGION || 'us-west-1', credentials: { accessKeyId: process.env.S3_ACCESS_KEY_ID || '', secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '' } },
+    }),
+  ],
 })

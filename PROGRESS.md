@@ -107,3 +107,7 @@ re-arm the wake-up. If he has connected GitHub or sent accounts/files: follow DE
   Old address {category}/articles now works (paginated); /articles/topic/* redirects there. Video cards show expert role line.
   He questioned Vercel ("isn't it serverless?"): hosting choice is OPEN again (Vercel vs one small AWS server behind CloudFront).
   The app runs either way (`next start`). Wait for his answer before writing more deployment material. Loop still paused.
+- 2026-11-24: Konstantin DECIDED: host on Vercel (+ Neon). Added vercel.json (build = npm run ci), S3 uploads now
+  client-side (clientUploads, enabled only when S3_BUCKET is set; importMap regenerated), DEPLOY.md updated (CORS, spend cap).
+  Still waiting on him: connect GitHub in claude.ai settings + empty private repo, Neon account, Vercel account.
+  When GitHub is linked: add_repo (push access) -> push this repo -> walk him through DEPLOY.md steps 2-3.

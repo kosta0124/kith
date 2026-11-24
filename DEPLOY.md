@@ -15,7 +15,7 @@ and Vercel (hosting). Video stays where it is, in the `kith` S3 bucket behind Cl
    (9,414 videos, 3,139 posts, 526 experts, 18,289 redirects …) and refuses to run twice.
 
 ## 3. Hosting on Vercel
-1. New Project → import the GitHub repository. Framework: Next.js. Build command: `npm run ci`.
+1. New Project → import the GitHub repository. Vercel reads `vercel.json`, so the framework and build command are already set.
 2. Environment variables (see `.env.example`):
    - `DATABASE_URL` – the Neon pooled connection string
    - `PAYLOAD_SECRET` – a long random string (keep it secret; do not change it later)
@@ -25,10 +25,13 @@ and Vercel (hosting). Video stays where it is, in the `kith` S3 bucket behind Cl
    - `NEXT_PUBLIC_DISQUS_SHORTNAME` – `kidsinthehouse`; `NEXT_PUBLIC_GTM_ID` – `GTM-KDC9QR` when ready to count visits
    - `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` – for image uploads from the admin (step 4)
 3. Deploy. Open `/admin` and create the first account: it becomes the administrator.
+4. In the Vercel project: Settings → Billing → Spend Management, set a monthly limit (for example $50) so unexpected traffic cannot run up the bill.
 
 ## 4. Image uploads (S3)
 Create a bucket (or a folder in an existing one) for admin uploads and an IAM user limited to it with
 `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject`, `s3:ListBucket`. Put its keys in the four `S3_*` variables.
+Files go from the editor's browser straight to S3, so the bucket also needs a CORS rule allowing `PUT` from the
+site's address (`https://www.kidsinthehouse.com` and the Vercel preview address).
 
 ## 5. Old images (before the old server is switched off)
 Images from the old site are still loaded from `www.kidsinthehouse.com/sites/default/files`.

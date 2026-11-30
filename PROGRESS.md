@@ -157,10 +157,11 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - [x] Video page: expert box in the right sidebar, "Transcription:" box, 602px player.
 - [x] Automatic `excerpt` on posts/articles (migration 20261130_230000_excerpts + beforeChange hook): 2,999 of 3,139
       posts had no summary, so blog cards showed no text.
+- [x] Excerpt migration confirmed on Supabase: all 20 cards on /articles show text.
+- [x] Home hero no longer overflows at 375px.
 - [x] Functional sweep (30 URLs): all main pages 200; forum/user redirects OK; sitemap/robots OK; /admin loads.
 
 ### Backlog (top first)
-- [ ] Verify the excerpt migration ran on Vercel (blog cards on /articles show text). If the build failed, read why.
 - [ ] Blog index /articles and post page vs live (layout, sidebar blocks, author box, share buttons, typography).
 - [ ] Topic page (/baby/sleep) and subtopic page vs live: live embeds a player + list styling; port rules from global.css.
 - [ ] Expert page and /experts wall vs live (expert_wall_* images are in public/theme/images).

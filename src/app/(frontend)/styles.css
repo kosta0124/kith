@@ -179,3 +179,7 @@ body:has(.home) .head-top { align-items: start; }
 h2 { font-size: 15px; text-transform: uppercase; } .home h2, .prose h2, .happening h2 { font-size: 21px; text-transform: none; } .about-text h2 { font-size: 22px; text-transform: uppercase; }
 .blog-topics { margin-top: 18px; padding: 14px 18px 16px; border: 1px solid #e3e3e3; background: #fafafa; } .blog-topics h2 { font-size: 16px; margin: 0 0 8px; } .blog-topics a { display: block; line-height: 2; border-bottom: 1px dotted #ddd; } .blog-topics a:last-child { border: 0; margin-top: 4px; }
 .about-main iframe { max-height: 315px; }
+@media (max-width: 760px) {
+  .home-hero { align-items: stretch; } .home-hero > img { align-self: center; max-width: 80%; height: auto; } .home-hero > div { min-width: 0; } .home-hero .search { width: 100%; margin-top: 16px; }
+  .newsletter { background-size: contain; } .about-main iframe { max-width: 100%; width: 100%; flex: none; }
+}

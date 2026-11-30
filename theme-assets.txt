@@ -29,5 +29,3 @@ https://www.kidsinthehouse.com/sites/all/themes/kith/images/socialmedia/facebook
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/socialmedia/twitter-wht.png
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/socialmedia/pinterest-wht.png
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/socialmedia/youtube-wht.png
-https://www.kidsinthehouse.com/sites/all/themes/kith/favicon.ico
-https://www.kidsinthehouse.com/sites/all/themes/kith/logo.png

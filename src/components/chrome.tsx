@@ -2,6 +2,7 @@ import Link from 'next/link'
 import React from 'react'
 import { topCategories } from '@/lib/data'
 import { href, THEME } from '@/lib/urls'
+import Tabs from './Tabs'
 
 const primary = [['Home', '/'], ['Top Videos', '/playlists'], ['Experts', '/experts'], ['Live TV', '/livetv'], ['Blogs', '/articles'], ['Premium', '/premium'], ['Top Products', '/top-products']]
 
@@ -19,9 +20,7 @@ export async function Header() {
         </form>
         <nav className="util" aria-label="Site"><Link href="/about-us">About Us</Link></nav>
       </div>
-      <nav className="wrap tabs" aria-label="Main">
-        {primary.map(([t, u]) => <Link key={u} href={u}>{t}</Link>)}
-      </nav>
+      <Tabs items={primary} />
       <nav className="wrap ages" aria-label="Age groups">
         {groups.map((g: any) => (
           <div className="age" key={g.id}>
@@ -38,20 +37,24 @@ export async function Header() {
 
 const expertCats = [['A-Z', '/experts/glossary'], ['Educators', '/experts/educators'], ['Law & Money', '/experts/law-money'], ['Medical', '/experts/medical'], ['Other Specialties', '/experts/other-specialties'], ['Parents', '/experts/parents'], ['Safety & Security', '/experts/safety-security'], ['Special Needs', '/experts/special-needs'], ['Therapists', '/experts/therapists']]
 
+const footLinks = [['About Us', '/about-us'], ['Press', '/press'], ['Privacy Policy', '/privacy-policy'], ['Support', '/support'], ['Terms of Use', '/terms-use'], ['Affiliate Program', '/affiliate-program'], ['Site Maps', '/sitemaps']]
+const social = [['Facebook', 'https://www.facebook.com/kidsinthehouse', 'facebook'], ['Twitter', 'https://twitter.com/kidsinthehouse', 'twitter'], ['Pinterest', 'https://www.pinterest.com/kidsinthehouse/', 'pinterest'], ['YouTube', 'https://www.youtube.com/kidsinthehousetv', 'youtube']]
+
 export async function Footer() {
   const groups = await topCategories()
   return (
     <footer className="site-footer">
-      <div className="wrap">
-        <h2>Parental Guidance and Parenting Tips</h2>
-        <div className="foot-cols">
-          <div><h3>Kids in the House</h3>{[['About Us', '/about-us'], ['Press', '/press'], ['Privacy Policy', '/privacy-policy'], ['Support', '/support'], ['Terms of Use', '/terms-use'], ['Affiliate Program', '/affiliate-program'], ['Site Maps', '/sitemaps']].map(([t, u]) => <Link key={u} href={u}>{t}</Link>)}</div>
-          <div><h3>Quick links</h3>{[['Home', '/'], ['Live TV', '/livetv'], ['Top Products', '/top-products'], ['Blog', '/articles'], ['Playlists', '/playlists']].map(([t, u]) => <Link key={u} href={u}>{t}</Link>)}</div>
-          <div><h3>Videos by Category</h3>{groups.map((g: any) => <Link key={g.id} href={href(g.path)}>{g.name.toLowerCase().replace(/\b\w/g, (m: string) => m.toUpperCase())}</Link>)}</div>
-          <div><h3>Videos by Expert</h3>{expertCats.map(([t, u]) => <Link key={u} href={u}>{t}</Link>)}</div>
-          <div><h3>Follow us</h3>{[['Facebook', 'https://www.facebook.com/kidsinthehouse'], ['Twitter', 'https://twitter.com/kidsinthehouse'], ['Pinterest', 'https://www.pinterest.com/kidsinthehouse/'], ['YouTube', 'https://www.youtube.com/kidsinthehousetv']].map(([t, u]) => <a key={u} href={u} rel="noopener" target="_blank">{t}</a>)}</div>
+      <nav className="wrap foot-browse" aria-label="Browse videos">
+        <span><strong>Videos by age:</strong> {groups.map((g: any) => <Link key={g.id} href={href(g.path)}>{g.name.toLowerCase().replace(/\b\w/g, (m: string) => m.toUpperCase())}</Link>)}</span>
+        <span><strong>Experts:</strong> {expertCats.map(([t, u]) => <Link key={u} href={u}>{t}</Link>)}</span>
+      </nav>
+      <div className="foot">
+        <p className="foot-tag">Parental Guidance and Parenting Tips.</p>
+        <div className="foot-left">
+          <span>©{new Date().getFullYear()} kidsinthehouse.com. 310–899-6026 All Rights Reserved</span>
+          <nav aria-label="Footer">{footLinks.map(([t, u]) => <Link key={u} href={u}>{t}</Link>)}</nav>
         </div>
-        <p className="copy">©{new Date().getFullYear()} kidsinthehouse.com. 310-899-6026 All Rights Reserved</p>
+        <div className="foot-right">Follow us:{social.map(([t, u, i]) => <a key={u} href={u} rel="noopener" target="_blank" aria-label={t} className="socialicon" style={{ backgroundImage: `url(${THEME}/images/socialmedia/${i}-wht.png)` }} />)}</div>
       </div>
     </footer>
   )

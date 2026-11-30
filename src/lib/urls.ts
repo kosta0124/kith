@@ -1,7 +1,8 @@
 export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.kidsinthehouse.com').replace(/\/$/, '')
 export const VIDEO_CDN = (process.env.NEXT_PUBLIC_VIDEO_CDN || 'https://d1kw3mr4aru3di.cloudfront.net').replace(/\/$/, '')
 export const LEGACY_FILES = (process.env.NEXT_PUBLIC_LEGACY_FILES || 'https://www.kidsinthehouse.com/sites/default/files').replace(/\/$/, '')
-export const THEME = (process.env.NEXT_PUBLIC_LEGACY_THEME || 'https://www.kidsinthehouse.com/sites/all/themes/kith').replace(/\/$/, '')
+/** Theme images, styles and fonts carried over from the old site (copied into public/theme). */
+export const THEME = (process.env.NEXT_PUBLIC_THEME || '/theme').replace(/\/$/, '')
 
 const enc = (p: string) => p.split('/').map(encodeURIComponent).join('/')
 /** Image carried over from the old site (path under the files directory), or an uploaded media doc. */

@@ -65,51 +65,6 @@ export default async function Home() {
             <div className="nl-row"><input type="email" name="EMAIL" id="mce-EMAIL" placeholder="email address" required /><button type="submit" aria-label="Get download" /></div>
             <div style={{ position: 'absolute', left: -5000 }} aria-hidden><input type="text" name="b_3bae18dd383e9eeee1cd5c630_0d844cdf9e" tabIndex={-1} defaultValue="" /></div>
           </form>
-        </div>
-      </section>
-
-      <section>
-        <h2 className="block-title">Trending Videos</h2>
-        <div className="home-tiles">
-          <video controls preload="none" poster={`${LEGACY_FILES}/slider/baby_house6.jpg`} src={SIZZLE} aria-label="Kids in the House sizzle reel" />
-          <Link href="/livetv"><img src={`${LEGACY_FILES}/slider/live-tv.jpg`} alt="Check out what's happening on Kids in the House Live TV" width={444} height={264} loading="lazy" /></Link>
-        </div>
-        <VideoGrid videos={videos} />
-      </section>
-
-      <section className="home-experts">
-        <h2 className="block-title"><Link href="/experts">Featured Experts</Link></h2>
-        <div className="home-experts-row">
-          {experts.map((e: any) => (
-            <Link key={e.id} href={href(e.path)}>
-              {img(e.photo, e.photoUpload) && <img src={img(e.photo, e.photoUpload)} alt="" width={228} height={228} loading="lazy" />}
-              <strong>{e.name}</strong>
-              {e.jobTitle ? <span>{strip(e.jobTitle, 90)}</span> : null}
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <div className="home-cols">
-        <section className="happening">
-          <h2 className="block-title"><Link href="/articles">Happening in The House</Link></h2>
-          {posts.map((p: any) => (
-            <article key={p.id}>
-              {img(p.image, p.imageUpload) && <Link href={href(p.path)} tabIndex={-1} aria-hidden><img src={img(p.image, p.imageUpload)} alt="" width={172} height={134} loading="lazy" /></Link>}
-              <div>
-                <h3><Link href={href(p.path)}>{p.title}</Link></h3>
-                <p>{strip(p.seo?.description || p.summary, 260)} <Link href={href(p.path)}>Read more</Link></p>
-              </div>
-            </article>
-          ))}
-          <p className="more"><Link href="/articles">More from the blog ›</Link></p>
-          <img className="ambassadors" src={`${THEME}/images/homepages/ambassadors.jpg`} alt="Meet our ambassadors" width={563} height={179} loading="lazy" />
-          <form className="newsletter" action="https://kidsinthehouse.us3.list-manage.com/subscribe/post?u=3bae18dd383e9eeee1cd5c630&amp;id=0d844cdf9e" method="post" target="_blank">
-            <label htmlFor="mce-EMAIL"><strong>FREE Ten Tips for<br />Raising a Happy Child</strong>Enter your email to download &amp;<br />subscribe to our newsletter</label>
-            <input type="email" name="EMAIL" id="mce-EMAIL" placeholder="email address" required />
-            <div style={{ position: 'absolute', left: -5000 }} aria-hidden><input type="text" name="b_3bae18dd383e9eeee1cd5c630_0d844cdf9e" tabIndex={-1} defaultValue="" /></div>
-            <button type="submit" aria-label="Get download" />
-          </form>
         </section>
         <aside>
           {cartoon && img(cartoon.image) && (

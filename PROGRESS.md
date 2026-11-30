@@ -125,3 +125,55 @@ re-arm the wake-up. If he has connected GitHub or sent accounts/files: follow DE
   for fetch), /admin. Asked Konstantin to: create the admin account at /admin immediately, press play on a video in Chrome,
   try search, and send feedback on the look. Remaining before go-live: S3 upload bucket + env vars, copy old
   /sites/default/files + theme images to S3, visual fixes from his feedback, domain switch (DEPLOY.md step 6).
+
+## Improvement loop (hourly, started 2026-11-30 at Konstantin's request)
+His words: "go to https://kith-iota.vercel.app/ and test all functionality, create self improvement loop that wakes up
+every hour and checks for design, functionality, features compared to kidsinthehouse.com and fixes all issues".
+
+Each wake-up (keep it to one or two backlog items, then re-arm the next hourly send_later before ending):
+1. `bash /home/claude/kith/start-dbs.sh`; `cd /home/claude/kith/site && git pull --rebase origin main`.
+2. Take the top open item below. Compare live vs preview in the built-in browser (tools `mcp__remote-devices__Claude_Browser__*`,
+   available only while his desktop app is open; otherwise WebFetch and same-origin checks are not possible, so work from
+   `public/theme/css/*.css`, which holds the old theme's real rules).
+3. Fix, `npm run build` (push ONLY if the build passes), commit with the attribution lines, `git push origin main`,
+   wait ~90s, verify on https://kith-iota.vercel.app.
+4. Tick the item here, add anything new that was found, commit this file.
+5. Message Konstantin only for: a major block, a decision that is his, or when the backlog is empty.
+
+How to get files from the old site: add URLs to `theme-assets.txt` and push; the GitHub workflow "Fetch theme assets"
+copies them into `public/theme/` (then `git pull`). CSS url() references are followed automatically. Fonts must be local
+(the old server sends no CORS headers); images may be hot-linked but local is better.
+How to read live styles: in the browser, `getComputedStyle` on the live element; or grep `public/theme/css/global.css`.
+
+### Done
+- [x] Video playback: MP4 renditions found server-side from each folder's index.m3u8 (src/lib/video.ts), quality menu;
+      verified playing 720p on the preview. HLS stays as fallback (needs CloudFront CORS, not required now).
+- [x] Disqus comments on by default (shortname kidsinthehouse).
+- [x] Header: real logo, sprite tabs 134x31 with red active tab, age nav arrows, search field/button; page frame
+      backgrounds (body_bg, page_bg, page_bg_bottom); footer with toy image, link row, social icons.
+- [x] Home page rebuilt to the live layout: baby hero + search, sizzle reel + Live TV tiles, trending grid, 4 featured
+      experts, Happening in The House (6 posts) + ambassadors + newsletter (Mailchimp form), cartoon of the week,
+      ask-a-question, blog-by-age box, about block with YouTube, press logos.
+- [x] Video page: expert box in the right sidebar, "Transcription:" box, 602px player.
+- [x] Automatic `excerpt` on posts/articles (migration 20261130_230000_excerpts + beforeChange hook): 2,999 of 3,139
+      posts had no summary, so blog cards showed no text.
+- [x] Functional sweep (30 URLs): all main pages 200; forum/user redirects OK; sitemap/robots OK; /admin loads.
+
+### Backlog (top first)
+- [ ] Verify the excerpt migration ran on Vercel (blog cards on /articles show text). If the build failed, read why.
+- [ ] Blog index /articles and post page vs live (layout, sidebar blocks, author box, share buttons, typography).
+- [ ] Topic page (/baby/sleep) and subtopic page vs live: live embeds a player + list styling; port rules from global.css.
+- [ ] Expert page and /experts wall vs live (expert_wall_* images are in public/theme/images).
+- [ ] Playlists (/playlists, playlist page) vs live.
+- [ ] Top Products, Live TV, Press, Cartoons, About pages vs live (/cartoons shows no images on the preview: check).
+- [ ] 404 page: has no heading; give it the site look plus search and popular links.
+- [ ] Mobile pass at 375px on every page type (live uses responsive.css; header collapses to a menu button).
+- [ ] Premium tab currently goes to the old /premium page: decide content while sign-up is off (phase 8, Stripe).
+- [ ] Favicon: find the live site's icon link and add it to theme-assets.txt.
+- [ ] Sizzle reel on the home page streams from content.jwplatform.com (JW Player account). Copy it to S3 before that
+      account is closed.
+- [ ] Content published on the old site after the database backup (about 17 Nov) is missing on the preview, e.g.
+      /blogs/kidsinthehouse2/signs-your-toddlers-nursery-rhyme-routine-needs-a-refresh. Needs a fresh backup + delta
+      import at go-live (his action: new Wodby backup just before the switch).
+- [ ] Performance check: Lighthouse-style pass (image sizes, lazy loading, font loading, cache headers on /theme).
+- [ ] Util links "Login | Create new account" and Watch Later / like buttons: come back with sign-up (phase 8).

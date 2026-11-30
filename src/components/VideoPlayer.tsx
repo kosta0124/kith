@@ -1,41 +1,73 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
 
-/** HLS player: native on Safari/iOS, hls.js elsewhere. Loads nothing until the visitor presses play. */
-export default function VideoPlayer({ src, poster, title, autoPlay = false }: { src: string; poster?: string; title: string; autoPlay?: boolean }) {
+type Props = { hls?: string; mp4?: { label: string; src: string }[]; poster?: string; title: string }
+
+/** Click-to-play player. Plays the MP4 renditions when they are known, otherwise the HLS stream. */
+export default function VideoPlayer({ hls, mp4 = [], poster, title }: Props) {
   const ref = useRef<HTMLVideoElement>(null)
-  const [on, setOn] = useState(autoPlay)
+  const [on, setOn] = useState(false)
   const [failed, setFailed] = useState(false)
-  useEffect(() => {
-    if (!on || !ref.current) return
-    const video = ref.current
-    let hls: any
-    if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = src
-      video.play().catch(() => {})
-    } else {
-      import('hls.js').then(({ default: Hls }) => {
-        if (!Hls.isSupported()) return setFailed(true)
-        hls = new Hls({ capLevelToPlayerSize: true })
-        hls.loadSource(src)
-        hls.attachMedia(video)
-        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}))
-        hls.on(Hls.Events.ERROR, (_e: any, d: any) => d.fatal && setFailed(true))
-      })
+  const [q, setQ] = useState(0)
+  const resume = useRef(0)
+
+  const start = () => {
+    if (mp4.length) {
+      const want = typeof window !== 'undefined' && window.innerWidth < 700 ? 540 : 720
+      const i = mp4.findIndex((s) => parseInt(s.label, 10) <= want)
+      setQ(i < 0 ? mp4.length - 1 : i)
     }
-    return () => hls?.destroy()
-  }, [on, src])
+    setOn(true)
+  }
+
+  useEffect(() => {
+    const video = ref.current
+    if (!on || !video) return
+    let player: any
+    if (mp4.length) {
+      video.src = mp4[q].src
+      const t = resume.current
+      const seek = () => { if (t > 0) video.currentTime = t }
+      video.addEventListener('loadedmetadata', seek, { once: true })
+      video.play().catch(() => {})
+      return () => video.removeEventListener('loadedmetadata', seek)
+    }
+    if (!hls) return
+    import('hls.js').then(({ default: Hls }) => {
+      if (Hls.isSupported()) {
+        player = new Hls({ capLevelToPlayerSize: true })
+        player.loadSource(hls)
+        player.attachMedia(video)
+        player.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}))
+        player.on(Hls.Events.ERROR, (_e: any, d: any) => d.fatal && setFailed(true))
+      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = hls
+        video.play().catch(() => {})
+      } else setFailed(true)
+    })
+    return () => player?.destroy()
+  }, [on, q, hls, mp4])
+
   return (
-    <div className="player">
-      {on ? (
-        <video ref={ref} controls playsInline poster={poster} aria-label={title} />
-      ) : (
-        <button type="button" className="player-poster" onClick={() => setOn(true)} aria-label={`Play video: ${title}`}>
-          {poster && <img src={poster} alt="" />}
-          <span className="play big" aria-hidden />
-        </button>
+    <div className="player-wrap">
+      <div className="player">
+        {on ? (
+          <video ref={ref} controls playsInline poster={poster} aria-label={title} onError={() => setFailed(true)} />
+        ) : (
+          <button type="button" className="player-poster" onClick={start} aria-label={`Play video: ${title}`}>
+            {poster && <img src={poster} alt="" />}
+            <span className="play big" aria-hidden />
+          </button>
+        )}
+        {failed && <p className="player-error">This video could not be loaded. Please try again later.</p>}
+      </div>
+      {on && mp4.length > 1 && (
+        <label className="quality">Quality{' '}
+          <select value={q} onChange={(e) => { resume.current = ref.current?.currentTime || 0; setFailed(false); setQ(Number(e.target.value)) }}>
+            {mp4.map((s, i) => <option key={s.label} value={i}>{s.label}</option>)}
+          </select>
+        </label>
       )}
-      {failed && <p className="player-error">This video could not be loaded. Please try again later.</p>}
     </div>
   )
 }

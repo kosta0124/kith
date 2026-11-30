@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 /** Disqus comments, loaded only when the visitor asks for them so pages stay light. */
 export default function Comments({ identifier, url, title }: { identifier: string; url: string; title: string }) {
   const [on, setOn] = useState(false)
-  const shortname = process.env.NEXT_PUBLIC_DISQUS_SHORTNAME
+  const shortname = process.env.NEXT_PUBLIC_DISQUS_SHORTNAME || 'kidsinthehouse'
   if (!shortname) return null
   const load = () => {
     setOn(true)

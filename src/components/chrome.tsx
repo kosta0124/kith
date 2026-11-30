@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import React from 'react'
 import { topCategories } from '@/lib/data'
-import { href } from '@/lib/urls'
+import { href, THEME } from '@/lib/urls'
 
-const primary = [['Home', '/'], ['Top Videos', '/playlists'], ['Experts', '/experts'], ['Blogs', '/articles'], ['Live TV', '/livetv'], ['Top Products', '/top-products']]
+const primary = [['Home', '/'], ['Top Videos', '/playlists'], ['Experts', '/experts'], ['Live TV', '/livetv'], ['Blogs', '/articles'], ['Premium', '/premium'], ['Top Products', '/top-products']]
 
 export async function Header() {
   const groups = await topCategories()
@@ -11,8 +11,7 @@ export async function Header() {
     <header className="site-header">
       <div className="wrap head-top">
         <Link href="/" className="logo" aria-label="Kids in the House home">
-          <span className="logo-word">kidsinthehouse</span>
-          <span className="logo-tag">THE ULTIMATE PARENTING RESOURCE</span>
+          <img src={`${THEME}/images/kith_logo.png`} alt="Kids in the House: the ultimate parenting resource" width={237} height={50} />
         </Link>
         <form className="search" action="/search" role="search">
           <input name="q" type="search" placeholder="Search & learn from 9,000 videos from top experts & parents" aria-label="Search videos" />
@@ -26,7 +25,7 @@ export async function Header() {
       <nav className="wrap ages" aria-label="Age groups">
         {groups.map((g: any) => (
           <div className="age" key={g.id}>
-            <Link href={href(g.path)}>{g.name}<span className="dd" aria-hidden /></Link>
+            <Link href={href(g.path)}>{g.name}</Link>
             {g.topics.length > 0 && (
               <div className="menu">{g.topics.map((t: any) => <Link key={t.id} href={href(t.path)}>{t.name}</Link>)}</div>
             )}

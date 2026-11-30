@@ -5,7 +5,8 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn, articlesIn, blogMonths, cardVideo, cardPost, PAGE } from '@/lib/data'
 import { href, abs, img, hls, poster, strip, fixHtml, fmtDate, isoDuration, SITE } from '@/lib/urls'
 import { Html, JsonLd, Breadcrumb, VideoGrid, VideoCard, PostList, ExpertCard, Pagination, byline } from '@/components/ui'
-import VideoPlayer from '@/components/VideoPlayer'
+import Video from '@/components/Video'
+import { videoFiles } from '@/lib/video'
 import Comments from '@/components/Comments'
 
 const LIVE = 'https://www.kidsinthehouse.com'
@@ -114,34 +115,40 @@ async function VideoPage({ v }: { v: any }) {
   const catId = idOf(v.primaryCategory) ?? idOf(v.categories?.[0])
   const crumbs = await crumbsFor(catId)
   const ids = catId ? await descendantIds(catId) : []
-  const [related, posts, more] = await Promise.all([
-    catId ? list('videos', { and: [{ categories: { in: [catId] } }, { id: { not_equals: v.id } }] }, { limit: 8, sort: '-views', select: cardVideo }) : { docs: [] },
+  const [related, posts, more, files] = await Promise.all([
+    catId ? list('videos', { and: [{ categories: { in: [catId] } }, { id: { not_equals: v.id } }] }, { limit: 6, sort: '-views', select: cardVideo }) : { docs: [] },
     ids.length ? postsIn(ids, 4) : { docs: [] },
     v.expert ? list('videos', { and: [{ expert: { equals: idOf(v.expert) } }, { id: { not_equals: v.id } }] }, { limit: 6, sort: '-views', select: cardVideo }) : { docs: [] },
+    videoFiles(v.videoId),
   ])
   const e = v.expert && typeof v.expert === 'object' ? v.expert : null
   return (
     <>
       <Breadcrumb items={[...crumbs.map((c: any) => ({ name: c.name, path: c.path })), { name: v.title, path: v.path }]} />
+      <h1>{v.title}</h1>
       <div className="video-layout">
         <article>
-          <h1>{v.title}</h1>
-          {hls(v.videoId) ? <VideoPlayer src={hls(v.videoId)!} poster={poster(v)} title={v.title} /> : <p className="notice">This video is not available.</p>}
-          {e && (
-            <div className="expert-box">
-              {img(e.photo, e.photoUpload) && <img src={img(e.photo, e.photoUpload)} alt="" width={90} height={90} />}
-              <div><strong><Link href={href(e.path)}>{e.name}</Link></strong>{e.jobTitle ? <div className="card-meta">{strip(e.jobTitle, 120)}</div> : null}<div><Link href={href(e.path)}>More videos from {e.shortName || e.name} ›</Link></div></div>
-            </div>
-          )}
-          {v.seo?.description && <p><em>{v.seo.description}</em></p>}
-          {v.transcript && (<section><h2>Transcript</h2><div className="prose transcript">{v.transcript}</div></section>)}
+          {v.videoId ? <Video videoId={v.videoId} poster={poster(v)} title={v.title} /> : <p className="notice">This video is not available.</p>}
+          {v.seo?.description && <p className="video-desc">{v.seo.description}</p>}
+          {v.transcript && (<div className="transcript-box"><strong>Transcription:</strong><div className="transcript">{v.transcript}</div></div>)}
           {posts.docs.length > 0 && (<section><h2>Related articles</h2><PostList posts={posts.docs} /></section>)}
           {more.docs.length > 0 && (<section><h2>More from {e?.shortName || e?.name || 'this expert'}</h2><VideoGrid videos={more.docs} /></section>)}
           <Comments identifier={v.legacyNid ? `node/${v.legacyNid}` : `video/${v.id}`} url={`${LIVE}/${v.path}`} title={v.title} />
         </article>
-        <aside className="side-list"><h2>Related videos</h2>{related.docs.map((x: any) => <VideoCard key={x.id} v={x} />)}</aside>
+        <aside>
+          {e && (
+            <div className="expert-side">
+              {img(e.photo, e.photoUpload) && <Link href={href(e.path)}><img src={img(e.photo, e.photoUpload)} alt={e.name} width={90} height={90} /></Link>}
+              <h3><Link href={href(e.path)}>{e.name}</Link></h3>
+              {e.jobTitle ? <p className="job">{strip(e.jobTitle, 140)}</p> : null}
+              {e.bioHtml ? <p>{strip(e.bioHtml, 330)}</p> : null}
+              <p><Link href={href(e.path)}>More Parenting Videos From {e.name} ›</Link></p>
+            </div>
+          )}
+          <div className="side-list"><h2>Related videos</h2>{related.docs.map((x: any) => <VideoCard key={x.id} v={x} />)}</div>
+        </aside>
       </div>
-      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title, description: v.seo?.description || strip(v.transcript, 300) || v.title, thumbnailUrl: poster(v), uploadDate: v.publishedAt, duration: isoDuration(v.duration), contentUrl: hls(v.videoId), embedUrl: abs(v.path), transcript: v.transcript || undefined, publisher: { '@type': 'Organization', name: 'Kids in the House', url: SITE } }} />
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title, description: v.seo?.description || strip(v.transcript, 300) || v.title, thumbnailUrl: poster(v), uploadDate: v.publishedAt, duration: isoDuration(v.duration), contentUrl: files?.mp4[0]?.src || hls(v.videoId), embedUrl: abs(v.path), transcript: v.transcript || undefined, publisher: { '@type': 'Organization', name: 'Kids in the House', url: SITE } }} />
     </>
   )
 }
@@ -216,7 +223,7 @@ async function CategoryPage({ c, page }: { c: any; page: number }) {
       {head}
       <div className="blog-layout">
         <div>
-          {first && hls(first.videoId) && <VideoPlayer src={hls(first.videoId)!} poster={poster(first)} title={first.title} />}
+          {first && first.videoId && <Video videoId={first.videoId} poster={poster(first)} title={first.title} />}
           <Html html={fixHtml(c.descriptionHtml)} />
           <VideoGrid videos={videos.docs} />
           <Pagination base={c.path} page={page} totalPages={videos.totalPages} />
@@ -309,7 +316,7 @@ async function ExpertPage({ e, page }: { e: any; page: number }) {
       <h1 style={{ textTransform: 'none' }}>{e.name}</h1>
       {e.jobTitle && <p><strong>{strip(e.jobTitle, 300)}</strong></p>}
       <div className={img(e.photo, e.photoUpload) ? 'lead' : undefined}><Html html={fixHtml(e.bioHtml)} />{img(e.photo, e.photoUpload) && <span className="polaroid"><img src={img(e.photo, e.photoUpload)} alt={e.name} width={270} /></span>}</div>
-      {e.introVideoId && hls(e.introVideoId) && (<section><h2>Meet {e.shortName || e.name}</h2><VideoPlayer src={hls(e.introVideoId)!} poster={`${hls(e.introVideoId)!.replace('index.m3u8', 'thumb_270p_0.jpg')}`} title={`Meet ${e.name}`} /></section>)}
+      {e.introVideoId && (<section><h2>Meet {e.shortName || e.name}</h2><Video videoId={e.introVideoId} title={`Meet ${e.name}`} /></section>)}
       {e.booksHtml && (<section><h2>Books</h2><Html html={fixHtml(e.booksHtml)} /></section>)}
       {e.resourcesHtml && (<section><h2>Resources</h2><Html html={fixHtml(e.resourcesHtml)} /></section>)}
       {videos.totalDocs > 0 && (<section><h2>Videos with {e.shortName || e.name} ({videos.totalDocs})</h2><VideoGrid videos={videos.docs} /><Pagination base={e.path} page={page} totalPages={videos.totalPages} /></section>)}
@@ -350,7 +357,7 @@ async function PlaylistsIndex() {
 }
 async function PlaylistPage({ p }: { p: any }) {
   const vids = (p.videos || []).filter((v: any) => v && typeof v === 'object')
-  return (<><Breadcrumb items={[{ name: 'Top Videos', path: 'playlists' }, { name: p.title, path: p.path }]} /><h1>{p.title}</h1><Html html={fixHtml(p.descriptionHtml)} />{vids[0] && hls(vids[0].videoId) && <VideoPlayer src={hls(vids[0].videoId)!} poster={poster(vids[0])} title={vids[0].title} />}<h2>{vids.length} videos in this playlist</h2><VideoGrid videos={vids} /></>)
+  return (<><Breadcrumb items={[{ name: 'Top Videos', path: 'playlists' }, { name: p.title, path: p.path }]} /><h1>{p.title}</h1><Html html={fixHtml(p.descriptionHtml)} />{vids[0] && vids[0].videoId && <Video videoId={vids[0].videoId} poster={poster(vids[0])} title={vids[0].title} />}<h2>{vids.length} videos in this playlist</h2><VideoGrid videos={vids} /></>)
 }
 
 async function PagesIndex({ kind, path, page }: { kind: string; path: string; page: number }) {
@@ -364,7 +371,7 @@ function GenericPage({ p }: { p: any }) {
       <Breadcrumb items={[{ name: p.title, path: p.path }]} /><h1>{p.title}</h1>
       {x.subtitle && <p><strong>{x.subtitle}</strong></p>}
       {img(p.image, p.imageUpload) && <p><img src={img(p.image, p.imageUpload)} alt="" /></p>}
-      {x.videoId && hls(String(x.videoId)) && <VideoPlayer src={hls(String(x.videoId))!} title={p.title} />}
+      {x.videoId && <Video videoId={String(x.videoId)} title={p.title} />}
       {x.embed && <Html className="prose embed" html={fixHtml(String(x.embed))} />}
       {x.sizzle && !x.embed && <Html className="prose embed" html={fixHtml(String(x.sizzle))} />}
       {x.video && <Html className="prose embed" html={fixHtml(String(x.video))} />}

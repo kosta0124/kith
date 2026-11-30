@@ -83,3 +83,27 @@ main.wrap { padding-top: 14px; padding-bottom: 40px; min-height: 50vh; }
 .embed iframe { width: 100%; max-width: 720px; aspect-ratio: 16/9; height: auto; border: 0; }
 .see-all { font-size: 12.5px; font-weight: 600; text-transform: none; margin-left: 8px; white-space: nowrap; }
 h2 a { color: var(--ink-dark); }
+
+/* ---- 2026-11-30: values measured on the live site ---- */
+:root { --max: 964px; --ink: #565656; --ink-dark: #444; }
+body { font-size: 14px; color: #565656; line-height: 1.45; }
+h1 { font-size: 28px; text-transform: none; color: #565656; margin-bottom: 12px; }
+.head-top { grid-template-columns: 237px 1fr; column-gap: 110px; padding-top: 4px; align-items: center; grid-template-areas: 'logo util' 'logo search'; }
+.logo img { display: block; }
+.util { font-size: 12px; } .util a { color: #333; padding: 0 0 0 10px; }
+.search { padding: 2px 0 12px; } .search input { height: 39px; border: 1px solid #ccc; padding: 7px 7px 7px 17px; font: italic 600 13px 'Franklin Gothic Medium', 'Open Sans', Arial, sans-serif; }
+.search button { width: 90px; height: 40px; padding: 1px 0 0; border-radius: 3px; background: linear-gradient(rgb(230,31,37) 0%, rgb(181,21,26) 80%); font: 400 14px var(--cond); text-transform: uppercase; }
+.tabs { gap: 0; justify-content: space-between; height: 31px; }
+.tabs a { flex: 0 0 134px; width: 134px; height: 31px; padding: 8px 0 0; border-radius: 0; font: 400 14px var(--cond); line-height: normal; background: url('https://www.kidsinthehouse.com/sites/all/themes/kith/images/tab_sprite.png') 0 -62px no-repeat; }
+.tabs a:nth-child(2) { background-position: -138px -62px; } .tabs a:nth-child(3) { background-position: -276px -62px; } .tabs a:nth-child(4), .tabs a:nth-child(6) { background-position: -414px -62px; }
+.tabs a:hover { background-color: transparent; background-position-y: -31px; }
+.ages { border-bottom: 0; padding: 1px 0 2px; }
+.age > a { font: 400 14.7px var(--cond); color: #222; padding: 6px 28px 6px 11px; gap: 0; background: url('https://www.kidsinthehouse.com/sites/all/themes/kith/images/arrow_down_red.png') right center no-repeat; }
+.age:first-child > a { padding-left: 0; }
+.video-layout { grid-template-columns: minmax(0, 602px) minmax(0, 1fr); gap: 28px; }
+.player { max-width: 602px; } .player-wrap { margin-bottom: 14px; } .quality { display: block; text-align: right; font-size: 12px; margin-top: 4px; }
+.video-desc { font-style: italic; }
+.transcript-box { border: 1px solid #ddd; padding: 12px 14px; max-height: 300px; overflow: auto; margin: 14px 0; } .transcript-box .transcript { margin-top: 4px; }
+.expert-side { margin-bottom: 22px; font-size: 13px; } .expert-side img { float: right; margin: 0 0 8px 10px; width: 90px; height: 90px; object-fit: cover; }
+.expert-side h3 { font-size: 16px; margin: 0 0 2px; } .expert-side h3 a { color: var(--red); } .expert-side .job { font-weight: 700; margin: 0 0 8px; } .expert-side p { margin: 0 0 8px; }
+@media (max-width: 760px) { .head-top { grid-template-columns: 1fr; grid-template-areas: 'logo' 'search'; } .video-layout { grid-template-columns: 1fr; } .tabs { justify-content: flex-start; height: auto; } }

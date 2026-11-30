@@ -1,0 +1,19 @@
+# Files copied from the old site into public/theme/ by .github/workflows/fetch-theme-assets.yml.
+# One URL per line. CSS files are also scanned and every image or font they reference is copied too.
+https://www.kidsinthehouse.com/sites/all/themes/kith/css/font-face.css
+https://www.kidsinthehouse.com/sites/all/themes/kith/css/navigation.css
+https://www.kidsinthehouse.com/sites/all/themes/kith/css/global.css
+https://www.kidsinthehouse.com/sites/all/themes/kith/css/kith-alpha-default.css
+https://www.kidsinthehouse.com/sites/all/themes/kith/css/kith-alpha-default-normal.css
+https://www.kidsinthehouse.com/sites/all/themes/kith/css/responsive.css
+https://www.kidsinthehouse.com/sites/all/themes/kith/css/style-video.css
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/kith_logo.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/tab_sprite.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/arrow_down_red.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/body_bg.jpg
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/page_bg.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/page_bg_bottom.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/homepages/ambassadors.jpg
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/cartoon-week-title-block.jpg
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/ask-questions.jpg
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/press/press-logo-block.jpg

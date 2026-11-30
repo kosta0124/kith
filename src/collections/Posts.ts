@@ -3,6 +3,14 @@ import { pathField, seoFields, legacyFields, legacyImage, publicRead, htmlBody }
 import { revalidateDoc } from '../hooks/revalidate'
 import { isStaff, loggedIn } from './Users'
 
+/** Plain text of a rich-text body. */
+const richText = (n: any): string => (!n ? '' : typeof n.text === 'string' ? n.text : (n.root?.children || n.children || []).map(richText).join(' '))
+const plain = (html: string) => html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/\s+/g, ' ').trim()
+/** Keeps the automatic excerpt in step with the body. */
+const setExcerpt = ({ data }: any) => {
+  if (data && (data.bodyHtml !== undefined || data.content !== undefined)) data.excerpt = (plain(data.bodyHtml || '') || richText(data.content).replace(/\s+/g, ' ').trim()).slice(0, 320) || null
+  return data
+}
 const isNew = (data: any) => !data?.legacyNid
 const publishing = (data: any) => data?._status === 'published'
 const need = (label: string, ok: (v: any, d: any) => boolean) => (value: any, { data }: any) => (!isNew(data) || !publishing(data) || ok(value, data) ? true : `${label} is required before a post can be published.`)
@@ -18,7 +26,8 @@ const articleFields: Field[] = [
   { name: 'topicSource', type: 'select', options: ['editor', 'imported', 'auto'], admin: { position: 'sidebar', description: 'How the topic was assigned.' } },
   legacyImage('image', 'Featured image (old site)'),
   { name: 'imageUpload', type: 'upload', relationTo: 'media', label: 'Featured image', validate: need('A featured image', (v, d) => Boolean(v || d?.image)) as any },
-  { name: 'summary', type: 'textarea' },
+  { name: 'summary', type: 'textarea', admin: { description: 'Optional short introduction shown in lists. When empty, the opening of the body is used.' } },
+  { name: 'excerpt', type: 'textarea', admin: { readOnly: true, description: 'Filled in automatically from the body each time the post is saved.' } },
   htmlBody,
   { name: 'content', type: 'richText', label: 'Body' },
   { name: 'expert', type: 'relationship', relationTo: 'experts' },
@@ -44,7 +53,7 @@ export const Posts: CollectionConfig = {
   versions: { drafts: { schedulePublish: true }, maxPerDoc: 10 },
   hooks: {
     afterChange: [revalidateDoc],
-    beforeChange: [({ data, req, operation, originalDoc }) => {
+    beforeChange: [setExcerpt, ({ data, req, operation, originalDoc }) => {
       const staff = ['admin', 'editor'].includes((req.user as any)?.role)
       if (operation === 'create' && req.user) { data.createdBy = req.user.id; if (!data.author && (req.user as any).author) data.author = (req.user as any).author }
       if (req.user && !staff && data._status === 'published' && originalDoc?._status !== 'published') data._status = 'draft'
@@ -72,6 +81,6 @@ export const Articles: CollectionConfig = {
   admin: { useAsTitle: 'title', defaultColumns: ['title', 'path', 'publishedAt', '_status'], group: 'Blog' },
   access: publicRead,
   versions: { drafts: true, maxPerDoc: 5 },
-  hooks: { afterChange: [revalidateDoc] },
+  hooks: { afterChange: [revalidateDoc], beforeChange: [setExcerpt] },
   fields: articleFields,
 }

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import React from 'react'
-import { trendingVideos, featuredExperts, latestPosts, list } from '@/lib/data'
+import { trendingVideos, featuredExperts, latestPosts, topCategories, list } from '@/lib/data'
 import { href, img, strip, SITE, THEME, LEGACY_FILES } from '@/lib/urls'
 import { VideoGrid, JsonLd } from '@/components/ui'
 
@@ -9,7 +9,7 @@ export const revalidate = 600
 const SIZZLE = 'https://content.jwplatform.com/videos/44f0v9MW-9qQYkhQE.mp4'
 
 export default async function Home() {
-  const [videos, experts, posts, cartoons] = await Promise.all([trendingVideos(8), featuredExperts(4), latestPosts(6), list('pages', { kind: { equals: 'cartoon' } }, { limit: 1, depth: 0 })])
+  const [videos, experts, posts, groups, cartoons] = await Promise.all([trendingVideos(8), featuredExperts(4), latestPosts(6), topCategories(), list('pages', { kind: { equals: 'cartoon' } }, { limit: 1, depth: 0 })])
   const cartoon: any = cartoons.docs[0]
   return (
     <div className="home">
@@ -54,7 +54,7 @@ export default async function Home() {
               {img(p.image, p.imageUpload) && <Link href={href(p.path)} tabIndex={-1} aria-hidden><img src={img(p.image, p.imageUpload)} alt="" width={172} height={134} loading="lazy" /></Link>}
               <div>
                 <h3><Link href={href(p.path)}>{p.title}</Link></h3>
-                <p>{strip(p.seo?.description || p.summary, 260)} <Link href={href(p.path)}>Read more</Link></p>
+                <p>{strip(p.seo?.description || p.summary || p.excerpt, 260)} <Link href={href(p.path)}>Read more</Link></p>
               </div>
             </article>
           ))}
@@ -74,6 +74,11 @@ export default async function Home() {
             </div>
           )}
           <Link href="/support" className="ask"><img src={`${THEME}/images/ask-questions.jpg`} alt="Click to get help with any parenting question" width={296} height={87} loading="lazy" /></Link>
+          <nav className="blog-topics" aria-label="Blog topics">
+            <h2>Parenting articles by age</h2>
+            {groups.map((g: any) => <Link key={g.id} href={`${href(g.path)}/articles`}>{g.name.toLowerCase().replace(/\b\w/g, (m: string) => m.toUpperCase())}</Link>)}
+            <Link href="/articles"><strong>All blog posts ›</strong></Link>
+          </nav>
         </aside>
       </div>
 

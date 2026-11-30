@@ -8,7 +8,7 @@ const cached = <A extends any[], R>(fn: (...a: A) => Promise<R>, key: string, re
 
 export const PAGE = 24
 export const cardVideo = { title: true, path: true, videoId: true, thumbnail: true, duration: true, expert: true, views: true } as const
-export const cardPost = { title: true, path: true, image: true, summary: true, publishedAt: true, author: true, otherAuthor: true, seo: true } as const
+export const cardPost = { title: true, path: true, image: true, summary: true, excerpt: true, publishedAt: true, author: true, otherAuthor: true, seo: true } as const
 
 const first = async (collection: any, path: string, depth = 1) => {
   const p = await db()

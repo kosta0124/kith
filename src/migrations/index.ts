@@ -1,6 +1,7 @@
 import * as migration_20261121_000020_initial from './20261121_000020_initial';
 
 import * as migration_20261121_010000_search_index from './20261121_010000_search_index';
+import * as migration_20261130_230000_excerpts from './20261130_230000_excerpts';
 
 export const migrations = [
   {
@@ -12,5 +13,10 @@ export const migrations = [
     up: migration_20261121_010000_search_index.up,
     down: migration_20261121_010000_search_index.down,
     name: '20261121_010000_search_index',
+  },
+  {
+    up: migration_20261130_230000_excerpts.up,
+    down: migration_20261130_230000_excerpts.down,
+    name: '20261130_230000_excerpts',
   },
 ];

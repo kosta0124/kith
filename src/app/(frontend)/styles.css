@@ -174,3 +174,8 @@ body:has(.home) .head-top { align-items: start; }
   .about-main { flex-direction: column; padding: 16px; background: #f4f4f4; } .about-text { width: auto; padding-top: 0; } .about-text h2 { margin-top: 0; } .press-row { flex-direction: column; }
   .foot { height: auto; padding: 150px 14px 14px; flex-direction: column; gap: 8px; background-position: top left; } .foot-left nav a { display: inline-block; line-height: 2; }
 }
+
+.head-top { padding-top: 8px; } .util a { padding: 0 8px; } .util a + a { margin-left: 0; }
+h2 { font-size: 15px; text-transform: uppercase; } .home h2, .prose h2, .happening h2 { font-size: 21px; text-transform: none; } .about-text h2 { font-size: 22px; text-transform: uppercase; }
+.blog-topics { margin-top: 18px; padding: 14px 18px 16px; border: 1px solid #e3e3e3; background: #fafafa; } .blog-topics h2 { font-size: 16px; margin: 0 0 8px; } .blog-topics a { display: block; line-height: 2; border-bottom: 1px dotted #ddd; } .blog-topics a:last-child { border: 0; margin-top: 4px; }
+.about-main iframe { max-height: 315px; }

@@ -36,7 +36,7 @@ export const PostCard = ({ p }: { p: any }) => (
     <div>
       <h3><Link href={href(p.path)}>{p.title}</Link></h3>
       <p className="card-meta">{[byline(p), fmtDate(p.publishedAt)].filter(Boolean).join(' · ')}</p>
-      <p>{p.seo?.description || strip(p.summary, 180)}</p>
+      <p>{strip(p.seo?.description || p.summary || p.excerpt, 220)}</p>
     </div>
   </article>
 )

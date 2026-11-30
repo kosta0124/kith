@@ -115,3 +115,7 @@ re-arm the wake-up. If he has connected GitHub or sent accounts/files: follow DE
   Data API off, Session pooler string for the seed workflow, Transaction pooler string for Vercel. Untested against
   real Supabase (workspace has no outside network): verify on the first preview deploy that Payload works through the
   transaction pooler; fall back to the Session pooler string if it does not.
+- 2026-11-30: GitHub linked. Repo https://github.com/kosta0124/KITH (private). Pushed branch `main` (local branch renamed
+  master -> main, origin set). From now on: commit + `git push origin main`. Next with Konstantin: Supabase project
+  (Pro, Data API off) -> GitHub secret DATABASE_URL (Session pooler) -> run "Seed database" workflow -> Vercel import
+  with env vars (Transaction pooler) -> check preview. PROGRESS.md change below is not pushed yet (push with next commit).

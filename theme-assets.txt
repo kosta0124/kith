@@ -17,3 +17,17 @@ https://www.kidsinthehouse.com/sites/all/themes/kith/images/homepages/ambassador
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/cartoon-week-title-block.jpg
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/ask-questions.jpg
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/press/press-logo-block.jpg
+https://www.kidsinthehouse.com/sites/all/themes/kith/css/home-style.css
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/homepages/baby-using-computer.jpg
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/homepages/download-plate.jpg
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/downloads/btn-arrow.jpg
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/about_banner.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/about-us-read-more.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/about-us-ceo-leana.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/press-page-red-rect-link.jpg
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/socialmedia/facebook-wht.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/socialmedia/twitter-wht.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/socialmedia/pinterest-wht.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/socialmedia/youtube-wht.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/favicon.ico
+https://www.kidsinthehouse.com/sites/all/themes/kith/logo.png

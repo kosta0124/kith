@@ -119,3 +119,9 @@ re-arm the wake-up. If he has connected GitHub or sent accounts/files: follow DE
   master -> main, origin set). From now on: commit + `git push origin main`. Next with Konstantin: Supabase project
   (Pro, Data API off) -> GitHub secret DATABASE_URL (Session pooler) -> run "Seed database" workflow -> Vercel import
   with env vars (Transaction pooler) -> check preview. PROGRESS.md change below is not pushed yet (push with next commit).
+- 2026-11-30: LIVE PREVIEW at https://kith-iota.vercel.app (Vercel + Supabase, seed loaded via GitHub Action, green).
+  Checked via WebFetch: home, video page, /baby/sleep, /articles?page=3, old /video/... redirect, sitemap.xml all work.
+  Not verifiable from here: actual HLS playback in a browser (CloudFront CORS for the new origin), search (robots-disallowed
+  for fetch), /admin. Asked Konstantin to: create the admin account at /admin immediately, press play on a video in Chrome,
+  try search, and send feedback on the look. Remaining before go-live: S3 upload bucket + env vars, copy old
+  /sites/default/files + theme images to S3, visual fixes from his feedback, domain switch (DEPLOY.md step 6).

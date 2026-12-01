@@ -347,9 +347,18 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       Known: publishing a post without a featured image shows only a short pop-up ("The following field is invalid:
       Featured image"), the field itself is not marked red (Payload upload fields do not show the error).
 
+- [x] Wake-up 22 (2026-12-01 20:35Z): preview healthy; no new content there yet (public API shows no post, video,
+      page or upload without an old-site id). Editor role clicked through on the local copy (uitest/editor.py, pl2.py;
+      everything removed afterwards): admin creates an editor on the Users screen; the editor sees every section, sees
+      users but cannot add one or change their own role, publishes a post with an uploaded picture and a video, and
+      builds a playlist with three videos and a cover, which shows on its page and on the Top Videos board.
+      Fixed: on Vercel an upload without the S3 bucket would fail with a technical error; the Media form now says
+      "Image uploads are not switched on yet: the S3 upload bucket has not been set up for this site." (Media.ts
+      beforeOperation, only when VERCEL is set and S3_BUCKET is not; tested locally with VERCEL=1).
+      Test-script note: in a many-item picker type into `#field-x input`; clicking the control can hit a chosen item.
+
 ### Backlog (top first)
-- [ ] Admin: editor role not yet clicked through (API-tested in wake-up 16); playlist form with videos picked; a short
-      how-to page for Konstantin and agencies (create account, write, publish) once uploads work on the preview.
+- [ ] A short how-to for Konstantin and agencies (create account, write, publish) once uploads work on the preview.
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,
       baby-care-101, promo, give-as-a-gift-premium...): review with sign-up (phase 8).

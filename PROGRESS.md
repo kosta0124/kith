@@ -185,10 +185,18 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - [x] /playlists rebuilt as the live "board": cover, title, first three videos, featured experts (playlistBoard()).
 - [x] "Listen or Watch" block now shows the playlist for the page's age group (baby -> Must See First Year Videos...).
 
+- [x] Expert pages matched to live (wake-up 4, 2026-12-01 02:06Z): paper bio box with CSS-only "Read more", red name,
+      "My Videos / My Articles" tabs (CSS radio tabs, 100 titles per page), topics line (expertTopics()), related experts,
+      books/resources; expert-category navigation replaces the age navigation on all expert pages
+      (`body:has(.expert-context)`).
+- [x] /experts and /experts/{category}: brick wall with polaroid cards (120 per page, paginated), handprints and sign
+      decorations, specialty directory kept in a white box under the wall.
+
 ### Backlog (top first)
+- [ ] Optional: import Drupal field_poloroid_job_title (short job title + book title shown on wall cards) and the live
+      wall ordering; cards use the full job title cut to 44 characters for now.
 - [ ] Line-break filter for other imported HTML: expert bios, category descriptions, author bios (check a few against live).
 - [ ] Rich-text body on Articles/Pages collections if editors will write those (only posts render `content` today).
-- [ ] Expert page and /experts wall vs live (expert_wall_* images are in public/theme/images).
 - [ ] Playlist page (/playlist/...) vs live: player + list styling (the board at /playlists is done).
 - [ ] Top Products, Live TV, Press, Cartoons, About pages vs live (/cartoons shows no images on the preview: check).
 - [ ] 404 page: has no heading; give it the site look plus search and popular links.

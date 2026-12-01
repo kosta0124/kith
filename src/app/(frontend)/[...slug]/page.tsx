@@ -65,7 +65,7 @@ export default async function Page({ params }: Props): Promise<React.ReactElemen
   if (path === 'articles') return <BlogIndex page={page} />
   if (path.startsWith('articles/topic/')) permanentRedirect(href(`${path.slice('articles/topic/'.length)}/articles`))
   if (path.endsWith('/articles')) { const c = await resolvePath(path.slice(0, -'/articles'.length)); if (c && c.type === 'category') return <BlogTopic c={c.doc} page={page} path={path} /> }
-  if (path === 'experts') return <ExpertsIndex />
+  if (path === 'experts') return <ExpertsIndex page={page} />
   if (path === 'experts/glossary') return <ExpertsAZ />
   if (path === 'playlists') return <PlaylistsIndex />
   const m = path.match(/^(node|taxonomy\/term)\/(\d+)$/)
@@ -451,16 +451,35 @@ async function ExpertPage({ e, page }: { e: any; page: number }) {
   )
 }
 const expertCats = async () => { const p = await db(); return (await p.find({ collection: 'expert-categories', limit: 300, depth: 0, sort: 'name' })).docs as any[] }
-async function ExpertsIndex() {
-  const [cats, top] = await Promise.all([expertCats(), list('experts', { hidden: { not_equals: true } }, { limit: 48, sort: '-videoCount', depth: 0 })])
+const wallSelect = { name: true, shortName: true, path: true, photo: true, jobTitle: true } as const
+/** Experts as polaroids on the brick wall. */
+const Wall = ({ experts }: { experts: any[] }) => (
+  <div className="wall-grid">
+    {experts.map((e: any, i: number) => (
+      <Link key={e.id} href={href(e.path)} className={`polaroid-card p${(i * 7 + (e.id % 5)) % 4 + 1}`}>
+        {img(e.photo, e.photoUpload) ? <img src={img(e.photo, e.photoUpload)} alt="" width={130} height={130} loading={i < 12 ? undefined : 'lazy'} /> : <span className="no-photo" />}
+        <strong>{e.shortName || e.name}</strong>
+        {e.jobTitle ? <span>{strip(e.jobTitle, 44)}</span> : null}
+      </Link>
+    ))}
+  </div>
+)
+async function ExpertsIndex({ page }: { page: number }) {
+  const [cats, top] = await Promise.all([expertCats(), list('experts', { hidden: { not_equals: true } }, { page, limit: 120, sort: '-videoCount', depth: 0, select: wallSelect })])
   const roots = cats.filter((c) => !c.parent)
   return (
-    <>
-      <i className="expert-context" hidden /><Breadcrumb items={[{ name: 'Experts', path: 'experts' }]} /><h1>Parenting Experts</h1>
-      <p>More than 500 doctors, therapists, educators, authors and parents share their advice. <Link href="/experts/glossary">See all experts A–Z ›</Link></p>
-      <div className="directory">{roots.map((r) => (<section key={r.id}><h3><Link href={href(r.path)}>{r.name}</Link></h3><ul>{cats.filter((c) => c.parent === r.id).map((c) => <li key={c.id}><Link href={href(c.path)}>{c.name}</Link></li>)}</ul></section>))}</div>
-      <h2>Featured experts</h2><div className="experts-grid">{top.docs.map((e: any) => <ExpertCard key={e.id} e={e} />)}</div>
-    </>
+    <div className="expert-context expert-wall">
+      <img className="handprints" src="/theme/images/handprints.png" alt="" width={156} height={142} />
+      <img className="bw-sign" src="/theme/images/black-and-white.png" alt="" width={153} height={113} />
+      <h1>Learn from Our 500 Experts and Parents</h1>
+      <Wall experts={top.docs} />
+      <Pagination base="experts" page={page} totalPages={top.totalPages} />
+      <section className="wall-box">
+        <h2>Find an expert by specialty</h2>
+        <p><Link href="/experts/glossary">See all experts A–Z ›</Link></p>
+        <div className="directory">{roots.map((r) => (<section key={r.id}><h3><Link href={href(r.path)}>{r.name}</Link></h3><ul>{cats.filter((c) => c.parent === r.id).map((c) => <li key={c.id}><Link href={href(c.path)}>{c.name}</Link></li>)}</ul></section>))}</div>
+      </section>
+    </div>
   )
 }
 async function ExpertsAZ() {
@@ -471,9 +490,17 @@ async function ExpertsAZ() {
 }
 async function ExpertCategoryPage({ c }: { c: any }) {
   const cats = await expertCats(); const ids = [c.id, ...cats.filter((x) => x.parent === c.id).map((x) => x.id)]
-  const experts = await list('experts', { and: [{ categories: { in: ids } }, { hidden: { not_equals: true } }] }, { limit: 500, sort: 'lastName', depth: 0 })
+  const experts = await list('experts', { and: [{ categories: { in: ids } }, { hidden: { not_equals: true } }] }, { limit: 500, sort: '-videoCount', depth: 0, select: wallSelect })
   const parent = cats.find((x) => x.id === idOf(c.parent))
-  return (<><i className="expert-context" hidden /><Breadcrumb items={[{ name: 'Experts', path: 'experts' }, ...(parent ? [{ name: parent.name, path: parent.path }] : []), { name: c.name, path: c.path }]} /><h1>{c.name}</h1><Html html={fixHtml(c.descriptionHtml)} /><div className="az">{cats.filter((x) => x.parent === c.id).map((x) => <Link key={x.id} href={href(x.path)}>{x.name}</Link>)}</div><div className="experts-grid">{experts.docs.map((e: any) => <ExpertCard key={e.id} e={e} />)}</div></>)
+  const subs = cats.filter((x) => x.parent === c.id)
+  return (
+    <div className="expert-context expert-wall">
+      <Breadcrumb items={[{ name: 'Experts', path: 'experts' }, ...(parent ? [{ name: parent.name, path: parent.path }] : [])]} />
+      <h1>{c.name}</h1>
+      {(c.descriptionHtml || subs.length > 0) && <div className="wall-box"><Html html={fixHtml(c.descriptionHtml)} />{subs.length > 0 && <div className="az">{subs.map((x) => <Link key={x.id} href={href(x.path)}>{x.name}</Link>)}</div>}</div>}
+      <Wall experts={experts.docs} />
+    </div>
+  )
 }
 
 async function PlaylistsIndex() {

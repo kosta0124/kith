@@ -257,3 +257,17 @@ h2 { font-size: 15px; text-transform: uppercase; } .home h2, .prose h2, .happeni
 .expert-extra { margin-top: 18px; } .expert-extra h2 { font-size: 16px; text-transform: none; }
 .related-experts { margin-bottom: 20px; } .related-experts h3 { font-size: 14px; margin: 0 0 4px 20px; } .related-experts a { display: block; width: 200px; margin: 10px auto 0; color: #565656; font-size: 12px; } .related-experts img { display: block; width: 200px; height: 200px; object-fit: cover; border: 1px solid #ccc; } .related-experts strong { display: block; color: var(--red); font-size: 14px; margin-top: 4px; } .related-experts span { display: block; }
 @media (max-width: 760px) { .expert-top { background: #f6f3ec; } .expert-body { flex-direction: column; padding-left: 0; } .expert-photo { width: 160px; } body:has(.expert-context) .experts-nav { overflow-x: auto; } }
+
+/* experts wall */
+html:has(.expert-wall), body:has(.expert-wall) { background: url('/theme/images/brick-tile.jpg'); } body:has(.expert-wall) .page-top { background: none; }
+body:has(.expert-wall) .site-header { background: #fff; width: 1020px; max-width: 100%; margin: 0 auto; border-radius: 0 0 5px 5px; padding-bottom: 2px; } body:has(.expert-wall) .site-footer { background: #fff; width: 1021px; max-width: 100%; margin: 20px auto 0; }
+.expert-wall { position: relative; padding-top: 20px; } .expert-wall > h1 { font: 700 34px/1.1 'Eraser', var(--cond); text-transform: uppercase; text-align: center; color: #565656; margin: 0 0 18px; }
+.expert-wall .breadcrumb { background: rgba(255,255,255,.85); display: inline-block; padding: 2px 8px; }
+.handprints { position: absolute; left: -130px; top: 30px; max-width: none; } .bw-sign { position: absolute; right: -167px; top: 70px; max-width: none; }
+.wall-grid { display: grid; grid-template-columns: repeat(6, 150px); justify-content: space-between; row-gap: 5px; }
+.polaroid-card { display: block; width: 150px; height: 230px; padding: 10px; text-align: center; font-size: 12px; line-height: 1.4; color: #565656; overflow: hidden; background: url('/theme/images/polaroid5.png') center / 150px 229px no-repeat; }
+.polaroid-card img, .polaroid-card .no-photo { display: block; width: 130px; height: 130px; object-fit: cover; background: #ddd; } .polaroid-card strong { display: block; font-weight: 400; color: var(--red); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .polaroid-card span { display: block; }
+.polaroid-card:hover { color: #565656; filter: brightness(1.04); }
+.wall-box { background: rgba(255,255,255,.93); padding: 14px 18px; margin: 16px 0; border-radius: 4px; } .wall-box h2 { margin-top: 0; } .expert-wall .pager a, .expert-wall .pager strong { background: #fff; } .expert-wall .pager strong { background: var(--red); }
+@media (max-width: 1300px) { .handprints, .bw-sign { display: none; } }
+@media (max-width: 980px) { .wall-grid { grid-template-columns: repeat(auto-fill, 150px); justify-content: space-around; } .expert-wall > h1 { font-size: 24px; } }

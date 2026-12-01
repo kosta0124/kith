@@ -379,14 +379,23 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       Load-test note: start bursts with `(async()=>{window.__res=...})()` and poll; a timed-out browser script keeps
       running, and overlapping bursts took the preview down for uncached pages for a few minutes.
 
+- [x] Wake-up 24 (2026-12-01 22:37Z): LOAD, second step: fewer queries per uncached page (logged with
+      `alter database kith set log_statement='all'` locally, reset afterwards). (1) resolvePath: one UNION query over
+      all content tables, then the document by id (was a count + select per table: 14 queries). (2) list(): the total
+      is only counted when a page number or `total: true` is passed. (3) Lists shared by every page of a topic or
+      expert are cached with tag "listings": topVideosIn, topVideosBy, recentPostsIn (+ latestPosts); pages drop their
+      own document with without(). Video page 27 -> 4-13 queries, post page 15 -> 4-10. Checked: 70 pages of every
+      type (redirects, 404, paged, upper-case address) render byte-identical before and after (/tmp/cmp.txt method:
+      capture from the old build, rebuild, capture, diff without scripts).
+      Preview after deploy, uncached random pages at once: 40 ok (cold start, median 2.8 s), 80 ok (median 1.0 s,
+      max 2.5 s), 150 ok (median 1.25 s, max 2.6 s), 300 ok (median 1.4 s, max 2.5 s). Before today: 8-17 of 40
+      failed; after step one: 150 failed.
+
 ### Backlog (top first)
-- [ ] LOAD (go-live blocker, Konstantin's first requirement): 150 uncached pages at once still fail. Next: (1) cut the
-      queries per uncached page (15-28 now: resolvePath asks each collection in turn with count(*); header expert
-      menu, sidebars and related lists could come from unstable_cache, which Vercel keeps across copies);
-      (2) fail fast with 503 + Retry-After instead of hanging 30 s when the pool queue is long, so crawlers back off;
-      (3) re-measure 40/80/150; (4) then decide whether to ask Konstantin to raise the Supabase pool size or compute
-      size (check current Supabase limits first, do not quote from memory); (5) remove /api/kith-diag and the
-      instrumentation before go-live, or make error capture work across functions.
+- [ ] LOAD, remaining (no longer a blocker: 300 uncached pages at once pass): topic pages still run about 45
+      queries (one list per subtopic) and expert pages 12; remove /api/kith-diag and src/instrumentation.ts before
+      go-live (or make error capture work across functions); consider 503 + Retry-After when the pool queue is long;
+      re-run the 40/80/150/300 bursts after any change to data.ts or the pool, one burst at a time.
 - [ ] A short how-to for Konstantin and agencies (create account, write, publish) once uploads work on the preview.
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,

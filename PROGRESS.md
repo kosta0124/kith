@@ -289,6 +289,14 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       built from topic + title (with -2, -3 if taken); publish date set on first publish; primary topic is added to
       the topic list automatically.
 
+- [x] Wake-up 16 (2026-12-01 14:25Z): agency/editor workflow tested on a local copy with throw-away accounts
+      (all removed): a contributor's "publish" is saved as a draft; drafts are not public; a contributor cannot edit
+      other people's posts, delete posts, or see other users; an editor cannot publish without topic, featured image
+      and a 50+ character search description; a published post shows on its page and the blog index immediately; a
+      contributor's later edits to a published post stay a draft until an editor publishes; unpublishing gives 404.
+      Fixed: two posts with the same title by the same author collided ("Value must be unique"); the second now
+      gets -2, -3.
+
 ### Backlog (top first)
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,

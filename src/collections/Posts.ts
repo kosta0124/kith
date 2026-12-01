@@ -73,7 +73,15 @@ export const Posts: CollectionConfig = {
       if (!data.path && data.title) {
         let slug = 'kidsinthehouse'
         if (data.author) { try { slug = ((await req.payload.findByID({ collection: 'authors', id: data.author, depth: 0, req })) as any).slug || slug } catch { /* keep default */ } }
-        data.path = `blogs/${slug}/${String(data.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90)}`
+        const base = `blogs/${slug}/${String(data.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90)}`
+        // two posts with the same title must not collide: the second becomes ...-2
+        let path = base
+        for (let n = 2; n < 50; n++) {
+          const hit = await req.payload.find({ collection: 'posts', where: { path: { equals: path } }, limit: 1, depth: 0, draft: true, req })
+          if (!hit.totalDocs) break
+          path = `${base}-${n}`
+        }
+        data.path = path
       }
       return data
     }],

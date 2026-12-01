@@ -68,6 +68,24 @@ export const latestPosts = cached(async (limit: number) => (await list('posts', 
 export const trendingVideos = cached(async (limit: number) => (await list('videos', {}, { limit, sort: '-views', select: cardVideo })).docs, 'trendingVideos')
 export const featuredExperts = cached(async (limit: number) => (await list('experts', { hidden: { not_equals: true } }, { limit, sort: '-videoCount', select: { name: true, path: true, photo: true, jobTitle: true, videoCount: true }, depth: 0 })).docs, 'featuredExperts')
 
+/** Blog authors with their most recent post, newest first (the "KITH Voices" list). */
+export const voices = cached(async (limit: number) => {
+  const p: any = await db()
+  const r = await p.db.pool.query(
+    `select * from (select distinct on (a.id) a.id, a.name, a.path, a.photo, p.title, p.path as post_path, p.published_at
+       from authors a join posts p on p.author_id = a.id where p._status = 'published' and p.published_at is not null
+       order by a.id, p.published_at desc) x order by (coalesce(photo, '') <> '') desc, published_at desc limit $1`, [limit])
+  return r.rows as { id: number; name: string; path: string; photo: string | null; title: string; post_path: string }[]
+}, 'voices', 3600)
+
+/** One post from the archive, changing daily, so older posts keep getting a turn at the top of the blog. */
+export const archivePick = cached(async (day: number) => {
+  const p: any = await db()
+  const r = await p.db.pool.query(`select id from posts where _status = 'published' and coalesce(image, '') <> '' order by id offset ($1 % greatest((select count(*) from posts where _status = 'published' and coalesce(image, '') <> ''), 1)) limit 1`, [day * 7919])
+  if (!r.rows[0]) return null
+  return ((await list('posts', { id: { equals: r.rows[0].id } }, { limit: 1, select: cardPost })).docs[0] as any) || null
+}, 'archivePick', 3600)
+
 /** Month archive buckets for the blog: [{ ym: '2024-05', n: 21 }] newest first. */
 export const blogMonths = cached(async () => {
   const p: any = await db()

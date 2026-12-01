@@ -32,14 +32,26 @@ export const VideoGrid = ({ videos }: { videos: any[] }) => (videos.length ? <di
 export const byline = (p: any) => p.otherAuthor || (p.author && typeof p.author === 'object' ? p.author.name : '')
 export const PostCard = ({ p }: { p: any }) => (
   <article className="post-card">
-    {img(p.image, p.imageUpload) && <Link href={href(p.path)} className="post-thumb"><img src={img(p.image, p.imageUpload)} alt="" loading="lazy" width={240} height={160} /></Link>}
+    {img(p.image, p.imageUpload) && <Link href={href(p.path)} className="post-thumb" tabIndex={-1} aria-hidden><img src={img(p.image, p.imageUpload)} alt="" loading="lazy" width={200} height={133} /></Link>}
     <div>
       <h3><Link href={href(p.path)}>{p.title}</Link></h3>
-      <p className="card-meta">{[byline(p), fmtDate(p.publishedAt)].filter(Boolean).join(' · ')}</p>
+      <p className="card-meta">{p.author && typeof p.author === 'object' && !p.otherAuthor ? <Link href={href(p.author.path)}>{p.author.name}</Link> : byline(p)}{byline(p) && p.publishedAt ? ' · ' : ''}{fmtDate(p.publishedAt)}</p>
       <p>{strip(p.seo?.description || p.summary || p.excerpt, 220)}</p>
     </div>
   </article>
 )
+/** Blogger boxes for the blog sidebar: photo, name and latest post. */
+export const Voices = ({ title, rows }: { title: string; rows: any[] }) => (rows.length ? (
+  <section className="voices">
+    <h3>{title}</h3>
+    {rows.map((a) => (
+      <div className="voice" key={a.id}>
+        {a.photo ? <Link href={href(a.path)} tabIndex={-1} aria-hidden><img src={img(a.photo)} alt="" width={62} height={62} loading="lazy" /></Link> : null}
+        <div><Link className="voice-name" href={href(a.path)}>{a.name}</Link><Link href={href(a.post_path)}>{a.title}</Link></div>
+      </div>
+    ))}
+  </section>
+) : null)
 export const PostList = ({ posts }: { posts: any[] }) => (posts.length ? <div className="post-list">{posts.map((p) => <PostCard key={p.id} p={p} />)}</div> : null)
 
 export const ExpertCard = ({ e }: { e: any }) => (

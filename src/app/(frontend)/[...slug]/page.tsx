@@ -2,9 +2,9 @@ import Link from 'next/link'
 import React from 'react'
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn, articlesIn, blogMonths, cardVideo, cardPost, PAGE } from '@/lib/data'
+import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn, articlesIn, blogMonths, voices, archivePick, cardVideo, cardPost, PAGE } from '@/lib/data'
 import { href, abs, img, hls, poster, strip, fixHtml, fmtDate, isoDuration, SITE } from '@/lib/urls'
-import { Html, JsonLd, Breadcrumb, VideoGrid, VideoCard, PostList, ExpertCard, Pagination, byline } from '@/components/ui'
+import { Html, JsonLd, Breadcrumb, VideoGrid, VideoCard, PostList, ExpertCard, Pagination, Voices, byline } from '@/components/ui'
 import Video from '@/components/Video'
 import { videoFiles } from '@/lib/video'
 import Comments from '@/components/Comments'
@@ -240,27 +240,42 @@ async function PostPage({ p, type }: { p: any; type: 'post' | 'article' }) {
   const crumbs = await crumbsFor(catId)
   const ids = catId ? await descendantIds(catId) : []
   const author = p.author && typeof p.author === 'object' ? p.author : null
-  const [related, videos, latest] = await Promise.all([
+  const [related, videos, latest, bloggers] = await Promise.all([
     ids.length ? list('posts', { and: [{ or: [{ primaryCategory: { in: ids } }, { categories: { in: ids } }] }, { id: { not_equals: type === 'post' ? p.id : 0 } }] }, { limit: 5, select: cardPost }) : { docs: [] },
     (p.relatedVideos || []).filter((x: any) => typeof x === 'object').length ? { docs: p.relatedVideos } : ids.length ? videosIn(ids, 1, 4) : { docs: [] },
-    list('posts', { id: { not_equals: type === 'post' ? p.id : 0 } }, { limit: 5, select: cardPost }),
+    list('posts', { id: { not_equals: type === 'post' ? p.id : 0 } }, { limit: 4, select: cardPost }),
+    voices(11),
   ])
   const hero = img(p.image, p.imageUpload)
+  const shareUrl = encodeURIComponent(abs(p.path)); const shareTitle = encodeURIComponent(p.title)
   return (
     <>
-      <Breadcrumb items={[{ name: 'Blog', path: 'articles' }, ...crumbs.map((c: any) => ({ name: c.name, path: c.path })), { name: p.title, path: p.path }]} />
+      <Breadcrumb items={[{ name: 'Blogs', path: 'articles' }, ...(author && !p.otherAuthor ? [{ name: `${author.name}'s blog`, path: author.path }] : crumbs.map((c: any) => ({ name: c.name, path: c.path })))]} />
       <div className="blog-layout">
-        <article>
-          <h1 style={{ textTransform: 'none' }}>{p.title}</h1>
-          <p className="card-meta">{byline(p) && <>By {author && !p.otherAuthor ? <Link href={href(author.path)}>{author.name}</Link> : byline(p)} · </>}<time dateTime={p.publishedAt}>{fmtDate(p.publishedAt)}</time></p>
+        <article className="post">
+          <h1>{p.title}</h1>
+          <p className="post-meta"><time dateTime={p.publishedAt}>{fmtDate(p.publishedAt)}</time>{byline(p) && <> by {author && !p.otherAuthor ? <Link href={href(author.path)}>{author.name}</Link> : byline(p)}</>}
+            <span className="share">Share: <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener nofollow">Facebook</a> <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener nofollow">Twitter</a> <a href={`https://www.pinterest.com/pin/create/button/?url=${shareUrl}&description=${shareTitle}`} target="_blank" rel="noopener nofollow">Pinterest</a> <a href={`mailto:?subject=${shareTitle}&body=${shareUrl}`}>Email</a></span>
+          </p>
           {hero && <img className="post-hero" src={hero} alt="" />}
           <Html html={fixHtml(p.bodyHtml)} />
-          {videos.docs.length > 0 && (<section><h2>Related videos</h2><VideoGrid videos={videos.docs} /></section>)}
-          {related.docs.length > 0 && (<section><h2>More on this topic</h2><PostList posts={related.docs} /></section>)}
+          {crumbs.length > 0 && <p className="post-topics">Filed under: {crumbs.map((c: any, i: number) => <React.Fragment key={c.id}>{i > 0 && ' › '}<Link href={`${href(c.path)}/articles`}>{c.name[0] + c.name.slice(1).toLowerCase()}</Link></React.Fragment>)}</p>}
+          {videos.docs.length > 0 && (<section className="clear"><h2>Related videos</h2><VideoGrid videos={videos.docs} /></section>)}
+          {related.docs.length > 0 && (<section className="clear"><h2>More on this topic</h2><PostList posts={related.docs} /></section>)}
           <Comments identifier={p.legacyNid ? `node/${p.legacyNid}` : `${type}/${p.id}`} url={`${LIVE}/${p.path}`} title={p.title} />
+          {author && !p.otherAuthor && (
+            <section className="blogger-bio">
+              {img(author.photo, author.photoUpload) && <Link href={href(author.path)}><img src={img(author.photo, author.photoUpload)} alt="" width={120} loading="lazy" /></Link>}
+              <div><h2><Link href={href(author.path)}>{author.name}</Link></h2>{author.bioHtml ? <p>{strip(author.bioHtml, 600)}</p> : null}<p><Link href={href(author.path)}>More posts by {author.name} ›</Link></p></div>
+            </section>
+          )}
         </article>
         <aside>
-          <h2 style={{ marginTop: 0 }}>Latest articles</h2><ul>{latest.docs.map((x: any) => <li key={x.id}><Link href={href(x.path)}>{x.title}</Link></li>)}</ul>
+          <Voices title="Other Bloggers You May Like" rows={bloggers.filter((a) => a.id !== author?.id).slice(0, 10)} />
+          <section className="latest-articles">
+            <h3>Latest Articles</h3>
+            {latest.docs.map((x: any) => (<div key={x.id}>{img(x.image, x.imageUpload) && <Link href={href(x.path)} tabIndex={-1} aria-hidden><img src={img(x.image, x.imageUpload)} alt="" width={86} height={60} loading="lazy" /></Link>}<Link href={href(x.path)}>{x.title}</Link></div>))}
+          </section>
           <h2>Browse</h2><ul><li><Link href="/articles">All blog posts</Link></li>{crumbs.map((c: any) => <li key={c.id}><Link href={href(c.path)}>{c.name}</Link></li>)}{p.publishedAt && <li><Link href={`/articles/${p.publishedAt.slice(0, 4)}/${p.publishedAt.slice(5, 7)}`}>{MONTHS[Number(p.publishedAt.slice(5, 7)) - 1]} {p.publishedAt.slice(0, 4)}</Link></li>}</ul>
         </aside>
       </div>
@@ -270,18 +285,36 @@ async function PostPage({ p, type }: { p: any; type: 'post' | 'article' }) {
 }
 
 async function BlogSidebar() {
-  const [months, tree] = await Promise.all([blogMonths(), topCategories()])
+  const [months, tree, bloggers] = await Promise.all([blogMonths(), topCategories(), voices(10)])
   const years = [...new Set(months.map((m) => m.ym.slice(0, 4)))]
   return (
     <aside>
+      <form className="blog-search" action="/search" role="search"><input type="search" name="q" placeholder="Search All Articles" aria-label="Search all articles" /><button type="submit">Go</button></form>
+      <Voices title="KITH Voices" rows={bloggers} />
       <h2 style={{ marginTop: 0 }}>By topic</h2><ul>{tree.map((g: any) => <li key={g.id}><Link href={`/${g.path}/articles`}>{g.name[0] + g.name.slice(1).toLowerCase()}</Link></li>)}</ul>
       <h2>By date</h2><ul>{years.map((y) => <li key={y}><Link href={`/articles/${y}`}>{y}</Link> ({months.filter((m) => m.ym.startsWith(y)).reduce((n, m) => n + m.n, 0)})</li>)}</ul>
     </aside>
   )
 }
 async function BlogIndex({ page }: { page: number }) {
-  const posts = await list('posts', {}, { page, limit: 20, select: cardPost })
-  return (<><Breadcrumb items={[{ name: 'Blog', path: 'articles' }]} /><h1>Parenting Blog</h1><div className="blog-layout"><div><PostList posts={posts.docs} /><Pagination base="articles" page={page} totalPages={posts.totalPages} /></div><BlogSidebar /></div></>)
+  const [posts, pick] = await Promise.all([list('posts', {}, { page, limit: 20, select: cardPost }), page === 1 ? archivePick(Math.floor(Date.now() / 86400000)) : null])
+  return (
+    <>
+      <div className="blog-layout blog-index">
+        <div>
+          {pick && (
+            <div className="featured-post">
+              <div><h2><Link href={href(pick.path)}>{pick.title}</Link></h2>{byline(pick) && <p className="by">{byline(pick)}</p>}<p>{strip(pick.seo?.description || pick.summary || pick.excerpt, 130)}</p></div>
+              {img(pick.image, pick.imageUpload) && <Link href={href(pick.path)} tabIndex={-1} aria-hidden><img src={img(pick.image, pick.imageUpload)} alt="" width={200} height={200} /></Link>}
+            </div>
+          )}
+          <h1 className="latest-title">{page > 1 ? `Parenting Blog Posts: page ${page}` : 'Latest Parenting Blog Posts'}</h1>
+          <PostList posts={posts.docs} /><Pagination base="articles" page={page} totalPages={posts.totalPages} />
+        </div>
+        <BlogSidebar />
+      </div>
+    </>
+  )
 }
 async function BlogTopic({ c, page, path }: { c: any; page: number; path: string }) {
   const ids = await descendantIds(c.id); const crumbs = await crumbsFor(c.id)

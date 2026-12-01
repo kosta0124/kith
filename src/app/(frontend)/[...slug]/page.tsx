@@ -2,7 +2,7 @@ import Link from '@/components/Link'
 import React from 'react'
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn, articlesIn, topVideosIn, topVideosBy, recentPostsIn, latestPosts, without, blogMonths, voices, archivePick, featuredVideosFor, sidePlaylist, playlistBoard, expertTopics, expertWall, cardVideo, cardPost, PAGE } from '@/lib/data'
+import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn, articlesIn, topVideosIn, topVideosBy, recentPostsIn, latestPosts, without, subtopicTops, blogMonths, voices, archivePick, featuredVideosFor, sidePlaylist, playlistBoard, expertTopics, expertWall, cardVideo, cardPost, PAGE } from '@/lib/data'
 import { href, abs, img, hls, poster, strip, fixHtml, fmtDate, isoDuration, SITE, THEME } from '@/lib/urls'
 import { Html, JsonLd, Breadcrumb, VideoGrid, VideoCard, PostList, ExpertCard, Pagination, Voices, byline } from '@/components/ui'
 import Video from '@/components/Video'
@@ -261,7 +261,9 @@ async function CategoryPage({ c, page }: { c: any; page: number }) {
   }
   // topic with subtopics: one section per subtopic with its three most-watched videos and a See All link
   if (sections) {
-    const [rows, featured] = await Promise.all([Promise.all(topic.subtopics.map((s: any) => videosIn([s.id], 1, 3))), featuredVideosFor(topic.subtopics.map((s: any) => s.id))])
+    const subIds = topic.subtopics.map((s: any) => s.id) as number[]
+    const [tops, featured] = await Promise.all([subtopicTops(subIds), featuredVideosFor(subIds)])
+    const rows = subIds.map((id) => tops[id])
     return (
       <>
         {head}

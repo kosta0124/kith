@@ -126,6 +126,27 @@ export const expertWall = cached(async (page: number, per: number) => {
 }, 'expertWall')
 
 /** Editors' featured videos for each of the given categories: { categoryId: [video cards] }. */
+/**
+ * For a topic page: the three most watched videos and the number of videos of each subtopic, in two queries for
+ * the whole page (this used to be four queries per subtopic). Same order as the lists elsewhere: views, then newest.
+ */
+export const subtopicTops = cached(async (subIds: number[]): Promise<Record<number, { docs: any[]; totalDocs: number }>> => {
+  const out: Record<number, { docs: any[]; totalDocs: number }> = Object.fromEntries(subIds.map((id) => [id, { docs: [], totalDocs: 0 }]))
+  if (!subIds.length) return out
+  const p: any = await db()
+  const r = await p.db.pool.query(
+    `select c, id, n from (
+       select c, id, count(*) over (partition by c)::int n, row_number() over (partition by c order by views desc, created_at desc) rn
+       from (select distinct r.categories_id c, v.id, v.views, v.created_at from videos v join videos_rels r on r.parent_id = v.id and r.path = 'categories'
+             where r.categories_id = any($1::int[]) and v._status = 'published') d
+     ) x where rn <= 3 order by c, rn`, [subIds])
+  if (!r.rows.length) return out
+  const ids = [...new Set(r.rows.map((x: any) => x.id))] as number[]
+  const byId = new Map(((await list('videos', { id: { in: ids } }, { limit: ids.length, select: cardVideo })).docs as any[]).map((v) => [v.id, v]))
+  for (const x of r.rows) { out[x.c].totalDocs = x.n; const v = byId.get(x.id); if (v) out[x.c].docs.push(v) }
+  return out
+}, 'subtopicTops')
+
 export const featuredVideosFor = async (catIds: number[]): Promise<Record<number, any[]>> => {
   if (!catIds.length) return {}
   const p: any = await db()

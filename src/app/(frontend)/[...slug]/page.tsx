@@ -137,27 +137,31 @@ async function VideoPage({ v }: { v: any }) {
   const catId = idOf(v.primaryCategory) ?? idOf(v.categories?.[0])
   const crumbs = await crumbsFor(catId)
   const ids = catId ? await descendantIds(catId) : []
-  const [related, posts, more, files] = await Promise.all([
+  const [related, posts, more, files, pl] = await Promise.all([
     catId ? list('videos', { and: [{ categories: { in: [catId] } }, { id: { not_equals: v.id } }] }, { limit: 6, sort: '-views', select: cardVideo }) : { docs: [] },
     ids.length ? postsIn(ids, 4) : { docs: [] },
     v.expert ? list('videos', { and: [{ expert: { equals: idOf(v.expert) } }, { id: { not_equals: v.id } }] }, { limit: 6, sort: '-views', select: cardVideo }) : { docs: [] },
     videoFiles(v.videoId),
+    sidePlaylist(String(crumbs[0]?.path || '').split('/')[0]),
   ])
   const e = v.expert && typeof v.expert === 'object' ? v.expert : null
+  const plVideos = ((pl as any)?.videos || []).filter((x: any) => x && typeof x === 'object').slice(0, 6)
   return (
     <>
-      <Breadcrumb items={[...crumbs.map((c: any) => ({ name: c.name, path: c.path })), { name: v.title, path: v.path }]} />
+      <Breadcrumb items={crumbs.map((c: any) => ({ name: c.name, path: c.path }))} />
       <h1>{v.title}</h1>
       <div className="video-layout">
         <article>
           {v.videoId ? <Video videoId={v.videoId} poster={poster(v)} title={v.title} /> : <p className="notice">This video is not available.</p>}
+          <p className="video-actions"><a className="button-gray" href="#comments">Comment</a>{v.likes > 0 && <span className="likes" title="Likes on the old site">{v.likes}</span>}</p>
           {v.seo?.description && <p className="video-desc">{v.seo.description}</p>}
           {v.transcript && (<div className="transcript-box"><strong>Transcription:</strong><div className="transcript">{v.transcript}</div></div>)}
+          {related.docs.length > 0 && (<section className="related-box"><h2>Related Videos</h2><div className="subcat-videos">{related.docs.map((x: any) => <VideoCard key={x.id} v={x} />)}</div></section>)}
           {posts.docs.length > 0 && (<section><h2>Related articles</h2><PostList posts={posts.docs} /></section>)}
-          {more.docs.length > 0 && (<section><h2>More from {e?.shortName || e?.name || 'this expert'}</h2><VideoGrid videos={more.docs} /></section>)}
-          <Comments identifier={v.legacyNid ? `node/${v.legacyNid}` : `video/${v.id}`} url={`${LIVE}/${v.path}`} title={v.title} />
+          {more.docs.length > 0 && (<section><h2>More from {e?.shortName || e?.name || 'this expert'}</h2><div className="subcat-videos">{more.docs.map((x: any) => <VideoCard key={x.id} v={x} />)}</div></section>)}
+          <div id="comments"><Comments identifier={v.legacyNid ? `node/${v.legacyNid}` : `video/${v.id}`} url={`${LIVE}/${v.path}`} title={v.title} /></div>
         </article>
-        <aside>
+        <aside className="cat-side">
           {e && (
             <div className="expert-side">
               {img(e.photo, e.photoUpload) && <Link href={href(e.path)}><img src={img(e.photo, e.photoUpload)} alt={e.name} width={90} height={90} /></Link>}
@@ -167,10 +171,19 @@ async function VideoPage({ v }: { v: any }) {
               <p><Link href={href(e.path)}>More Parenting Videos From {e.name} ›</Link></p>
             </div>
           )}
-          <div className="side-list"><h2>Related videos</h2>{related.docs.map((x: any) => <VideoCard key={x.id} v={x} />)}</div>
+          <DownloadBox />
+          {pl && (
+            <section className="side-playlist">
+              <strong>Listen or Watch</strong>
+              {img((pl as any).cover) && <Link href={href((pl as any).path)} className="thumb"><img src={img((pl as any).cover)} alt="" width={300} height={169} loading="lazy" /><span className="play" aria-hidden /></Link>}
+              <Link className="pl-title" href={href((pl as any).path)}>{(pl as any).title}</Link>
+              <ul>{plVideos.map((x: any) => <li key={x.id}><Link href={href(x.path)}>{x.title}</Link></li>)}</ul>
+            </section>
+          )}
         </aside>
       </div>
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title, description: v.seo?.description || strip(v.transcript, 300) || v.title, thumbnailUrl: poster(v), uploadDate: v.publishedAt, duration: isoDuration(v.duration), contentUrl: files?.mp4[0]?.src || hls(v.videoId), embedUrl: abs(v.path), transcript: v.transcript || undefined, publisher: { '@type': 'Organization', name: 'Kids in the House', url: SITE } }} />
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [...crumbs.map((c: any, i: number) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })), { '@type': 'ListItem', position: crumbs.length + 1, name: v.title, item: abs(v.path) }] }} />
     </>
   )
 }

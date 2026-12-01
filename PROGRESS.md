@@ -227,6 +227,10 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - [x] Line-break filter now also applied to expert bios/books/resources and author bios
       (autopHtml()); 51 expert bios relied on blank-line paragraphs. Not applied to category descriptions: live prints those raw inside one paragraph.
 
+- [x] Video page second look: breadcrumb without the current title, Comment button + like count under the player,
+      boxed "Related Videos" under the transcript, expert box with the live border, newsletter plate and the age
+      group's playlist in the sidebar (premium banner and Watch Later come back with sign-up).
+
 ### Backlog (top first)
 - [ ] Optional: import Drupal field_poloroid_job_title (short job title + book title shown on wall cards) and the live
       wall ordering; cards use the full job title cut to 44 characters for now.

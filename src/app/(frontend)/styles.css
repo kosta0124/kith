@@ -380,3 +380,12 @@ blockquote.expert-quote::after { content: ''; position: absolute; left: 88%; bot
 @media (max-width: 760px) { .about-copy { margin: 18px 0 0; } blockquote.expert-quote { flex-direction: column; align-items: flex-start; } }
 
 .press-item { max-width: 760px; } .press-meta { font-size: 11px; margin: 4px 0; } .press-meta span { margin-left: 16px; color: #777; } .press-item h1 { font-size: 20px; } .press-image { text-align: center; } .press-image img { width: 95%; max-width: 620px; height: auto; } .press-source-logo { text-align: right; margin-right: 35px; } .press-source-logo img { max-width: 160px; max-height: 90px; width: auto; height: auto; }
+
+/* video page details from the old theme */
+.video-layout { grid-template-columns: minmax(0, 620px) minmax(0, 300px); justify-content: space-between; gap: 20px; } .video-layout .player { max-width: 620px; }
+.expert-side { border: 1px solid #ccc; box-shadow: 0 0 10px #ccc; padding: 11px 15px; margin-bottom: 30px; }
+.video-actions { display: flex; align-items: center; gap: 14px; margin: 8px 0 10px; font-size: 13px; } .button-gray { display: inline-block; padding: 8px 18px; border-radius: 3px; background: linear-gradient(#8a8a8a, #5f5f5f 80%); color: #fff; font: 400 13px 'Franklin Gothic Book', Arial, sans-serif; text-transform: uppercase; } .button-gray:hover { color: #fff; background: linear-gradient(#a3a3a3, #7a7a7a 80%); text-decoration: none; }
+.likes::before { content: '\2665'; color: #c9c9c9; font-size: 20px; margin-right: 4px; vertical-align: -2px; } .views { color: #888; }
+.related-box { border: 1px solid #ccc; box-shadow: 0 0 10px #ccc; margin-top: 20px; padding: 11px 15px; } .related-box h2 { margin-top: 0; } .video-layout .subcat-videos { padding: 0; } .video-layout .subcat-videos .card-title { color: var(--red); font-size: 13px; font-weight: 400; }
+#comments { scroll-margin-top: 20px; }
+@media (max-width: 760px) { .video-layout { grid-template-columns: minmax(0, 1fr); } }

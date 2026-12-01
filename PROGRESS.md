@@ -309,6 +309,12 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - [x] Wake-up 19 (2026-12-01 17:28Z): uploaded covers on new playlists and uploaded photos on new blog authors are
       now read by the Top Videos board, the playlist blocks and the blogger boxes (mediaUrls() in data.ts).
 
+- [x] 2026-12-01 17:35Z, reported by Konstantin: the Setup code box on the first-administrator form could not be
+      typed in. Cause: it was a `virtual` field and the admin renders those read-only (I had only tested the API).
+      Now a normal stored field (users.setup_code, migration 20261201_173000_setup_code_field), always saved empty.
+      Lesson: check admin form fields in the browser (disabled attribute), not only through the API.
+      Also added a "Login" link in the header (to /admin) at his request; member login/sign-up is still phase 8.
+
 ### Backlog (top first)
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,

@@ -10,6 +10,7 @@ import * as migration_20261201_070000_expert_cards from './20261201_070000_exper
 import * as migration_20261201_080000_post_body_search from './20261201_080000_post_body_search';
 import * as migration_20261201_090000_blogger_profiles from './20261201_090000_blogger_profiles';
 import * as migration_20261201_130000_search_text from './20261201_130000_search_text';
+import * as migration_20261201_173000_setup_code_field from './20261201_173000_setup_code_field';
 
 export const migrations = [
   {
@@ -66,5 +67,10 @@ export const migrations = [
     up: migration_20261201_130000_search_text.up,
     down: migration_20261201_130000_search_text.down,
     name: '20261201_130000_search_text',
+  },
+  {
+    up: migration_20261201_173000_setup_code_field.up,
+    down: migration_20261201_173000_setup_code_field.down,
+    name: '20261201_173000_setup_code_field',
   },
 ];

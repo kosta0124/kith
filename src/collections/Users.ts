@@ -34,12 +34,13 @@ export const Users: CollectionConfig = {
           data.role = 'admin'
         }
       }
-      delete (data as any).setupCode
+      ;(data as any).setupCode = null
       return data
     }],
   },
   fields: [
-    { name: 'setupCode', type: 'text', virtual: true, label: 'Setup code', admin: { description: 'One-time code needed to create the first administrator account.', condition: (_data, _sibling, { user }) => !user } },
+    // a normal (stored) field so the admin form lets you type in it; the hook above always empties it before saving
+    { name: 'setupCode', type: 'text', label: 'Setup code', admin: { description: 'One-time code needed to create the first administrator account.', condition: (_data, _sibling, { user }) => !user } },
     { name: 'name', type: 'text' },
     { name: 'role', type: 'select', required: true, defaultValue: 'contributor', saveToJWT: true,
       options: [{ label: 'Administrator', value: 'admin' }, { label: 'Editor', value: 'editor' }, { label: 'Contributor (agency or guest author)', value: 'contributor' }],

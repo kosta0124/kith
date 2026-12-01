@@ -153,7 +153,7 @@ export interface Video {
   id: number;
   title: string;
   /**
-   * Page address without the leading slash. Changing it breaks existing links.
+   * Page address without the leading slash. Leave empty on a new video and choose a topic: the address is made from the topic and the title. Changing it later breaks existing links.
    */
   path: string;
   /**

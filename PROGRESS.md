@@ -357,7 +357,36 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       beforeOperation, only when VERCEL is set and S3_BUCKET is not; tested locally with VERCEL=1).
       Test-script note: in a many-item picker type into `#field-x input`; clicking the control can hit a chosen item.
 
+- [x] Wake-up 23 (2026-12-01 21:36Z): LOAD PROBLEM FOUND AND PARTLY FIXED. A random sample of 40 sitemap pages
+      requested at the same moment on the preview gave 8-17 answers of 500 (each page is fine alone). Cause, read from
+      a temporary key-protected endpoint (/api/kith-diag, header x-diag-key, key in /home/claude/kith/.diag-key, NOT
+      in the repo): Supabase pooler error "EMAXCONN max client connections reached, limit: 200". Vercel starts many
+      copies of the site in a burst (more than 50 for 80 pages), each opened up to 10 connections, and frozen copies
+      never closed idle ones. While the limit was full, uncached pages failed and two deploys failed too (payload
+      migrate could not connect); both recovered once connections drained (a few minutes).
+      Preview facts: transaction pooler (port 6543), functions in iad1, Fluid on, database max_connections 60,
+      about 15-17 database connections ever in use by the site (pooler pool size).
+      Fixed (src/lib/pg-pool.ts, used by payload.config.ts): attachDatabasePool from @vercel/functions closes idle
+      connections before a copy is frozen; 2 connections per copy on Vercel (DB_POOL_MAX overrides), idle 3 s;
+      refused connections retried with growing pauses (about 13 s in total) instead of failing the page.
+      Measured after the fix, uncached random pages at once: 40 -> 40 ok (median 0.9-3.2 s), 80 -> 80 ok (median 1.5 s,
+      max 5.3 s). STILL FAILING: 150 at once -> 4 ok, the rest 500 after about 30 s (pages wait for a connection past
+      the 25 s limit; the database side is the bottleneck, each uncached page runs 15-28 queries).
+      Tried and rejected: 3 per copy (80 ok, 150 failed), 4 per copy (80 failed: limit of 200 reached), 10 per copy.
+      Also: vercel.json ignoreCommand skips the build when a commit only changes .md files (every deploy empties the
+      page cache); src/instrumentation.ts keeps recent server errors in memory, but the diagnostics endpoint runs as
+      a separate function on Vercel so it does not see page errors (always 0 there) - fix or remove.
+      Load-test note: start bursts with `(async()=>{window.__res=...})()` and poll; a timed-out browser script keeps
+      running, and overlapping bursts took the preview down for uncached pages for a few minutes.
+
 ### Backlog (top first)
+- [ ] LOAD (go-live blocker, Konstantin's first requirement): 150 uncached pages at once still fail. Next: (1) cut the
+      queries per uncached page (15-28 now: resolvePath asks each collection in turn with count(*); header expert
+      menu, sidebars and related lists could come from unstable_cache, which Vercel keeps across copies);
+      (2) fail fast with 503 + Retry-After instead of hanging 30 s when the pool queue is long, so crawlers back off;
+      (3) re-measure 40/80/150; (4) then decide whether to ask Konstantin to raise the Supabase pool size or compute
+      size (check current Supabase limits first, do not quote from memory); (5) remove /api/kith-diag and the
+      instrumentation before go-live, or make error capture work across functions.
 - [ ] A short how-to for Konstantin and agencies (create account, write, publish) once uploads work on the preview.
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,

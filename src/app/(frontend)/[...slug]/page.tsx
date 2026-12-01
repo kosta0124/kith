@@ -2,7 +2,7 @@ import Link from '@/components/Link'
 import React from 'react'
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn, articlesIn, blogMonths, voices, archivePick, featuredVideosFor, sidePlaylist, playlistBoard, expertTopics, expertWall, cardVideo, cardPost, PAGE } from '@/lib/data'
+import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn, articlesIn, topVideosIn, topVideosBy, recentPostsIn, latestPosts, without, blogMonths, voices, archivePick, featuredVideosFor, sidePlaylist, playlistBoard, expertTopics, expertWall, cardVideo, cardPost, PAGE } from '@/lib/data'
 import { href, abs, img, hls, poster, strip, fixHtml, fmtDate, isoDuration, SITE, THEME } from '@/lib/urls'
 import { Html, JsonLd, Breadcrumb, VideoGrid, VideoCard, PostList, ExpertCard, Pagination, Voices, byline } from '@/components/ui'
 import Video from '@/components/Video'
@@ -142,9 +142,9 @@ async function VideoPage({ v }: { v: any }) {
   const crumbs = await crumbsFor(catId)
   const ids = catId ? await descendantIds(catId) : []
   const [related, posts, more, files, pl] = await Promise.all([
-    catId ? list('videos', { and: [{ categories: { in: [catId] } }, { id: { not_equals: v.id } }] }, { limit: 6, sort: '-views', select: cardVideo }) : { docs: [] },
-    ids.length ? postsIn(ids, 4) : { docs: [] },
-    v.expert ? list('videos', { and: [{ expert: { equals: idOf(v.expert) } }, { id: { not_equals: v.id } }] }, { limit: 6, sort: '-views', select: cardVideo }) : { docs: [] },
+    catId ? topVideosIn([catId], 7).then((d) => without(d, v.id, 6)) : { docs: [] },
+    ids.length ? recentPostsIn(ids, 6).then((d) => ({ docs: d.slice(0, 4) })) : { docs: [] },
+    v.expert ? topVideosBy(idOf(v.expert), 7).then((d) => without(d, v.id, 6)) : { docs: [] },
     videoFiles(v.videoId),
     sidePlaylist(String(crumbs[0]?.path || '').split('/')[0]),
   ])
@@ -201,8 +201,8 @@ const DownloadBox = () => (
 )
 
 async function CategorySidebar({ c, ids }: { c: any; ids?: number[] }) {
-  const own = ids?.length ? await postsIn(ids, 4) : { docs: [] as any[] }
-  const [latest, picked] = await Promise.all([own.docs.length >= 2 ? own : list('posts', {}, { limit: 4, select: cardPost }), c.featuredPlaylist && typeof c.featuredPlaylist === 'object' ? c.featuredPlaylist : sidePlaylist(String(c.path || '').split('/')[0])])
+  const own = ids?.length ? { docs: (await recentPostsIn(ids, 6)).slice(0, 4) } : { docs: [] as any[] }
+  const [latest, picked] = await Promise.all([own.docs.length >= 2 ? own : latestPosts(4).then((docs) => ({ docs: docs as any[] })), c.featuredPlaylist && typeof c.featuredPlaylist === 'object' ? c.featuredPlaylist : sidePlaylist(String(c.path || '').split('/')[0])])
   const pl: any = picked
   const plVideos = (pl?.videos || []).filter((v: any) => v && typeof v === 'object').slice(0, 6)
   return (
@@ -322,9 +322,9 @@ async function PostPage({ p, type }: { p: any; type: 'post' | 'article' }) {
   const ids = catId ? await descendantIds(catId) : []
   const author = p.author && typeof p.author === 'object' ? p.author : null
   const [related, videos, latest, bloggers] = await Promise.all([
-    ids.length ? list('posts', { and: [{ or: [{ primaryCategory: { in: ids } }, { categories: { in: ids } }] }, { id: { not_equals: type === 'post' ? p.id : 0 } }] }, { limit: 5, select: cardPost }) : { docs: [] },
-    (p.relatedVideos || []).filter((x: any) => typeof x === 'object').length ? { docs: p.relatedVideos } : ids.length ? videosIn(ids, 1, 4) : { docs: [] },
-    list('posts', { id: { not_equals: type === 'post' ? p.id : 0 } }, { limit: 4, select: cardPost }),
+    ids.length ? recentPostsIn(ids, 6).then((d) => without(d, type === 'post' ? p.id : undefined, 5)) : { docs: [] },
+    (p.relatedVideos || []).filter((x: any) => typeof x === 'object').length ? { docs: p.relatedVideos } : ids.length ? topVideosIn(ids, 4).then((docs) => ({ docs })) : { docs: [] },
+    latestPosts(5).then((d) => without(d as any[], type === 'post' ? p.id : undefined, 4)),
     voices(11),
   ])
   const hero = img(p.image, p.imageUpload)

@@ -20,31 +20,47 @@ export const PAGE = 24
 export const cardVideo = { title: true, path: true, videoId: true, thumbnail: true, thumbnailUpload: true, duration: true, expert: true, views: true } as const
 export const cardPost = { title: true, path: true, image: true, imageUpload: true, summary: true, excerpt: true, publishedAt: true, author: true, otherAuthor: true, seo: true } as const
 
-const first = async (collection: any, path: string, depth = 1) => {
+/** One document by id, with the public access rules. No count query (pagination off). */
+const byId = async (collection: any, id: number, depth = 1) => {
   const p = await db()
-  const r = await p.find({ collection, where: { path: { equals: path } }, limit: 1, depth, draft: false, ...PUBLIC })
+  const r = await p.find({ collection, where: { id: { equals: id } }, limit: 1, depth, draft: false, pagination: false, ...PUBLIC })
   return (r.docs[0] as any) || null
 }
 
 export type Resolved = { type: 'video' | 'category' | 'article' | 'page' | 'expert' | 'expertCategory' | 'post' | 'author' | 'playlist'; doc: any } | { type: 'redirect'; to: string } | null
 
-/** Find what lives at a path. Prefixes narrow the lookup; everything else checks the shared namespace. */
+/**
+ * Find what lives at a path. One query asks every content table at once (this used to be a count and a select per
+ * table, 14 queries for a video page); the document itself is then read through Payload with the public access rules.
+ * Prefixes narrow the lookup; everything else checks the shared namespace in a fixed order.
+ */
+const LOCATE = `
+  select 'category' t, id, null::varchar extra from categories where path = $1
+  union all select 'video', id, null from videos where path = $1 and _status = 'published'
+  union all select 'article', id, null from articles where path = $1 and _status = 'published'
+  union all select 'page', id, null from pages where path = $1 and _status = 'published'
+  union all select 'post', id, null from posts where path = $1 and _status = 'published'
+  union all select 'expert', id, null from experts where path = $1
+  union all select 'playlist', id, null from playlists where path = $1
+  union all select 'expertCategory', id, null from expert_categories where path = $1
+  union all select 'author', id, null from authors where path = $1
+  union all (select 'redirect', id, "to" from redirects where "from" = $1 or "from" = lower($1) order by id limit 1)`
+const COLLECTION = { category: 'categories', video: 'videos', article: 'articles', page: 'pages', post: 'posts', expert: 'experts', playlist: 'playlists', expertCategory: 'expert-categories', author: 'authors' } as const
+type DocType = keyof typeof COLLECTION
+const SHARED: DocType[] = ['category', 'video', 'article', 'page', 'post', 'expert', 'playlist']
+
 export const resolvePath = cache(async (path: string): Promise<Resolved> => {
-  const tryIn = async (pairs: [Exclude<Resolved, null>['type'], string][]) => {
-    const docs = await Promise.all(pairs.map(([, c]) => first(c, path)))
-    const i = docs.findIndex(Boolean)
-    return i >= 0 ? ({ type: pairs[i][0], doc: docs[i] } as Resolved) : null
-  }
-  let hit: Resolved = null
-  if (path.startsWith('expert/')) hit = await tryIn([['expert', 'experts']])
-  else if (path.startsWith('experts/')) hit = await tryIn([['expertCategory', 'expert-categories']])
-  else if (path.startsWith('blogs/')) hit = await tryIn(path.split('/').length > 2 ? [['post', 'posts']] : [['author', 'authors']])
-  else if (path.startsWith('playlist/')) hit = await tryIn([['playlist', 'playlists']])
-  if (!hit) hit = await tryIn([['category', 'categories'], ['video', 'videos'], ['article', 'articles'], ['page', 'pages'], ['post', 'posts'], ['expert', 'experts'], ['playlist', 'playlists']])
-  if (hit) return hit
   const p = await db()
-  const r = await p.find({ collection: 'redirects', where: { from: { in: [path, path.toLowerCase()] } }, limit: 1, depth: 0, ...PUBLIC })
-  return r.docs[0] ? { type: 'redirect', to: (r.docs[0] as any).to } : null
+  const rows = (await (p as any).db.pool.query(LOCATE, [path])).rows as { t: DocType | 'redirect'; id: number; extra: string | null }[]
+  const prefixed: DocType | null = path.startsWith('expert/') ? 'expert' : path.startsWith('experts/') ? 'expertCategory' : path.startsWith('blogs/') ? (path.split('/').length > 2 ? 'post' : 'author') : path.startsWith('playlist/') ? 'playlist' : null
+  for (const t of [...(prefixed ? [prefixed] : []), ...SHARED]) {
+    const row = rows.find((r) => r.t === t)
+    if (!row) continue
+    const doc = await byId(COLLECTION[t], row.id)
+    if (doc) return { type: t, doc } as Resolved
+  }
+  const redirect = rows.find((r) => r.t === 'redirect')
+  return redirect?.extra ? { type: 'redirect', to: redirect.extra } : null
 })
 
 export const topCategories = cached(async () => {
@@ -66,15 +82,30 @@ export const descendantIds = async (id: number): Promise<number[]> => {
   return [id]
 }
 
-export const list = async (collection: 'videos' | 'posts' | 'articles' | 'experts' | 'playlists' | 'pages' | 'authors', where: Where, opts: { page?: number; limit?: number; sort?: string; select?: any; depth?: number } = {}) => {
+/**
+ * A list of documents. The total (totalDocs, totalPages) costs a second query, so it is only counted when a page
+ * number is given or `total: true` is passed; otherwise totalDocs is just the number of rows returned.
+ */
+export const list = async (collection: 'videos' | 'posts' | 'articles' | 'experts' | 'playlists' | 'pages' | 'authors', where: Where, opts: { page?: number; limit?: number; sort?: string; select?: any; depth?: number; total?: boolean } = {}) => {
   const p = await db()
-  return p.find({ collection, where, page: opts.page ?? 1, limit: opts.limit ?? PAGE, sort: opts.sort ?? '-publishedAt', select: opts.select, depth: opts.depth ?? 1, draft: false, ...PUBLIC } as any)
+  const counted = opts.page !== undefined || opts.total === true
+  return p.find({ collection, where, page: opts.page ?? 1, limit: opts.limit ?? PAGE, sort: opts.sort ?? '-publishedAt', select: opts.select, depth: opts.depth ?? 1, draft: false, pagination: counted, ...PUBLIC } as any)
 }
 
 export const videosIn = (catIds: number[], page = 1, limit = PAGE) => list('videos', { categories: { in: catIds } }, { page, limit, sort: '-views', select: cardVideo })
 export const postsIn = (catIds: number[], limit = 6, page = 1) => list('posts', { or: [{ primaryCategory: { in: catIds } }, { categories: { in: catIds } }] }, { page, limit, select: cardPost })
-export const articlesIn = (catIds: number[], limit = 6) => list('articles', { categories: { in: catIds } }, { limit, select: cardPost })
+export const articlesIn = (catIds: number[], limit = 6) => list('articles', { categories: { in: catIds } }, { limit, select: cardPost, total: true })
 export const latestPosts = cached(async (limit: number) => (await list('posts', {}, { limit, select: cardPost })).docs, 'latestPosts', 600)
+/**
+ * Lists that are the same for every page of a topic or an expert (most watched videos, recent posts). Cached, so a
+ * crawl of thousands of video and post pages computes each list once instead of once per page; saving any document
+ * refreshes them (tag "listings"). Callers drop the page's own document and trim to the size they show.
+ */
+export const topVideosIn = cached(async (catIds: number[], n: number) => (await list('videos', { categories: { in: catIds } }, { limit: n, sort: '-views', select: cardVideo })).docs as any[], 'topVideosIn')
+export const topVideosBy = cached(async (expertId: number, n: number) => (await list('videos', { expert: { equals: expertId } }, { limit: n, sort: '-views', select: cardVideo })).docs as any[], 'topVideosBy')
+export const recentPostsIn = cached(async (catIds: number[], n: number) => (await list('posts', { or: [{ primaryCategory: { in: catIds } }, { categories: { in: catIds } }] }, { limit: n, select: cardPost })).docs as any[], 'recentPostsIn', 600)
+/** `docs` without one document, trimmed to n: a cached list has one spare row for the page's own document. */
+export const without = (docs: any[], id: number | undefined, n: number) => ({ docs: docs.filter((d) => d.id !== id).slice(0, n) })
 export const trendingVideos = cached(async (limit: number) => (await list('videos', {}, { limit, sort: '-views', select: cardVideo })).docs, 'trendingVideos')
 const expertCard = { name: true, shortName: true, path: true, photo: true, photoUpload: true, jobTitle: true, cardTitle: true, videoCount: true, legacyNid: true } as const
 export const featuredExperts = cached(async (limit: number) => {

@@ -192,9 +192,10 @@ export const searchPage = async (q: string, type: 'all' | 'videos' | 'articles',
   if (term.length < 2) return empty
   const pg = ((await db()) as any).db.pool
   const tsq = `websearch_to_tsquery('english', $1)`
-  const title = `ts_rank(to_tsvector('english', coalesce(title,'')), ${tsq}) * 4`
-  const v = `select 'v' k, id, ${title} + ts_rank(${VIDEO_FTS}, ${tsq}) r, coalesce(views, 0) pop from videos where _status = 'published' and ${VIDEO_FTS} @@ ${tsq}`
-  const p = `select 'p' k, id, ${title} + ts_rank(${POST_FTS2}, ${tsq}) r, 0 pop from posts where _status = 'published' and ${POST_FTS2} @@ ${tsq}`
+  // rank on title and keywords only: reading every matched transcript or post body again just to rank made broad searches slow
+  const title = `ts_rank(to_tsvector('english', coalesce(title,'') || ' ' || coalesce(keywords,'')), ${tsq})`
+  const v = `select 'v' k, id, ${title} r, coalesce(views, 0)::float pop from videos where _status = 'published' and ${VIDEO_FTS} @@ ${tsq}`
+  const p = `select 'p' k, id, ${title} r, (extract(epoch from coalesce(published_at, now() - interval '20 years')) / 1e6)::float pop from posts where _status = 'published' and ${POST_FTS2} @@ ${tsq}`
   const src = type === 'videos' ? v : type === 'articles' ? p : `${v} union all ${p}`
   const like = `%${term.replace(/[%_]/g, ' ')}%`
   const [hits, counts, exp] = await Promise.all([

@@ -246,8 +246,6 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       matches rank first; experts match on name, job title or card line. Old /search/site/{words} addresses redirect.
 
 ### Backlog (top first)
-- [ ] Search speed: broad words ("sleep": 1,100 matches) take about a second because ranking re-reads each matched
-      transcript/body. If it matters, store the search vectors in their own columns (generated tsvector + GIN).
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] Rich-text body on Articles/Pages collections if editors will write those (only posts render `content` today).
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,

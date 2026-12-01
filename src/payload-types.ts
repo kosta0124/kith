@@ -212,6 +212,10 @@ export interface Expert {
   shortName?: string | null;
   jobTitle?: string | null;
   /**
+   * Short line under the photo on the experts wall, e.g. Pediatrician<br><i>Raising Baby Green</i>. Only <br>, <i> and <b> are kept. Empty: the job title is used.
+   */
+  cardTitle?: string | null;
+  /**
    * Page address without the leading slash. Changing it breaks existing links.
    */
   path: string;
@@ -504,7 +508,27 @@ export interface Author {
   photo?: string | null;
   photoUpload?: (number | null) | Media;
   bioHtml?: string | null;
+  /**
+   * One line under the name, e.g. No-Cry Solution Series Author.
+   */
+  tagline?: string | null;
   website?: string | null;
+  /**
+   * Text of the website link.
+   */
+  websiteTitle?: string | null;
+  /**
+   * List of social profile addresses, e.g. ["https://twitter.com/name"].
+   */
+  social?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   postCount?: number | null;
   /**
    * ID in the old Drupal site.
@@ -964,6 +988,7 @@ export interface ExpertsSelect<T extends boolean = true> {
   lastName?: T;
   shortName?: T;
   jobTitle?: T;
+  cardTitle?: T;
   path?: T;
   kind?: T;
   hidden?: T;
@@ -1157,7 +1182,10 @@ export interface AuthorsSelect<T extends boolean = true> {
   photo?: T;
   photoUpload?: T;
   bioHtml?: T;
+  tagline?: T;
   website?: T;
+  websiteTitle?: T;
+  social?: T;
   postCount?: T;
   legacyUid?: T;
   updatedAt?: T;

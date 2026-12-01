@@ -140,11 +140,11 @@ export const expertTopics = cached(async (expertId: number) => {
 export const voices = cached(async (limit: number) => {
   const p: any = await db()
   const r = await p.db.pool.query(
-    `select * from (select distinct on (a.id) a.id, a.name, a.path, a.photo, p.title, p.path as post_path, p.published_at
+    `select * from (select distinct on (a.id) a.id, a.name, a.path, a.photo, a.tagline, p.title, p.path as post_path, p.published_at
        from authors a join posts p on p.author_id = a.id where p._status = 'published' and p.published_at is not null
        order by a.id, p.published_at desc) x order by (coalesce(photo, '') <> '') desc, published_at desc limit $1`, [limit])
-  return r.rows as { id: number; name: string; path: string; photo: string | null; title: string; post_path: string }[]
-}, 'voices', 3600)
+  return r.rows as { id: number; name: string; path: string; photo: string | null; tagline: string | null; title: string; post_path: string }[]
+}, 'voices2', 3600)
 
 /** One post from the archive, changing daily, so older posts keep getting a turn at the top of the blog. */
 export const archivePick = cached(async (day: number) => {

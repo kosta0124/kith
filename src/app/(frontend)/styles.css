@@ -397,3 +397,8 @@ blockquote.expert-quote::after { content: ''; position: absolute; left: 88%; bot
 .search-rows h2 { font-size: 14px; } .article-thumb { background: #eee; }
 .search-page aside h3 { font-size: 14px; margin: 0 0 8px; } .search-experts { display: grid; grid-template-columns: repeat(2, 150px); gap: 4px 12px; justify-content: center; }
 @media (max-width: 760px) { .search-page { grid-template-columns: minmax(0, 1fr); } }
+
+/* blogger page */
+.blogger-top { margin-top: 0; min-height: 330px; } .blogger-top img { align-self: flex-start; width: 100px; height: auto; } .blogger-top h1 { margin: 0 0 4px; font: 400 22px 'Eraser', var(--cond); text-transform: uppercase; color: var(--red); } .tagline { font-size: 12px; font-weight: 700; margin: 0 0 4px; } .blogger-top p { margin: 0 0 4px; } .blogger-top .bio { font-size: 12px; margin-top: 10px; } .blogger-top .bio p { margin: 0 0 8px; }
+.blogger-social a { display: inline-block; margin-right: 10px; padding: 2px 8px; border: 1px solid #ccc; border-radius: 3px; font-size: 11px; background: #fff; }
+.voice-tag { display: block; font-size: 11px; font-weight: 700; margin-bottom: 3px; }

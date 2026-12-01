@@ -346,7 +346,7 @@ async function PostPage({ p, type }: { p: any; type: 'post' | 'article' }) {
           {author && !p.otherAuthor && (
             <section className="blogger-bio">
               {img(author.photo, author.photoUpload) && <Link href={href(author.path)}><img src={img(author.photo, author.photoUpload)} alt="" width={120} loading="lazy" /></Link>}
-              <div><h2><Link href={href(author.path)}>{author.name}</Link></h2>{author.bioHtml ? <p>{strip(author.bioHtml, 600)}</p> : null}<p><Link href={href(author.path)}>More posts by {author.name} ›</Link></p></div>
+              <div><h2><Link href={href(author.path)}>{author.name}</Link></h2>{author.tagline ? <p className="tagline">{author.tagline}</p> : null}{author.bioHtml ? <p>{strip(author.bioHtml, 600)}</p> : null}<p><Link href={href(author.path)}>More posts by {author.name} ›</Link></p></div>
             </section>
           )}
         </article>
@@ -416,9 +416,38 @@ async function BlogArchive({ year, month, page, path }: { year: string; month?: 
     </>
   )
 }
+const socialName = (u: string) => { const h = u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0].toLowerCase(); return h.includes('twitter') || h === 'x.com' ? 'Twitter' : h.includes('facebook') ? 'Facebook' : h.includes('pinterest') ? 'Pinterest' : h.includes('instagram') ? 'Instagram' : h.includes('linkedin') ? 'LinkedIn' : h.includes('youtube') ? 'YouTube' : h.includes('plus.google') ? '' : h }
 async function AuthorPage({ a, page }: { a: any; page: number }) {
-  const posts = await list('posts', { author: { equals: a.id } }, { page, limit: 20, select: cardPost })
-  return (<><Breadcrumb items={[{ name: 'Blog', path: 'articles' }, { name: a.name, path: a.path }]} /><h1 style={{ textTransform: 'none' }}>{a.name}</h1>{img(a.photo, a.photoUpload) && <span className="polaroid"><img src={img(a.photo, a.photoUpload)} alt="" width={150} /></span>}<Html html={fixHtml(autopHtml(a.bioHtml))} /><h2>Posts by {a.name}</h2><PostList posts={posts.docs} /><Pagination base={a.path} page={page} totalPages={posts.totalPages} /></>)
+  const [posts, bloggers, latest] = await Promise.all([list('posts', { author: { equals: a.id } }, { page, limit: 10, select: cardPost }), voices(11), list('posts', {}, { limit: 4, select: cardPost })])
+  const photo = img(a.photo, a.photoUpload)
+  const social = (Array.isArray(a.social) ? a.social : []).filter((u: any) => typeof u === 'string' && /^https?:\/\//.test(u) && socialName(u))
+  const ownSite = a.website && /kidsinthehouse\.com/.test(a.website) ? a.website.replace(/^https?:\/\/(www\.)?kidsinthehouse\.com/, '') || '/' : null
+  return (
+    <div className="blog-layout">
+      <div>
+        <header className="blogger-bio blogger-top">
+          {photo && <img src={photo} alt="" width={100} />}
+          <div>
+            <h1>{a.name}</h1>
+            {a.tagline && <p className="tagline">{a.tagline}</p>}
+            {a.website && (ownSite ? <p><Link href={ownSite}>{a.websiteTitle || 'Kids in the House'}</Link></p> : <p><a href={a.website} target="_blank" rel="noopener">{a.websiteTitle || a.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></p>)}
+            {social.length > 0 && <p className="blogger-social">{social.map((u: string) => <a key={u} href={u} target="_blank" rel="noopener">{socialName(u)}</a>)}</p>}
+            <Html html={fixHtml(autopHtml(a.bioHtml))} className="prose bio" />
+          </div>
+        </header>
+        <h2 className="latest-title">{page > 1 ? `Posts by ${a.name}: page ${page}` : `Posts by ${a.name}`}</h2>
+        <PostList posts={posts.docs} />
+        <Pagination base={a.path} page={page} totalPages={posts.totalPages} />
+      </div>
+      <aside>
+        <Voices title="Other Bloggers You May Like" rows={bloggers.filter((x) => x.id !== a.id).slice(0, 10)} />
+        <section className="latest-articles">
+          <h3>Latest Articles</h3>
+          {latest.docs.map((x: any) => (<div key={x.id}>{img(x.image, x.imageUpload) && <Link href={href(x.path)} tabIndex={-1} aria-hidden><img src={img(x.image, x.imageUpload)} alt="" width={86} height={60} loading="lazy" /></Link>}<Link href={href(x.path)}>{x.title}</Link></div>))}
+        </section>
+      </aside>
+    </div>
+  )
 }
 
 async function ExpertPage({ e, page }: { e: any; page: number }) {
@@ -826,6 +855,7 @@ function GenericPage({ p }: { p: any }) {
       {x.sizzle && !x.embed && <Html className="prose embed" html={fixHtml(String(x.sizzle))} />}
       {x.video && <Html className="prose embed" html={fixHtml(String(x.video))} />}
       <Html html={fixHtml(legacyBody(p.bodyHtml, p.legacyNid))} />
+      {p.content?.root?.children?.length > 0 && <div className="prose"><RichText data={p.content} /></div>}
       {x.price && <p><strong>{strip(String(x.price), 200)}</strong></p>}
       {x.shopUrl && !/\/checkout\//.test(String(x.shopUrl)) && <p><a className="cta" style={{ maxWidth: 260 }} href={x.shopUrl} target="_blank" rel="noopener">Shop now</a></p>}
       {x.source && <p>Source: <a href={x.source} target="_blank" rel="noopener">{x.sourceTitle || x.source}</a></p>}

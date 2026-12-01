@@ -107,6 +107,10 @@ const run: Record<string, () => Promise<void>> = {
     const first = await one('field_data_field_first_name', 'field_first_name_value', undefined, 'user'); const last = await one('field_data_field_last_name', 'field_last_name_value', undefined, 'user')
     const bio = await one('field_data_field_biography', 'field_biography_value', undefined, 'user'); const short = await one('field_data_field_short_description', 'field_short_description_value', undefined, 'user')
     const site = await one('field_data_field_website', 'field_website_url', undefined, 'user')
+    // blogger profile fields (the ones the blog pages actually show)
+    const bBio = await one('field_data_field_blogger_biography', 'field_blogger_biography_value', undefined, 'user'); const bTag = await one('field_data_field_blogger_tagline', 'field_blogger_tagline_value', undefined, 'user')
+    const bSite = await one('field_data_field_blogger_company_website', 'field_blogger_company_website_url', undefined, 'user'); const bSiteTitle = await one('field_data_field_blogger_company_website', 'field_blogger_company_website_title', undefined, 'user')
+    const bSocial = await many('field_data_field_blogger_social_profiles', 'field_blogger_social_profiles_url', 'user')
     // the path segment actually used by each author's posts
     const seg = new Map((await rows<any>(c, `select n.uid, substring_index(substring_index(a.alias,'/',2),'/',-1) s, count(*) k from node n join url_alias a on a.source=concat('node/',n.nid) where n.type='blog' and n.status=1 and a.alias like 'blogs/%/%' group by n.uid, s order by k`)).map((r) => [r.uid, r.s]))
     const used = new Set<string>()
@@ -116,7 +120,7 @@ const run: Record<string, () => Promise<void>> = {
       if (used.has(slug)) slug = `${slug}-${u.uid}`
       used.add(slug)
       const real = [first.get(u.uid), last.get(u.uid)].map(clean).filter(Boolean).join(' ')
-      await payload.create({ collection: 'authors', context: ctx, depth: 0, data: { name: real || u.name || slug, slug, path: `blogs/${slug}`, photo: fileUri(u.picture), bioHtml: clean(bio.get(u.uid)) ?? clean(short.get(u.uid)), website: clean(site.get(u.uid)), postCount: u.posts, legacyUid: u.uid } })
+      await payload.create({ collection: 'authors', context: ctx, depth: 0, data: { name: real || u.name || slug, slug, path: `blogs/${slug}`, photo: fileUri(u.picture), bioHtml: clean(bBio.get(u.uid)) ?? clean(bio.get(u.uid)) ?? clean(short.get(u.uid)), tagline: clean(bTag.get(u.uid))?.replace(/<[^>]+>/g, '').slice(0, 200), website: clean(bSite.get(u.uid)) ?? clean(site.get(u.uid)), websiteTitle: clean(bSiteTitle.get(u.uid)), social: (bSocial.get(u.uid) as any) ?? undefined, postCount: u.posts, legacyUid: u.uid } })
     }
     log(`authors: ${us.length}`)
   },

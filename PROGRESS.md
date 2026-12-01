@@ -245,9 +245,15 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       Blog search now reads whole posts (index posts_fts2_idx, migration 20261201_080000_post_body_search) and title
       matches rank first; experts match on name, job title or card line. Old /search/site/{words} addresses redirect.
 
+- [x] Blogger pages (wake-up 11, 2026-12-01 09:16Z): profile panel (photo, name, tagline, company link, social links,
+      biography), 10 posts per page, "Other Bloggers" and "Latest Articles" sidebar. The first import read the wrong
+      profile fields: only 62 of 194 authors had a biography. Migration 20261201_090000_blogger_profiles adds
+      authors.tagline / websiteTitle / social and fills them plus bios (178 with a bio, 106 taglines, 72 with social
+      links). Import fixed for future runs. Taglines also show in the blogger boxes.
+- [x] Rich-text "Body" now renders on pages as well as posts and articles.
+
 ### Backlog (top first)
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
-- [ ] Rich-text body on Articles/Pages collections if editors will write those (only posts render `content` today).
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,
       baby-care-101, promo, give-as-a-gift-premium...): review with sign-up (phase 8).
 - [ ] Live TV index lacks the old "Sign up for Premium $4.99/m" button on purpose (returns with Stripe).

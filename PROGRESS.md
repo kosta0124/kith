@@ -224,8 +224,8 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       read-more texts cut out of the stored body and shown as sections, expert quotes from
       src/content/about-quotes.json with photo/name/title looked up from experts, tweets as plain links, awards).
 - [x] Press item page: source link + date, title, image linked to the source, body, source logo.
-- [x] Line-break filter now also applied to expert bios/books/resources, category descriptions and author bios
-      (autopHtml()); 51 expert bios and 10 category descriptions relied on blank-line paragraphs.
+- [x] Line-break filter now also applied to expert bios/books/resources and author bios
+      (autopHtml()); 51 expert bios relied on blank-line paragraphs. Not applied to category descriptions: live prints those raw inside one paragraph.
 
 ### Backlog (top first)
 - [ ] Optional: import Drupal field_poloroid_job_title (short job title + book title shown on wall cards) and the live

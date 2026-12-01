@@ -234,7 +234,7 @@ async function CategoryPage({ c, page }: { c: any; page: number }) {
       <>
         {head}
         <div className={img(c.image, c.imageUpload) ? 'lead' : undefined}>
-          <Html html={fixHtml(autopHtml(c.descriptionHtml))} />
+          <Html html={fixHtml(c.descriptionHtml)} />
           {img(c.image, c.imageUpload) && <span className="polaroid"><img src={img(c.image, c.imageUpload)} alt="" width={270} height={180} /></span>}
         </div>
         <div className="cta-row"><Link className="cta" href="/top-products">Best New Products</Link><Link className="cta" href="/experts">Ask an Expert</Link><Link className="cta" href="/livetv">{group.name[0] + group.name.slice(1).toLowerCase()} TV Shows</Link></div>
@@ -251,7 +251,7 @@ async function CategoryPage({ c, page }: { c: any; page: number }) {
         {head}
         <div className="blog-layout cat-layout">
           <div>
-            <Html html={fixHtml(autopHtml(c.descriptionHtml))} className="prose cat-description" />
+            <Html html={fixHtml(c.descriptionHtml)} className="prose cat-description" />
             {topic.subtopics.map((s: any, i: number) => rows[i].totalDocs > 0 && (
               <section className="subcat" key={s.id}>
                 <h2><Link href={href(s.path)}>{s.name}</Link></h2>
@@ -275,7 +275,7 @@ async function CategoryPage({ c, page }: { c: any; page: number }) {
       <div className="cat3-top">
         {first && first.videoId && <div className="cat3-video"><Video videoId={first.videoId} poster={poster(first)} title={first.title} /></div>}
         <h1>{c.name}{page > 1 ? `: page ${page}` : ''}</h1>
-        {page === 1 && <Html html={fixHtml(autopHtml(c.descriptionHtml))} />}
+        {page === 1 && <Html html={fixHtml(c.descriptionHtml)} />}
       </div>
       <div className="blog-layout cat-layout">
         <div>
@@ -518,7 +518,7 @@ async function ExpertCategoryPage({ c }: { c: any }) {
     <div className="expert-context expert-wall">
       <Breadcrumb items={[{ name: 'Experts', path: 'experts' }, ...(parent ? [{ name: parent.name, path: parent.path }] : [])]} />
       <h1>{c.name}</h1>
-      {(c.descriptionHtml || subs.length > 0) && <div className="wall-box"><Html html={fixHtml(autopHtml(c.descriptionHtml))} />{subs.length > 0 && <div className="az">{subs.map((x) => <Link key={x.id} href={href(x.path)}>{x.name}</Link>)}</div>}</div>}
+      {(c.descriptionHtml || subs.length > 0) && <div className="wall-box"><Html html={fixHtml(c.descriptionHtml)} />{subs.length > 0 && <div className="az">{subs.map((x) => <Link key={x.id} href={href(x.path)}>{x.name}</Link>)}</div>}</div>}
       <Wall experts={experts.docs} />
     </div>
   )

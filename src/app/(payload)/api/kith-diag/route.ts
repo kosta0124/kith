@@ -36,5 +36,10 @@ export async function GET(req: Request) {
     }))
     out.extra = results.reduce((m: Record<string, number>, r) => { m[r] = (m[r] || 0) + 1; return m }, {})
   }
+  const errs = ((globalThis as any).__kithErrors || []) as { t: string; path: string; message: string }[]
+  // grouped by message with the query text cut off, newest last
+  const groups: Record<string, number> = {}
+  for (const e of errs) { const k = e.message.replace(/Failed query: [\s\S]*?( \| |$)/, 'Failed query | ').slice(0, 260); groups[k] = (groups[k] || 0) + 1 }
+  out.errors = { count: errs.length, first: errs[0]?.t, last: errs[errs.length - 1]?.t, groups }
   return Response.json(out, { headers: { 'cache-control': 'no-store' } })
 }

@@ -169,7 +169,7 @@ export interface Video {
   categories?: (number | Category)[] | null;
   transcript?: string | null;
   /**
-   * Comma-separated tags carried over from the old site; used by search.
+   * Comma-separated tags; used by search.
    */
   keywords?: string | null;
   /**
@@ -187,7 +187,7 @@ export interface Video {
      */
     title?: string | null;
     /**
-     * One or two sentences shown under the title in search results.
+     * One or two sentences shown under the title in search results. A new blog post or video needs at least 50 characters here before it can be published.
      */
     description?: string | null;
     keywords?: string | null;
@@ -216,7 +216,7 @@ export interface Expert {
    */
   cardTitle?: string | null;
   /**
-   * Page address without the leading slash. Changing it breaks existing links.
+   * Page address without the leading slash. Leave empty on a new entry: it is created from the name or title. Changing it later breaks existing links.
    */
   path: string;
   kind?: ('expert' | 'parent') | null;
@@ -245,7 +245,7 @@ export interface Expert {
      */
     title?: string | null;
     /**
-     * One or two sentences shown under the title in search results.
+     * One or two sentences shown under the title in search results. A new blog post or video needs at least 50 characters here before it can be published.
      */
     description?: string | null;
     keywords?: string | null;
@@ -287,7 +287,7 @@ export interface ExpertCategory {
   id: number;
   name: string;
   /**
-   * Page address without the leading slash. Changing it breaks existing links.
+   * Page address without the leading slash. Leave empty on a new entry: it is created from the name or title. Changing it later breaks existing links.
    */
   path: string;
   parent?: (number | null) | ExpertCategory;
@@ -299,7 +299,7 @@ export interface ExpertCategory {
      */
     title?: string | null;
     /**
-     * One or two sentences shown under the title in search results.
+     * One or two sentences shown under the title in search results. A new blog post or video needs at least 50 characters here before it can be published.
      */
     description?: string | null;
     keywords?: string | null;
@@ -320,12 +320,12 @@ export interface Category {
   name: string;
   shortName?: string | null;
   /**
-   * Page address without the leading slash. Changing it breaks existing links.
+   * Page address without the leading slash. Leave empty on a new entry: it is created from the name or title. Changing it later breaks existing links.
    */
   path: string;
   parent?: (number | null) | Category;
   /**
-   * 0 = age group, 1 = topic, 2 = subtopic
+   * 0 = age group, 1 = topic, 2 = subtopic. Leave empty on a new topic: it follows the parent.
    */
   level?: number | null;
   weight?: number | null;
@@ -355,7 +355,7 @@ export interface Category {
      */
     title?: string | null;
     /**
-     * One or two sentences shown under the title in search results.
+     * One or two sentences shown under the title in search results. A new blog post or video needs at least 50 characters here before it can be published.
      */
     description?: string | null;
     keywords?: string | null;
@@ -375,7 +375,7 @@ export interface Playlist {
   id: number;
   title: string;
   /**
-   * Page address without the leading slash. Changing it breaks existing links.
+   * Page address without the leading slash. Leave empty on a new entry: it is created from the name or title. Changing it later breaks existing links.
    */
   path: string;
   descriptionHtml?: string | null;
@@ -393,7 +393,7 @@ export interface Playlist {
      */
     title?: string | null;
     /**
-     * One or two sentences shown under the title in search results.
+     * One or two sentences shown under the title in search results. A new blog post or video needs at least 50 characters here before it can be published.
      */
     description?: string | null;
     keywords?: string | null;
@@ -474,7 +474,7 @@ export interface Post {
      */
     title?: string | null;
     /**
-     * One or two sentences shown under the title in search results.
+     * One or two sentences shown under the title in search results. A new blog post or video needs at least 50 characters here before it can be published.
      */
     description?: string | null;
     keywords?: string | null;
@@ -496,11 +496,11 @@ export interface Author {
   id: number;
   name: string;
   /**
-   * Used in post addresses: /blogs/{slug}/{post}
+   * Used in post addresses: /blogs/{slug}/{post}. Leave empty on a new author: it is made from the name.
    */
   slug: string;
   /**
-   * Author page address, e.g. blogs/jane-doe
+   * Author page address, e.g. blogs/jane-doe. Leave empty on a new author.
    */
   path: string;
   /**
@@ -646,7 +646,7 @@ export interface Article {
      */
     title?: string | null;
     /**
-     * One or two sentences shown under the title in search results.
+     * One or two sentences shown under the title in search results. A new blog post or video needs at least 50 characters here before it can be published.
      */
     description?: string | null;
     keywords?: string | null;
@@ -668,7 +668,7 @@ export interface Page {
   id: number;
   title: string;
   /**
-   * Page address without the leading slash. Changing it breaks existing links.
+   * Page address without the leading slash. Leave empty on a new entry: it is created from the name or title. Changing it later breaks existing links.
    */
   path: string;
   kind: 'page' | 'press' | 'cartoon' | 'top-product' | 'landing' | 'livetv';
@@ -715,7 +715,7 @@ export interface Page {
      */
     title?: string | null;
     /**
-     * One or two sentences shown under the title in search results.
+     * One or two sentences shown under the title in search results. A new blog post or video needs at least 50 characters here before it can be published.
      */
     description?: string | null;
     keywords?: string | null;

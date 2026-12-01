@@ -5,6 +5,7 @@ import { href, img, strip, SITE, THEME, LEGACY_FILES } from '@/lib/urls'
 import { VideoGrid, JsonLd } from '@/components/ui'
 
 export const revalidate = 600
+export const metadata = { keywords: 'parenting styles, parenting tips', alternates: { canonical: SITE } }
 
 const SIZZLE = 'https://content.jwplatform.com/videos/44f0v9MW-9qQYkhQE.mp4'
 
@@ -16,7 +17,7 @@ export default async function Home() {
       <section className="home-hero">
         <img src={`${THEME}/images/homepages/baby-using-computer.jpg`} alt="" width={307} height={246} />
         <div>
-          <h1><span className="black">Search Over 9,000 Parenting Videos<br />From Pregnancy to College</span><span className="red">Learn From Over 450 Experts &amp; Parents</span></h1>
+          <h1><span className="black">Search Over 9,000 Parenting Videos<br /> From Pregnancy to College</span> <span className="red">Learn From Over 450 Experts &amp; Parents</span></h1>
           <form className="search" action="/search" role="search">
             <input name="q" type="search" placeholder="Search & learn from 9,000 videos from top experts & parents" aria-label="Search videos" />
             <button type="submit">Search</button>

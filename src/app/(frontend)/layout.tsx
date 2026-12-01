@@ -14,9 +14,10 @@ const GTM = process.env.NEXT_PUBLIC_GTM_ID
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: { default: 'Kids in the House: Expert Parenting & Pregnancy Advice', template: '%s - Kids In The House' },
-  description: 'Over 9,000 videos from top parenting experts and parents on pregnancy, babies, toddlers, school-age kids and teens.',
+  title: { default: 'Kids in the House | Parenting tips for all parenting styles', template: '%s | Kids in the House' },
+  description: 'The Ultimate Parenting Resource for the modern parent, with 9,000+ videos from 500 experts to help answer all your questions on pregnancy and parenting.',
   openGraph: { siteName: 'Kids in the House', type: 'website' },
+  twitter: { card: 'summary_large_image' },
   icons: { icon: '/theme/images/favicon.ico', shortcut: '/theme/images/favicon.ico' },
 }
 

@@ -252,10 +252,16 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       links). Import fixed for future runs. Taglines also show in the blogger boxes.
 - [x] Rich-text "Body" now renders on pages as well as posts and articles.
 
+- [x] SEO parity audit (wake-up 12, 2026-12-01 10:18Z), 24 addresses of every page type, live vs preview:
+      titles now end "| Kids in the House" as on live; home title/description/keywords match live; expert titles are
+      "Name Job title | ..."; blogger titles "Name's blog | ..."; About description fixed (was leftover markup);
+      entities such as &reg; decoded in descriptions; privacy-policy is noindex (the only page marked so on live);
+      one BreadcrumbList per video page; product group pages added to the sitemap. Custom titles/descriptions from
+      the old metatags already matched. The preview host (*.vercel.app) now sends X-Robots-Tag: noindex so it cannot
+      compete with the real site; canonicals already pointed at www.kidsinthehouse.com. /theme and /video-files no
+      longer pass through the request proxy (fewer function calls).
+
 ### Backlog (top first)
-- [ ] SEO parity audit (next): for ~20 sample addresses of every page type compare live vs preview: <title> (live blog
-      posts end "| Kids in the House", the preview ends "- Kids In The House"; live expert pages put the job title in
-      the title), meta description, canonical, og:/twitter: tags, h1, JSON-LD. Fix differences that could cost rankings.
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,
       baby-care-101, promo, give-as-a-gift-premium...): review with sign-up (phase 8).

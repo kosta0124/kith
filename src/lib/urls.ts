@@ -16,8 +16,9 @@ export const abs = (path?: string | null) => SITE + href(path)
 export const duration = (s?: number | null) => (s ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '')
 export const isoDuration = (s?: number | null) => (s ? `PT${Math.floor(s / 60)}M${Math.round(s % 60)}S` : undefined)
 export const fmtDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) : '')
+const ENT: Record<string, string> = { reg: '\u00ae', trade: '\u2122', copy: '\u00a9', mdash: '\u2014', ndash: '\u2013', hellip: '\u2026', eacute: '\u00e9', uuml: '\u00fc', ouml: '\u00f6' }
 export const strip = (html?: string | null, max = 160) => {
-  const t = (html || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;|&rsquo;|&lsquo;/g, "'").replace(/&quot;|&ldquo;|&rdquo;/g, '"').replace(/\s+/g, ' ').trim()
+  const t = (html || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;|&rsquo;|&lsquo;/g, "'").replace(/&quot;|&ldquo;|&rdquo;/g, '"').replace(/&(reg|trade|copy|mdash|ndash|hellip|eacute|uuml|ouml);/g, (_m, n) => ENT[n]).replace(/&#(\d+);/g, (_m, n) => String.fromCodePoint(Number(n))).replace(/\s+/g, ' ').trim()
   return max && t.length > max ? t.slice(0, max - 1).replace(/\s+\S*$/, '') + '…' : t
 }
 /** Make links and images in old HTML work on the new site. */

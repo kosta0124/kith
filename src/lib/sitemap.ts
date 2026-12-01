@@ -10,7 +10,7 @@ export const SOURCES: Record<string, string> = {
   pages: `select path, updated_at from pages where _status='published' union all select path, updated_at from playlists union all select path, updated_at from authors where post_count > 0
           union all select 'articles/' || to_char(published_at at time zone 'UTC','YYYY/MM'), max(updated_at) from posts where _status='published' and published_at is not null group by 1`,
 }
-export const STATIC = ['', 'articles', 'experts', 'experts/glossary', 'playlists', 'press', 'cartoons', 'top-products', 'livetv']
+export const STATIC = ['', 'articles', 'experts', 'experts/glossary', 'playlists', 'press', 'cartoons', 'top-products', 'top-products/award-winning-toys', 'top-products/baby-products', 'top-products/board-games', 'top-products/kids-and-family', 'top-products/sports-products', 'livetv']
 export const CHUNK = 5000
 
 export const query = async (sql: string) => ((await ((await db()) as any).db.pool.query(sql)).rows as { path: string; updated_at: Date | null }[])

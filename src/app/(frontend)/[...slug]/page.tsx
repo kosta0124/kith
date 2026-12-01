@@ -39,7 +39,7 @@ const PRODUCT_GROUPS = [
 const fixed: Record<string, { title: string; description: string }> = {
   ...Object.fromEntries(PRODUCT_GROUPS.map((g) => [`top-products/${g.slug}`, { title: `${g.name}: Top Picks for Parents`, description: `${g.name} chosen by Kids in the House: what they are, what they cost and where to buy them.` }])),
   playlists: { title: 'Top Parenting Video Playlists', description: 'Hand-picked playlists of must-see parenting videos from leading experts.' },
-  experts: { title: 'Parenting Experts', description: 'Browse more than 500 parenting experts: doctors, therapists, educators, authors and parents.' },
+  experts: { title: 'Parenting Experts', description: 'Learn from our 500 experts and parents: doctors, therapists, educators, authors and parents.' },
   'experts/glossary': { title: 'Parenting Experts A-Z', description: 'Every Kids in the House expert, listed alphabetically.' },
   articles: { title: 'Parenting Blog', description: 'Parenting articles and advice from experts and parents, organised by topic and date.' },
   press: { title: 'Press', description: 'Kids in the House in the news.' },
@@ -61,11 +61,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = await resolvePath(path)
   if (!r || r.type === 'redirect') return {}
   const d = r.doc
-  const title = (d.seo?.title || d.title || d.name) + suffix
-  const description = d.seo?.description || strip(d.summary || d.transcript || d.bodyHtml || d.descriptionHtml || d.bioHtml, 160) || undefined
+  // same title patterns as the old site: experts carry their job title, bloggers read "Name's blog"
+  const own = r.type === 'expert' && !d.seo?.title ? [d.name, strip(d.jobTitle, 120)].filter(Boolean).join(' ') : r.type === 'author' ? `${d.name}'s blog` : d.seo?.title || d.title || d.name
+  const title = own + suffix
+  const description = d.seo?.description || (path === 'about-us' ? 'Kids in the House is the largest parenting video library in the world, with over 9,000 videos from 500 leading parenting experts to educate, inspire and entertain parents and caregivers.' : strip(fixHtml(d.summary || d.excerpt || d.transcript || d.bodyHtml || d.descriptionHtml || d.bioHtml), 160)) || undefined
   const image = r.type === 'video' ? poster(d) : img(d.image || d.photo || d.cover, d.imageUpload || d.photoUpload || d.coverUpload)
   return {
     title: d.seo?.title ? { absolute: title } : title, description, keywords: d.seo?.keywords || undefined, alternates: { canonical },
+    robots: path === 'privacy-policy' ? { index: false, follow: true } : undefined,
     openGraph: { title, description, url: canonical, type: r.type === 'video' ? 'video.other' : r.type === 'post' || r.type === 'article' ? 'article' : 'website', images: image ? [image] : undefined },
   }
 }
@@ -184,7 +187,6 @@ async function VideoPage({ v }: { v: any }) {
         </aside>
       </div>
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title, description: v.seo?.description || strip(v.transcript, 300) || v.title, thumbnailUrl: poster(v), uploadDate: v.publishedAt, duration: isoDuration(v.duration), contentUrl: files?.mp4[0]?.src || hls(v.videoId), embedUrl: abs(v.path), transcript: v.transcript || undefined, publisher: { '@type': 'Organization', name: 'Kids in the House', url: SITE } }} />
-      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [...crumbs.map((c: any, i: number) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })), { '@type': 'ListItem', position: crumbs.length + 1, name: v.title, item: abs(v.path) }] }} />
     </>
   )
 }

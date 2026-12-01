@@ -40,3 +40,6 @@ https://www.kidsinthehouse.com/sites/all/themes/kith/images/top_products/arrow-r
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/top_products/arrow-left.png
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/top_products/arrow-top.png
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/about-jerry-king.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/livetv/polaroids-bg.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/livetv/previouse_episodes.jpg
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/livetv/askexpert2.png

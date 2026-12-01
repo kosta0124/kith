@@ -3,7 +3,7 @@ import React from 'react'
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn, articlesIn, blogMonths, voices, archivePick, featuredVideosFor, sidePlaylist, playlistBoard, expertTopics, cardVideo, cardPost, PAGE } from '@/lib/data'
-import { href, abs, img, hls, poster, strip, fixHtml, fmtDate, isoDuration, SITE } from '@/lib/urls'
+import { href, abs, img, hls, poster, strip, fixHtml, fmtDate, isoDuration, SITE, THEME } from '@/lib/urls'
 import { Html, JsonLd, Breadcrumb, VideoGrid, VideoCard, PostList, ExpertCard, Pagination, Voices, byline } from '@/components/ui'
 import Video from '@/components/Video'
 import PlaylistPlayer from '@/components/PlaylistPlayer'
@@ -26,7 +26,16 @@ const parse = (slug: string[]) => {
   return { path: s.join('/'), page }
 }
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** Product groups on the Top Products page (the old site's top_product_category terms). */
+const PRODUCT_GROUPS = [
+  { slug: 'award-winning-toys', name: 'Award Winning Toys', image: 'award-winning-toys2.jpg', tid: 144661 },
+  { slug: 'baby-products', name: 'Baby Products', image: 'baby-products.jpg', tid: 144629 },
+  { slug: 'board-games', name: 'Board Games', image: 'toppickboardgames.jpg', tid: 144667 },
+  { slug: 'kids-and-family', name: 'Kids & Family Products', image: 'kids-family-products.jpg', tid: 144628 },
+  { slug: 'sports-products', name: 'Sports Products', image: 'kids-sports-800.jpg', tid: 144649 },
+]
 const fixed: Record<string, { title: string; description: string }> = {
+  ...Object.fromEntries(PRODUCT_GROUPS.map((g) => [`top-products/${g.slug}`, { title: `${g.name}: Top Picks for Parents`, description: `${g.name} chosen by Kids in the House: what they are, what they cost and where to buy them.` }])),
   playlists: { title: 'Top Parenting Video Playlists', description: 'Hand-picked playlists of must-see parenting videos from leading experts.' },
   experts: { title: 'Parenting Experts', description: 'Browse more than 500 parenting experts: doctors, therapists, educators, authors and parents.' },
   'experts/glossary': { title: 'Parenting Experts A-Z', description: 'Every Kids in the House expert, listed alphabetically.' },
@@ -75,6 +84,10 @@ export default async function Page({ params }: Props): Promise<React.ReactElemen
   if (r?.type === 'redirect') permanentRedirect(/^https?:/.test(r.to) ? r.to : href(r.to))
   if (!r) {
     if (path === 'forum') return <><h1>Parent to Parent</h1><p className="notice">The Parent to Parent forum has been retired. Thousands of expert videos and articles answer the same questions: use the search above or <Link href="/all-parents">browse by topic</Link>.</p></>
+    if (path === 'top-products') return <ProductsIndex />
+    if (path === 'top-products/boardgames') permanentRedirect('/top-products/board-games')
+    const pg = PRODUCT_GROUPS.find((g) => path === `top-products/${g.slug}`)
+    if (pg) return <ProductGroup g={pg} />
     const kinds: Record<string, string> = { press: 'press', cartoons: 'cartoon', 'top-products': 'top-product', livetv: 'livetv' }
     if (kinds[path]) return <PagesIndex kind={kinds[path]} path={path} page={page} />
     return notFound()
@@ -545,6 +558,53 @@ async function PlaylistPage({ p }: { p: any }) {
         </section>
       )}
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'ItemList', name: p.title, numberOfItems: vids.length, itemListElement: vids.slice(0, 50).map((v: any, i: number) => ({ '@type': 'ListItem', position: i + 1, url: abs(v.path), name: v.title })) }} />
+    </>
+  )
+}
+const ProductsBar = () => (
+  <div className="products-bar">
+    <div className="products-text"><p className="red-eraser">Leana&rsquo;s Favorite New Products</p></div>
+    <div className="leana-photo"><img src={`${THEME}/images/top_products/leana.png`} alt="Leana Greene" width={245} height={219} /></div>
+  </div>
+)
+function ProductsIndex() {
+  return (
+    <>
+      <h1 className="products-title">Top Products</h1>
+      <ProductsBar />
+      <div className="product-groups">
+        {PRODUCT_GROUPS.map((g) => <Link key={g.slug} href={`/top-products/${g.slug}`}><img src={img(g.image)} alt={g.name} width={432} height={258} /></Link>)}
+      </div>
+    </>
+  )
+}
+async function ProductGroup({ g }: { g: (typeof PRODUCT_GROUPS)[number] }) {
+  const all = (await list('pages', { kind: { equals: 'top-product' } }, { limit: 200, depth: 0 })).docs as any[]
+  const items = all.filter((d) => (d.extra?.group || PRODUCT_GROUPS.find((x) => x.tid === Number(d.extra?.groupTid))?.slug) === g.slug)
+  return (
+    <>
+      <Breadcrumb items={[{ name: 'Top Products', path: 'top-products' }]} />
+      <ProductsBar />
+      <h1 className="product-group-title">{g.name}</h1>
+      <div className="product-rows">
+        {items.map((d) => {
+          const x = d.extra || {}; const layout = Number.isInteger(Number(x.layout)) ? Number(x.layout) : 3
+          const video = String(x.video || '').includes('<iframe') ? String(x.video) : ''
+          return (
+            <article key={d.id} className={`product-row product-layout-${layout}`}>
+              <div className="product-desc">
+                <h2 className="product-cat"><Link href={href(d.path)}>{strip(String(x.category || d.title), 90)}</Link></h2>
+                <Html className="product-body" html={fixHtml(legacyBody(d.bodyHtml, d.legacyNid))} />
+                {x.price && <div className="product-price">{strip(String(x.price), 120)}</div>}
+                {x.shopUrl && <div className="product-url"><a href={x.shopUrl} target="_blank" rel="noopener">Buy Now</a></div>}
+              </div>
+              {img(d.image, d.imageUpload) && <div className="product-img"><Link href={href(d.path)} tabIndex={-1} aria-hidden><img src={img(d.image, d.imageUpload)} alt={d.title} loading="lazy" /></Link></div>}
+              {video && (layout === 0 || !img(d.image, d.imageUpload)) && <Html className="product-video" html={fixHtml(video)} />}
+            </article>
+          )
+        })}
+      </div>
+      <p className="product-more">More: {PRODUCT_GROUPS.filter((x) => x.slug !== g.slug).map((x, i) => <React.Fragment key={x.slug}>{i > 0 && ' · '}<Link href={`/top-products/${x.slug}`}>{x.name}</Link></React.Fragment>)}</p>
     </>
   )
 }

@@ -46,7 +46,7 @@ export const Voices = ({ title, rows }: { title: string; rows: any[] }) => (rows
     <h3>{title}</h3>
     {rows.map((a) => (
       <div className="voice" key={a.id}>
-        {a.photo ? <Link href={href(a.path)} tabIndex={-1} aria-hidden><img src={img(a.photo)} alt="" width={62} height={62} loading="lazy" /></Link> : null}
+        {a.photoUrl || a.photo ? <Link href={href(a.path)} tabIndex={-1} aria-hidden><img src={a.photoUrl || img(a.photo)} alt="" width={62} height={62} loading="lazy" /></Link> : null}
         <div><Link className="voice-name" href={href(a.path)}>{a.name}</Link>{a.tagline ? <span className="voice-tag">{a.tagline}</span> : null}<Link href={href(a.post_path)}>{a.title}</Link></div>
       </div>
     ))}

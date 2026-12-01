@@ -113,19 +113,20 @@ export const sidePlaylist = cached(async (groupPath: string) => {
   const p: any = await db()
   const r = await p.db.pool.query(`select id from playlists where coalesce(cover, '') <> '' and lower(title) like $1 order by featured desc, id limit 1`, [`%${GROUP_PLAYLIST[groupPath] || 'all parents'}%`])
   if (!r.rows[0]) return null
-  return (await p.findByID({ collection: 'playlists', id: r.rows[0].id, depth: 1, select: { title: true, path: true, cover: true, videos: true }, ...PUBLIC })) as any
-}, 'sidePlaylist2')
+  return (await p.findByID({ collection: 'playlists', id: r.rows[0].id, depth: 1, select: { title: true, path: true, cover: true, coverUpload: true, videos: true }, ...PUBLIC })) as any
+}, 'sidePlaylist3')
 
 /** Curated playlists for the Top Videos board, each with its first three videos. */
 export const playlistBoard = cached(async () => {
   const p: any = await db()
-  const pls = (await p.find({ collection: 'playlists', limit: 200, depth: 0, sort: '-featured', select: { title: true, path: true, cover: true, videos: true, featured: true, legacyNid: true } })).docs as any[]
+  const pls = (await p.find({ collection: 'playlists', limit: 200, depth: 0, sort: '-featured', select: { title: true, path: true, cover: true, coverUpload: true, videos: true, featured: true, legacyNid: true } })).docs as any[]
+  const covers = await mediaUrls(pls.map((x) => x.coverUpload))
   const shown = pls.filter((x) => (x.videos || []).length > 0).sort((a, b) => rank(queues.playlists)(a) - rank(queues.playlists)(b) || Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || Number(Boolean(b.cover)) - Number(Boolean(a.cover)) || b.videos.length - a.videos.length)
   const ids = [...new Set(shown.flatMap((x) => x.videos.slice(0, 3)))]
   const vids = ids.length ? ((await list('videos', { id: { in: ids } }, { limit: 500, select: cardVideo })).docs as any[]) : []
   const byId = new Map(vids.map((v) => [v.id, { id: v.id, title: v.title, path: v.path, videoId: v.videoId, thumbnail: v.thumbnail, expert: v.expert && typeof v.expert === 'object' ? { name: v.expert.name, path: v.expert.path } : null }]))
-  return shown.map((x) => ({ id: x.id, title: x.title, path: x.path, cover: x.cover, count: x.videos.length, first: x.videos.slice(0, 3).map((id: number) => byId.get(id)).filter(Boolean) as any[] }))
-}, 'playlistBoard2')
+  return shown.map((x) => ({ id: x.id, title: x.title, path: x.path, cover: x.cover, coverUrl: covers.get(Number(x.coverUpload)) || null, count: x.videos.length, first: x.videos.slice(0, 3).map((id: number) => byId.get(id)).filter(Boolean) as any[] }))
+}, 'playlistBoard3')
 
 /** Expert categories as a two-level tree (for the experts navigation). */
 export const expertTree = cached(async () => {
@@ -141,15 +142,25 @@ export const expertTopics = cached(async (expertId: number) => {
   return r.rows as { id: number; name: string; path: string; n: number }[]
 }, 'expertTopics')
 
+/** Addresses of uploaded images by media id (for lists that read rows directly). */
+const mediaUrls = async (ids: any[]): Promise<Map<number, string>> => {
+  const want = [...new Set(ids.filter(Boolean).map(Number))]
+  if (!want.length) return new Map()
+  const p: any = await db()
+  const docs = (await p.find({ collection: 'media', where: { id: { in: want } }, limit: want.length, depth: 0, ...PUBLIC })).docs as any[]
+  return new Map(docs.filter((d) => d.url).map((d) => [d.id, d.url as string]))
+}
+
 /** Blog authors with their most recent post, newest first (the "KITH Voices" list). */
 export const voices = cached(async (limit: number) => {
   const p: any = await db()
   const r = await p.db.pool.query(
-    `select * from (select distinct on (a.id) a.id, a.name, a.path, a.photo, a.tagline, p.title, p.path as post_path, p.published_at
+    `select * from (select distinct on (a.id) a.id, a.name, a.path, a.photo, a.photo_upload_id, a.tagline, p.title, p.path as post_path, p.published_at
        from authors a join posts p on p.author_id = a.id where p._status = 'published' and p.published_at is not null
-       order by a.id, p.published_at desc) x order by (coalesce(photo, '') <> '') desc, published_at desc limit $1`, [limit])
-  return r.rows as { id: number; name: string; path: string; photo: string | null; tagline: string | null; title: string; post_path: string }[]
-}, 'voices2', 3600)
+       order by a.id, p.published_at desc) x order by (coalesce(photo, '') <> '' or photo_upload_id is not null) desc, published_at desc limit $1`, [limit])
+  const urls = await mediaUrls(r.rows.map((x: any) => x.photo_upload_id))
+  return r.rows.map((x: any) => ({ ...x, photoUrl: urls.get(x.photo_upload_id) || null })) as { id: number; name: string; path: string; photo: string | null; photoUrl: string | null; tagline: string | null; title: string; post_path: string }[]
+}, 'voices3', 3600)
 
 /** One post from the archive, changing daily, so older posts keep getting a turn at the top of the blog. */
 export const archivePick = cached(async (day: number) => {

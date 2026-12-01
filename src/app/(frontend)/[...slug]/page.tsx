@@ -179,7 +179,7 @@ async function VideoPage({ v }: { v: any }) {
           {pl && (
             <section className="side-playlist">
               <strong>Listen or Watch</strong>
-              {img((pl as any).cover) && <Link href={href((pl as any).path)} className="thumb" tabIndex={-1} aria-hidden><img src={img((pl as any).cover)} alt="" width={300} height={169} loading="lazy" /><span className="play" aria-hidden /></Link>}
+              {img((pl as any).cover, (pl as any).coverUpload) && <Link href={href((pl as any).path)} className="thumb" tabIndex={-1} aria-hidden><img src={img((pl as any).cover, (pl as any).coverUpload)} alt="" width={300} height={169} loading="lazy" /><span className="play" aria-hidden /></Link>}
               <Link className="pl-title" href={href((pl as any).path)}>{(pl as any).title}</Link>
               <ul>{plVideos.map((x: any) => <li key={x.id}><Link href={href(x.path)}>{x.title}</Link></li>)}</ul>
             </section>
@@ -578,7 +578,7 @@ async function PlaylistsIndex() {
       <h1 className="board-title">Top Videos</h1>
       <div className="playlist-board">
         {pls.map((p: any) => {
-          const cover = img(p.cover) || (p.first[0] && poster(p.first[0]))
+          const cover = p.coverUrl || img(p.cover) || (p.first[0] && poster(p.first[0]))
           const experts = [...new Map(p.first.filter((v: any) => v.expert).map((v: any) => [v.expert.path, v.expert])).values()] as any[]
           return (
             <article key={p.id}>
@@ -597,7 +597,7 @@ async function PlaylistPage({ p }: { p: any }) {
   const vids = (p.videos || []).filter((v: any) => v && typeof v === 'object' && v.videoId)
   const items = vids.map((v: any) => ({ id: v.id, videoId: String(v.videoId), title: v.title, path: v.path, poster: poster(v), expert: v.expert && typeof v.expert === 'object' ? v.expert.name : undefined, expertPath: v.expert && typeof v.expert === 'object' ? v.expert.path : undefined, text: strip(v.seo?.description || v.transcript, 150) || undefined }))
   const [first, board] = await Promise.all([items[0] ? videoFiles(items[0].videoId) : null, playlistBoard()])
-  const others = board.filter((x: any) => x.id !== p.id && x.cover).sort((a: any, b: any) => ((a.id * 31 + p.id) % 17) - ((b.id * 31 + p.id) % 17)).slice(0, 4)
+  const others = board.filter((x: any) => x.id !== p.id && (x.cover || x.coverUrl)).sort((a: any, b: any) => ((a.id * 31 + p.id) % 17) - ((b.id * 31 + p.id) % 17)).slice(0, 4)
   return (
     <>
       <PlaylistPlayer items={items} first={first} />
@@ -607,7 +607,7 @@ async function PlaylistPage({ p }: { p: any }) {
       {others.length > 0 && (
         <section className="other-playlists">
           <h2>Other Playlists You May Like</h2>
-          <div>{others.map((x: any) => (<Link key={x.id} href={href(x.path)}><img src={img(x.cover)} alt="" width={220} height={124} loading="lazy" /><strong>{x.title}</strong></Link>))}</div>
+          <div>{others.map((x: any) => (<Link key={x.id} href={href(x.path)}><img src={x.coverUrl || img(x.cover)} alt="" width={220} height={124} loading="lazy" /><strong>{x.title}</strong></Link>))}</div>
         </section>
       )}
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'ItemList', name: p.title, numberOfItems: vids.length, itemListElement: vids.slice(0, 50).map((v: any, i: number) => ({ '@type': 'ListItem', position: i + 1, url: abs(v.path), name: v.title })) }} />

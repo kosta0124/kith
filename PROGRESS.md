@@ -306,9 +306,10 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       or expert with an uploaded image showed no picture in lists (blog index, home, topic sidebar, experts wall,
       search, related experts, cartoons). Selects now include the upload fields.
 
+- [x] Wake-up 19 (2026-12-01 17:28Z): uploaded covers on new playlists and uploaded photos on new blog authors are
+      now read by the Top Videos board, the playlist blocks and the blogger boxes (mediaUrls() in data.ts).
+
 ### Backlog (top first)
-- [ ] Uploaded covers on NEW playlists and uploaded photos on NEW blog authors are not read by the Top Videos board
-      and the blogger boxes (both fall back: first video's picture / no photo). Old-site images are unaffected.
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,
       baby-care-101, promo, give-as-a-gift-premium...): review with sign-up (phase 8).

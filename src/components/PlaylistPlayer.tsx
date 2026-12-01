@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/components/Link'
 import React, { useEffect, useRef, useState } from 'react'
 import VideoPlayer from './VideoPlayer'
 

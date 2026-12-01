@@ -364,3 +364,5 @@ body:has(.expert-wall) { overflow-x: hidden; } .bw-sign { right: -157px; }
   .qtabs > label { width: 134px; } .pl-main .pl-now { font-size: 16px; }
   body:has(.expert-wall) .site-header, body:has(.expert-wall) .site-footer { width: auto; }
 }
+
+@media (max-width: 760px) { .home-cols, .home-tiles { grid-template-columns: minmax(0, 1fr); } .happening, .home-cols aside { min-width: 0; } .newsletter { width: 100%; } }

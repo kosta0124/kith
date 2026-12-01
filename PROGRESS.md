@@ -212,6 +212,14 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       migration 20261201_043000_press_logos.
 - [x] 404 page: src/app/(frontend)/not-found.tsx with search, age tiles and section links.
 
+- [x] Phone layout (wake-up 7, 2026-12-01 05:11Z): the live site shows no menu at all on phones and scrolls sideways,
+      so this is better than live rather than a copy: logo + menu button (CSS checkbox, closed on navigation by
+      Tabs.tsx) opening the tabs and age groups, search under the logo. Checked 19 page types at 375px in an iframe
+      sweep: no sideways overflow.
+- [x] Performance: measured home at 20 ms first byte / 0.3 s load from cache. Link prefetching switched off through
+      src/components/Link.tsx (each page view was firing ~30 background page fetches); /theme and /migrated now
+      cache for 30 days in the browser.
+
 ### Backlog (top first)
 - [ ] Optional: import Drupal field_poloroid_job_title (short job title + book title shown on wall cards) and the live
       wall ordering; cards use the full job title cut to 44 characters for now.
@@ -219,7 +227,6 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - [ ] Rich-text body on Articles/Pages collections if editors will write those (only posts render `content` today).
 - [ ] About page vs live; press item page (source logo, date, link) vs live; Live TV index lacks the old
       "Sign up for Premium $4.99/m" button on purpose (returns with Stripe).
-- [ ] Mobile pass at 375px on every page type (live uses responsive.css; header collapses to a menu button).
 - [ ] Premium tab currently goes to the old /premium page: decide content while sign-up is off (phase 8, Stripe).
 - [ ] Favicon: find the live site's icon link and add it to theme-assets.txt.
 - [ ] Sizzle reel on the home page streams from content.jwplatform.com (JW Player account). Copy it to S3 before that
@@ -227,5 +234,6 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - [ ] Content published on the old site after the database backup (about 17 Nov) is missing on the preview, e.g.
       /blogs/kidsinthehouse2/signs-your-toddlers-nursery-rhyme-routine-needs-a-refresh. Needs a fresh backup + delta
       import at go-live (his action: new Wodby backup just before the switch).
-- [ ] Performance check: Lighthouse-style pass (image sizes, lazy loading, font loading, cache headers on /theme).
+- [ ] Performance, remaining: content images still load at full size from the old server (/sites/default/files);
+      move them to S3/CloudFront with sized variants at go-live. Consider trimming font weights (Open Sans 600).
 - [ ] Util links "Login | Create new account" and Watch Later / like buttons: come back with sign-up (phase 8).

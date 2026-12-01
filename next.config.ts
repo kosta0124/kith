@@ -23,6 +23,13 @@ const nextConfig: NextConfig = {
 
     return webpackConfig
   },
+  // theme files carried over from the old site and migrated images never change under the same name
+  async headers() {
+    return [
+      { source: '/theme/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }] },
+      { source: '/migrated/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }] },
+    ]
+  },
   turbopack: {
     root: path.resolve(dirname),
   },

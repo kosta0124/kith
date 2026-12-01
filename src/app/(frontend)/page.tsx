@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 import React from 'react'
 import { trendingVideos, featuredExperts, latestPosts, topCategories, list } from '@/lib/data'
 import { href, img, strip, SITE, THEME, LEGACY_FILES } from '@/lib/urls'

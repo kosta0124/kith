@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 import React from 'react'
 import { topCategories, expertTree } from '@/lib/data'
 import { href, THEME } from '@/lib/urls'

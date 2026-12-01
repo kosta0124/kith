@@ -192,13 +192,22 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - [x] /experts and /experts/{category}: brick wall with polaroid cards (120 per page, paginated), handprints and sign
       decorations, specialty directory kept in a white box under the wall.
 
+- [x] Playlist page (wake-up 5, 2026-12-01 03:08Z): PlaylistPlayer client component (player + black list beside it,
+      click to switch, auto-advance; verified playing and advancing on the preview). Files for each video come from
+      the new route /video-files/{videoId} (cached a week). "Other Playlists You May Like" row.
+- [x] Top Products: landing page with the red banner and the five group tiles; group pages
+      (/top-products/baby-products ...) with the old product layouts 0-6. Group + layout per product added to
+      pages.extra by migration 20261201_030000_product_groups (import updated for future runs: layout, groupTid).
+      "Buy Now" is hidden when it pointed at the old /checkout (Baby Care 101, $29.99): selling it returns with Stripe.
+- [x] Cartoons: chalkboard page, 12 per page, About Jerry King panel. It was empty because an empty old page stored at
+      /cartoons shadowed the listing; listing routes are now decided before stored pages.
+
 ### Backlog (top first)
 - [ ] Optional: import Drupal field_poloroid_job_title (short job title + book title shown on wall cards) and the live
       wall ordering; cards use the full job title cut to 44 characters for now.
 - [ ] Line-break filter for other imported HTML: expert bios, category descriptions, author bios (check a few against live).
 - [ ] Rich-text body on Articles/Pages collections if editors will write those (only posts render `content` today).
-- [ ] Playlist page (/playlist/...) vs live: player + list styling (the board at /playlists is done).
-- [ ] Top Products, Live TV, Press, Cartoons, About pages vs live (/cartoons shows no images on the preview: check).
+- [ ] Live TV, Press and About pages vs live (Top Products and Cartoons are done).
 - [ ] 404 page: has no heading; give it the site look plus search and popular links.
 - [ ] Mobile pass at 375px on every page type (live uses responsive.css; header collapses to a menu button).
 - [ ] Premium tab currently goes to the old /premium page: decide content while sign-up is off (phase 8, Stripe).

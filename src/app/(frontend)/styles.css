@@ -302,3 +302,11 @@ body:has(.expert-wall) { overflow-x: hidden; } .bw-sign { right: -157px; }
 .product-more { margin-top: 18px; font-size: 13px; }
 @media (max-width: 1000px) { .products-bar { margin-left: 0; width: 100%; background-size: cover; height: 180px; } .red-eraser { font-size: 18px; } .leana-photo { margin-top: 10px; } }
 @media (max-width: 760px) { .product-row { width: 100% !important; margin: 0; } .product-row .product-desc, .product-row .product-img, .product-row .product-video { float: none !important; width: auto !important; text-align: left !important; background: none !important; padding: 0 0 10px !important; margin: 0 !important; } .product-groups a { width: 100%; margin-bottom: 14px; } }
+
+/* cartoons */
+.cartoons-page { background: url('/theme/images/chalkboard.jpg') top center repeat-y; margin: -14px -25px 0; padding: 14px 40px 30px; overflow: hidden; }
+.cartoons-page > h1 { font: 700 32px 'Eraser', var(--cond); text-transform: uppercase; text-align: center; color: #fff; margin: 5px 0 15px; }
+.cartoon-grid { display: grid; grid-template-columns: repeat(3, 272px); justify-content: space-between; row-gap: 40px; margin-top: 40px; } .cartoon-grid:empty { display: none; } .cartoon-card { display: block; background: #fff; padding: 10px; text-align: center; align-self: start; } .cartoon-card img { display: block; width: 252px; max-width: 100%; height: auto; margin: 0 auto; }
+.cartoonist { display: flex; gap: 30px; margin: 50px 0 40px -10px; padding: 25px 40px 25px 35px; min-height: 323px; background: url('/theme/images/bg-paper-full.png') top left / 100% 100% no-repeat; } .cartoonist img { flex: none; align-self: center; } .cartoonist h2 { font-size: 16px; text-transform: none; margin: 10px 0; } .cartoonist p { margin: 0 0 12px; }
+.cartoons-page .pager a, .cartoons-page .pager strong { color: #fff; border-color: rgba(255,255,255,.4); }
+@media (max-width: 1000px) { .cartoons-page { margin: 0; padding: 10px; } .cartoon-grid { grid-template-columns: repeat(auto-fill, 272px); justify-content: space-around; } .cartoonist { flex-direction: column; background: #f6f3ec; margin-left: 0; padding: 16px; } }

@@ -80,16 +80,17 @@ export default async function Page({ params }: Props): Promise<React.ReactElemen
   if (path === 'playlists') return <PlaylistsIndex />
   const m = path.match(/^(node|taxonomy\/term)\/(\d+)$/)
   if (m) return legacyId(m[1], Number(m[2]))
+  if (path === 'top-products') return <ProductsIndex />
+  if (path === 'top-products/boardgames') permanentRedirect('/top-products/board-games')
+  const pg = PRODUCT_GROUPS.find((g) => path === `top-products/${g.slug}`)
+  if (pg) return <ProductGroup g={pg} />
+  const kinds: Record<string, string> = { press: 'press', cartoons: 'cartoon', 'top-products': 'top-product', livetv: 'livetv' }
+  if (path === 'cartoons') return <CartoonsIndex page={page} />
+  if (kinds[path]) return <PagesIndex kind={kinds[path]} path={path} page={page} />
   const r = await resolvePath(path)
   if (r?.type === 'redirect') permanentRedirect(/^https?:/.test(r.to) ? r.to : href(r.to))
   if (!r) {
     if (path === 'forum') return <><h1>Parent to Parent</h1><p className="notice">The Parent to Parent forum has been retired. Thousands of expert videos and articles answer the same questions: use the search above or <Link href="/all-parents">browse by topic</Link>.</p></>
-    if (path === 'top-products') return <ProductsIndex />
-    if (path === 'top-products/boardgames') permanentRedirect('/top-products/board-games')
-    const pg = PRODUCT_GROUPS.find((g) => path === `top-products/${g.slug}`)
-    if (pg) return <ProductGroup g={pg} />
-    const kinds: Record<string, string> = { press: 'press', cartoons: 'cartoon', 'top-products': 'top-product', livetv: 'livetv' }
-    if (kinds[path]) return <PagesIndex kind={kinds[path]} path={path} page={page} />
     return notFound()
   }
   switch (r.type) {
@@ -596,7 +597,7 @@ async function ProductGroup({ g }: { g: (typeof PRODUCT_GROUPS)[number] }) {
                 <h2 className="product-cat"><Link href={href(d.path)}>{strip(String(x.category || d.title), 90)}</Link></h2>
                 <Html className="product-body" html={fixHtml(legacyBody(d.bodyHtml, d.legacyNid))} />
                 {x.price && <div className="product-price">{strip(String(x.price), 120)}</div>}
-                {x.shopUrl && <div className="product-url"><a href={x.shopUrl} target="_blank" rel="noopener">Buy Now</a></div>}
+                {x.shopUrl && !/\/checkout\//.test(String(x.shopUrl)) && <div className="product-url"><a href={x.shopUrl} target="_blank" rel="noopener">Buy Now</a></div>}
               </div>
               {img(d.image, d.imageUpload) && <div className="product-img"><Link href={href(d.path)} tabIndex={-1} aria-hidden><img src={img(d.image, d.imageUpload)} alt={d.title} loading="lazy" /></Link></div>}
               {video && (layout === 0 || !img(d.image, d.imageUpload)) && <Html className="product-video" html={fixHtml(video)} />}
@@ -606,6 +607,30 @@ async function ProductGroup({ g }: { g: (typeof PRODUCT_GROUPS)[number] }) {
       </div>
       <p className="product-more">More: {PRODUCT_GROUPS.filter((x) => x.slug !== g.slug).map((x, i) => <React.Fragment key={x.slug}>{i > 0 && ' · '}<Link href={`/top-products/${x.slug}`}>{x.name}</Link></React.Fragment>)}</p>
     </>
+  )
+}
+async function CartoonsIndex({ page }: { page: number }) {
+  const r = await list('pages', { kind: { equals: 'cartoon' } }, { page, limit: 12, depth: 0, select: { title: true, path: true, image: true } })
+  const card = (d: any) => (<Link key={d.id} href={href(d.path)} className="cartoon-card">{img(d.image) && <img src={img(d.image)} alt={d.title} width={252} loading="lazy" />}</Link>)
+  return (
+    <div className="cartoons-page">
+      <h1>Kids in the House Cartoons of the Day</h1>
+      <div className="cartoon-grid">{r.docs.slice(0, 3).map(card)}</div>
+      {page === 1 && (
+        <div className="cartoonist">
+          <img src={`${THEME}/images/about-jerry-king.png`} alt="Cartoonist Jerry King" width={228} height={221} loading="lazy" />
+          <div>
+            <h2>About Jerry King</h2>
+            <p>Jerry King is one of the most published and prolific cartoonists in the world today, selling nearly 300 cartoons a month to clients, worldwide.</p>
+            <p>His client list consists of Disney, American Greetings and many other companies throughout the world.</p>
+            <p>Jerry was recognized as one of the top cartoonists in the world while serving in the U.S. Army. He then was recognized as the top college editorial cartoonist in America, and after graduating from The Ohio State University, The National Cartoonists Society voted him the best magazine cartoonist in America.</p>
+            <p>Drawing cartoons about kids comes easy to Jerry, as he has two daughters who think he&rsquo;s unemployed, because he works from home.</p>
+          </div>
+        </div>
+      )}
+      <div className="cartoon-grid">{r.docs.slice(3).map(card)}</div>
+      <Pagination base="cartoons" page={page} totalPages={r.totalPages} />
+    </div>
   )
 }
 async function PagesIndex({ kind, path, page }: { kind: string; path: string; page: number }) {
@@ -625,7 +650,7 @@ function GenericPage({ p }: { p: any }) {
       {x.video && <Html className="prose embed" html={fixHtml(String(x.video))} />}
       <Html html={fixHtml(legacyBody(p.bodyHtml, p.legacyNid))} />
       {x.price && <p><strong>{strip(String(x.price), 200)}</strong></p>}
-      {x.shopUrl && <p><a className="cta" style={{ maxWidth: 260 }} href={x.shopUrl} target="_blank" rel="noopener">Shop now</a></p>}
+      {x.shopUrl && !/\/checkout\//.test(String(x.shopUrl)) && <p><a className="cta" style={{ maxWidth: 260 }} href={x.shopUrl} target="_blank" rel="noopener">Shop now</a></p>}
       {x.source && <p>Source: <a href={x.source} target="_blank" rel="noopener">{x.sourceTitle || x.source}</a></p>}
     </>
   )

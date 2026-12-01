@@ -391,11 +391,18 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       max 2.5 s), 150 ok (median 1.25 s, max 2.6 s), 300 ok (median 1.4 s, max 2.5 s). Before today: 8-17 of 40
       failed; after step one: 150 failed.
 
+- [x] Wake-up 25 (2026-12-01 23:39Z): topic pages: subtopicTops() in data.ts gets each subtopic's three most
+      watched videos and its video count in two queries for the whole page (was four per subtopic); 45 -> about 23
+      queries. All 97 topic pages plus 27 other pages render identical before and after. Removed /api/kith-diag and
+      src/instrumentation.ts (key file deleted; both are in git history at 53fa3b0 if needed again).
+      Preview after deploy: 40 random uncached pages at once ok, 60 topic pages at once ok (median 1.1 s, max 1.7 s),
+      150 random at once ok (median 1.2 s, max 2.6 s).
+      Local note: to re-measure an already rendered page, stop the server and delete .next/server/route-cache.
+
 ### Backlog (top first)
-- [ ] LOAD, remaining (no longer a blocker: 300 uncached pages at once pass): topic pages still run about 45
-      queries (one list per subtopic) and expert pages 12; remove /api/kith-diag and src/instrumentation.ts before
-      go-live (or make error capture work across functions); consider 503 + Retry-After when the pool queue is long;
-      re-run the 40/80/150/300 bursts after any change to data.ts or the pool, one burst at a time.
+- [ ] LOAD, optional: subtopic pages run about 17-19 queries and expert pages 12 (fine); consider 503 + Retry-After
+      when the pool queue is long; re-run the 40/80/150 bursts (one at a time, polled) after any change to data.ts or
+      lib/pg-pool.ts. To see database errors on the preview again, restore /api/kith-diag from commit 53fa3b0.
 - [ ] A short how-to for Konstantin and agencies (create account, write, publish) once uploads work on the preview.
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,

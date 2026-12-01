@@ -10,6 +10,7 @@ export async function Header() {
   const [groups, experts] = await Promise.all([topCategories(), expertTree()])
   return (
     <header className="site-header">
+      <input type="checkbox" id="nav-toggle" className="nav-toggle" aria-label="Show or hide the menu" />
       <div className="wrap head-top">
         <Link href="/" className="logo" aria-label="Kids in the House home">
           <img src={`${THEME}/images/kith_logo.png`} alt="Kids in the House: the ultimate parenting resource" width={237} height={50} />
@@ -19,6 +20,7 @@ export async function Header() {
           <button type="submit">SEARCH</button>
         </form>
         <nav className="util" aria-label="Site"><Link href="/about-us">About Us</Link><Link href="/support">Support</Link></nav>
+        <label htmlFor="nav-toggle" className="nav-button"><span aria-hidden /><span aria-hidden /><span aria-hidden /><b>Menu</b></label>
       </div>
       <Tabs items={primary} />
       <nav className="wrap ages" aria-label="Age groups">

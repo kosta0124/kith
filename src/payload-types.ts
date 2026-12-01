@@ -543,6 +543,10 @@ export interface Author {
  */
 export interface User {
   id: number;
+  /**
+   * One-time code needed to create the first administrator account.
+   */
+  setupCode?: string | null;
   name?: string | null;
   /**
    * Contributors can write and edit their own blog posts as drafts. Editors and administrators publish.
@@ -1251,6 +1255,7 @@ export interface MediaSelect<T extends boolean = true> {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  setupCode?: T;
   name?: T;
   role?: T;
   author?: T;

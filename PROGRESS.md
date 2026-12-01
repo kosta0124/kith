@@ -83,6 +83,11 @@ Plan doc: https://claude.ai/artifact/F9m2j97iUJkchcMBRb6QmR (Claude Doc id 72990
   GitHub / Neon / Vercel accounts. A zip of the project was sent to him (kidsinthehouse-site.zip).
 
 ## Waiting on Konstantin
+- **Create the administrator account** (found 2026-12-01 12:25Z: /api/users/init said no account exists, so anyone
+  reaching /admin could have made themselves administrator). Closed the same hour: the first account now needs a
+  one-time setup code (SHA-256 in src/collections/Users.ts; the code itself is in /home/claude/kith/.first-admin-code
+  in the workspace, NOT in the repo, and was given to him in chat). He goes to /admin, enters email, password and the
+  code. After that the check never runs again.
 GitHub connected to claude.ai (then: add_repo with push access and push this repo), Neon + Vercel accounts,
 optional: saved copies of live pages for visual matching. Do NOT message him again about this.
 
@@ -267,6 +272,11 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       that worked before fails now. Results in /home/claude/kith/crawl/results3.tsv.
 - [x] Accessibility sweep of 19 page types (alt text, form labels, empty links/buttons, one h1, duplicate ids): only
       finding was picture-only links without a name beside a text link to the same place; now hidden from screen readers.
+
+- [x] Wake-up 14 (2026-12-01 12:22Z): first-administrator sign-up gated by a one-time setup code (tested locally:
+      no code 403, wrong code 403, right code creates the admin, later sign-ups 403). Basic security headers added
+      (nosniff, referrer policy, frame options). Public API checked: anonymous users can read published content only;
+      create/update/users/media are refused.
 
 ### Backlog (top first)
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.

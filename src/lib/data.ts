@@ -68,6 +68,27 @@ export const latestPosts = cached(async (limit: number) => (await list('posts', 
 export const trendingVideos = cached(async (limit: number) => (await list('videos', {}, { limit, sort: '-views', select: cardVideo })).docs, 'trendingVideos')
 export const featuredExperts = cached(async (limit: number) => (await list('experts', { hidden: { not_equals: true } }, { limit, sort: '-videoCount', select: { name: true, path: true, photo: true, jobTitle: true, videoCount: true }, depth: 0 })).docs, 'featuredExperts')
 
+/** Editors' featured videos for each of the given categories: { categoryId: [video cards] }. */
+export const featuredVideosFor = async (catIds: number[]): Promise<Record<number, any[]>> => {
+  if (!catIds.length) return {}
+  const p: any = await db()
+  const r = await p.db.pool.query(`select parent_id, videos_id from categories_rels where path = 'featuredVideos' and videos_id is not null and parent_id = any($1::int[]) order by parent_id, "order"`, [catIds])
+  if (!r.rows.length) return {}
+  const vids = (await list('videos', { id: { in: [...new Set(r.rows.map((x: any) => x.videos_id))] } }, { limit: 300, select: cardVideo })).docs as any[]
+  const byId = new Map(vids.map((v) => [v.id, v]))
+  const out: Record<number, any[]> = {}
+  for (const x of r.rows) { const v = byId.get(x.videos_id); if (v) (out[x.parent_id] ||= []).push(v) }
+  return out
+}
+
+/** A staff playlist to feature beside a category (same one each time for a given category). */
+export const sidePlaylist = cached(async (seed: number) => {
+  const p: any = await db()
+  const r = await p.db.pool.query(`select id from playlists where featured and coalesce(cover, '') <> '' order by id`)
+  if (!r.rows.length) return null
+  return (await p.findByID({ collection: 'playlists', id: r.rows[seed % r.rows.length].id, depth: 1, select: { title: true, path: true, cover: true, videos: true } })) as any
+}, 'sidePlaylist')
+
 /** Blog authors with their most recent post, newest first (the "KITH Voices" list). */
 export const voices = cached(async (limit: number) => {
   const p: any = await db()

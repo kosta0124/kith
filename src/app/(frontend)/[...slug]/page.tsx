@@ -2,7 +2,7 @@ import Link from 'next/link'
 import React from 'react'
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn, articlesIn, blogMonths, voices, archivePick, cardVideo, cardPost, PAGE } from '@/lib/data'
+import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn, articlesIn, blogMonths, voices, archivePick, featuredVideosFor, sidePlaylist, cardVideo, cardPost, PAGE } from '@/lib/data'
 import { href, abs, img, hls, poster, strip, fixHtml, fmtDate, isoDuration, SITE } from '@/lib/urls'
 import { Html, JsonLd, Breadcrumb, VideoGrid, VideoCard, PostList, ExpertCard, Pagination, Voices, byline } from '@/components/ui'
 import Video from '@/components/Video'
@@ -155,14 +155,39 @@ async function VideoPage({ v }: { v: any }) {
   )
 }
 
-async function CategorySidebar({ c }: { c: any }) {
-  const latest = await list('posts', {}, { limit: 4, select: cardPost })
-  const pl = c.featuredPlaylist && typeof c.featuredPlaylist === 'object' ? c.featuredPlaylist : null
+/** Mailchimp sign-up plate used beside category pages (same list as the old site). */
+const DownloadBox = () => (
+  <form className="newsletter side" action="https://kidsinthehouse.us3.list-manage.com/subscribe/post?u=3bae18dd383e9eeee1cd5c630&amp;id=0d844cdf9e" method="post" target="_blank">
+    <label htmlFor="mce-EMAIL"><strong>FREE Ten Tips for<br />Raising a Happy Child</strong>Enter your email to download &amp;<br />subscribe to our newsletter</label>
+    <div className="nl-row"><input type="email" name="EMAIL" id="mce-EMAIL" placeholder="email address" required /><button type="submit" aria-label="Get download" /></div>
+    <div style={{ position: 'absolute', left: -5000 }} aria-hidden><input type="text" name="b_3bae18dd383e9eeee1cd5c630_0d844cdf9e" tabIndex={-1} defaultValue="" /></div>
+  </form>
+)
+
+async function CategorySidebar({ c, ids }: { c: any; ids?: number[] }) {
+  const own = ids?.length ? await postsIn(ids, 4) : { docs: [] as any[] }
+  const [latest, picked] = await Promise.all([own.docs.length >= 2 ? own : list('posts', {}, { limit: 4, select: cardPost }), c.featuredPlaylist && typeof c.featuredPlaylist === 'object' ? c.featuredPlaylist : sidePlaylist(Number(c.id))])
+  const pl: any = picked
+  const plVideos = (pl?.videos || []).filter((v: any) => v && typeof v === 'object').slice(0, 6)
   return (
-    <aside>
-      <h2 style={{ marginTop: 0 }}>Recent blog posts</h2>
-      <ul>{latest.docs.map((x: any) => <li key={x.id}><Link href={href(x.path)}>{x.title}</Link></li>)}</ul>
-      {pl && (<><h2>Listen or watch</h2><ul><li><Link href={href(pl.path)}>{pl.title}</Link></li><li><Link href="/playlists">More playlists ›</Link></li></ul></>)}
+    <aside className="cat-side">
+      <section className="recent-posts">
+        <h3>Recent Blog Posts</h3>
+        {latest.docs.slice(0, 4).map((x: any) => (
+          <div key={x.id}>{img(x.image, x.imageUpload) && <Link href={href(x.path)} tabIndex={-1} aria-hidden><img src={img(x.image, x.imageUpload)} alt="" width={80} height={53} loading="lazy" /></Link>}<Link href={href(x.path)}>{x.title}</Link></div>
+        ))}
+        <p><Link href={ids?.length && own.docs.length >= 2 ? `${href(c.path)}/articles` : '/articles'}>More articles ›</Link></p>
+      </section>
+      <DownloadBox />
+      {pl && (
+        <section className="side-playlist">
+          <strong>Listen or Watch</strong>
+          {img(pl.cover, pl.coverUpload) && <Link href={href(pl.path)} className="thumb"><img src={img(pl.cover, pl.coverUpload)} alt="" width={300} height={169} loading="lazy" /><span className="play" aria-hidden /></Link>}
+          <Link className="pl-title" href={href(pl.path)}>{pl.title}</Link>
+          <ul>{plVideos.map((v: any) => <li key={v.id}><Link href={href(v.path)}>{v.title}</Link></li>)}</ul>
+          <p><Link href="/playlists">More playlists ›</Link></p>
+        </section>
+      )}
     </aside>
   )
 }
@@ -200,19 +225,23 @@ async function CategoryPage({ c, page }: { c: any; page: number }) {
   }
   // topic with subtopics: one section per subtopic with its three most-watched videos and a See All link
   if (sections) {
-    const rows = await Promise.all(topic.subtopics.map((s: any) => videosIn([s.id], 1, 3)))
+    const [rows, featured] = await Promise.all([Promise.all(topic.subtopics.map((s: any) => videosIn([s.id], 1, 3))), featuredVideosFor(topic.subtopics.map((s: any) => s.id))])
     return (
       <>
         {head}
-        <div className="blog-layout">
+        <div className="blog-layout cat-layout">
           <div>
-            <Html html={fixHtml(c.descriptionHtml)} />
+            <Html html={fixHtml(c.descriptionHtml)} className="prose cat-description" />
             {topic.subtopics.map((s: any, i: number) => rows[i].totalDocs > 0 && (
-              <section key={s.id}><h2><Link href={href(s.path)}>{s.name}</Link> <Link className="see-all" href={href(s.path)}>See All ({rows[i].totalDocs})</Link></h2><VideoGrid videos={rows[i].docs} /></section>
+              <section className="subcat" key={s.id}>
+                <h2><Link href={href(s.path)}>{s.name}</Link></h2>
+                <Link className="count-button" href={href(s.path)}>See All ({rows[i].totalDocs})</Link>
+                <div className="subcat-videos">{[...(featured[s.id] || []), ...rows[i].docs.filter((v: any) => !(featured[s.id] || []).some((f: any) => f.id === v.id))].slice(0, 3).map((v: any) => <VideoCard key={v.id} v={v} />)}</div>
+              </section>
             ))}
             {related}
           </div>
-          <CategorySidebar c={c} />
+          <CategorySidebar c={c} ids={ids} />
         </div>
       </>
     )
@@ -231,7 +260,7 @@ async function CategoryPage({ c, page }: { c: any; page: number }) {
           <Pagination base={c.path} page={page} totalPages={videos.totalPages} />
           {page === 1 && related}
         </div>
-        <CategorySidebar c={c} />
+        <CategorySidebar c={c} ids={ids} />
       </div>
     </>
   )

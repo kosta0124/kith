@@ -231,15 +231,19 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       boxed "Related Videos" under the transcript, expert box with the live border, newsletter plate and the age
       group's playlist in the sidebar (premium banner and Watch Later come back with sign-up).
 
+- [x] Wake-up 9 (2026-12-01 07:13Z): experts wall cards show the old short line (new field experts.cardTitle,
+      migration 20261201_070000_expert_cards, 516 experts) and follow the editors' order; home page featured experts and
+      the Top Videos board also follow the old editors' queues. The orders live in src/content/queues.json (old node
+      ids from Drupal nodequeue: expert_directory, featured_experts, editorial_playlists): not editable in the admin yet.
+      Favicon added.
+
 ### Backlog (top first)
-- [ ] Optional: import Drupal field_poloroid_job_title (short job title + book title shown on wall cards) and the live
-      wall ordering; cards use the full job title cut to 44 characters for now.
+- [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] Rich-text body on Articles/Pages collections if editors will write those (only posts render `content` today).
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,
       baby-care-101, promo, give-as-a-gift-premium...): review with sign-up (phase 8).
 - [ ] Live TV index lacks the old "Sign up for Premium $4.99/m" button on purpose (returns with Stripe).
 - [ ] Premium tab currently goes to the old /premium page: decide content while sign-up is off (phase 8, Stripe).
-- [ ] Favicon: find the live site's icon link and add it to theme-assets.txt.
 - [ ] Sizzle reel on the home page streams from content.jwplatform.com (JW Player account). Copy it to S3 before that
       account is closed.
 - [ ] Content published on the old site after the database backup (about 17 Nov) is missing on the preview, e.g.

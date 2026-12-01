@@ -2,7 +2,7 @@ import Link from '@/components/Link'
 import React from 'react'
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn, articlesIn, blogMonths, voices, archivePick, featuredVideosFor, sidePlaylist, playlistBoard, expertTopics, cardVideo, cardPost, PAGE } from '@/lib/data'
+import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn, articlesIn, blogMonths, voices, archivePick, featuredVideosFor, sidePlaylist, playlistBoard, expertTopics, expertWall, cardVideo, cardPost, PAGE } from '@/lib/data'
 import { href, abs, img, hls, poster, strip, fixHtml, fmtDate, isoDuration, SITE, THEME } from '@/lib/urls'
 import { Html, JsonLd, Breadcrumb, VideoGrid, VideoCard, PostList, ExpertCard, Pagination, Voices, byline } from '@/components/ui'
 import Video from '@/components/Video'
@@ -485,7 +485,9 @@ async function ExpertPage({ e, page }: { e: any; page: number }) {
   )
 }
 const expertCats = async () => { const p = await db(); return (await p.find({ collection: 'expert-categories', limit: 300, depth: 0, sort: 'name' })).docs as any[] }
-const wallSelect = { name: true, shortName: true, path: true, photo: true, jobTitle: true } as const
+const wallSelect = { name: true, shortName: true, path: true, photo: true, jobTitle: true, cardTitle: true } as const
+/** Wall card line: keeps only line breaks, italics and bold from the stored text. */
+const cardHtml = (s: string) => s.replace(/<(?!\/?(?:i|b|br)\s*\/?>)[^>]*>/gi, '').replace(/&(?!(?:amp|quot|#39|#\d+|rsquo|lsquo|nbsp);)/g, '&amp;')
 /** Experts as polaroids on the brick wall. */
 const Wall = ({ experts }: { experts: any[] }) => (
   <div className="wall-grid">
@@ -493,13 +495,13 @@ const Wall = ({ experts }: { experts: any[] }) => (
       <Link key={e.id} href={href(e.path)} className={`polaroid-card p${(i * 7 + (e.id % 5)) % 4 + 1}`}>
         {img(e.photo, e.photoUpload) ? <img src={img(e.photo, e.photoUpload)} alt="" width={130} height={130} loading={i < 12 ? undefined : 'lazy'} /> : <span className="no-photo" />}
         <strong>{e.shortName || e.name}</strong>
-        {e.jobTitle ? <span>{strip(e.jobTitle, 44)}</span> : null}
+        {e.cardTitle ? <span dangerouslySetInnerHTML={{ __html: cardHtml(String(e.cardTitle)) }} /> : e.jobTitle ? <span>{strip(e.jobTitle, 44)}</span> : null}
       </Link>
     ))}
   </div>
 )
 async function ExpertsIndex({ page }: { page: number }) {
-  const [cats, top] = await Promise.all([expertCats(), list('experts', { hidden: { not_equals: true } }, { page, limit: 120, sort: '-videoCount', depth: 0, select: wallSelect })])
+  const [cats, top] = await Promise.all([expertCats(), expertWall(page, 120)])
   const roots = cats.filter((c) => !c.parent)
   return (
     <div className="expert-context expert-wall">

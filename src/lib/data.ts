@@ -2,6 +2,11 @@ import { getPayload, type Where } from 'payload'
 import config from '@payload-config'
 import { cache } from 'react'
 import { unstable_cache } from 'next/cache'
+import queues from '@/content/queues.json'
+
+/** Editors' orderings carried over from the old site (lists of old node ids): experts wall, home page experts, playlists. */
+const FEATURED_EXPERTS = [...queues.featuredExperts].reverse() // the old home page showed this queue newest first
+const rank = (list: number[]) => { const m = new Map(list.map((n, i) => [n, i])); return (d: any) => m.get(Number(d.legacyNid)) ?? 1e9 }
 
 export const db = cache(async () => getPayload({ config }))
 const cached = <A extends any[], R>(fn: (...a: A) => Promise<R>, key: string, revalidate = 3600) => unstable_cache(fn, [key], { revalidate, tags: ['listings'] })
@@ -66,7 +71,23 @@ export const postsIn = (catIds: number[], limit = 6, page = 1) => list('posts', 
 export const articlesIn = (catIds: number[], limit = 6) => list('articles', { categories: { in: catIds } }, { limit, select: cardPost })
 export const latestPosts = cached(async (limit: number) => (await list('posts', {}, { limit, select: cardPost })).docs, 'latestPosts', 600)
 export const trendingVideos = cached(async (limit: number) => (await list('videos', {}, { limit, sort: '-views', select: cardVideo })).docs, 'trendingVideos')
-export const featuredExperts = cached(async (limit: number) => (await list('experts', { hidden: { not_equals: true } }, { limit, sort: '-videoCount', select: { name: true, path: true, photo: true, jobTitle: true, videoCount: true }, depth: 0 })).docs, 'featuredExperts')
+const expertCard = { name: true, shortName: true, path: true, photo: true, jobTitle: true, cardTitle: true, videoCount: true, legacyNid: true } as const
+export const featuredExperts = cached(async (limit: number) => {
+  const picked = ((await list('experts', { and: [{ legacyNid: { in: FEATURED_EXPERTS } }, { hidden: { not_equals: true } }] }, { limit: 20, sort: 'name', select: expertCard, depth: 0 })).docs as any[]).sort((a, b) => rank(FEATURED_EXPERTS)(a) - rank(FEATURED_EXPERTS)(b))
+  const rest = picked.length >= limit ? [] : ((await list('experts', { and: [{ hidden: { not_equals: true } }, { id: { not_in: picked.map((e) => e.id).concat(0) } }] }, { limit, sort: '-videoCount', select: expertCard, depth: 0 })).docs as any[])
+  return [...picked, ...rest].slice(0, limit)
+}, 'featuredExperts2')
+
+/** One page of the experts wall: the editors' order first, then everyone else by number of videos. */
+export const expertWall = cached(async (page: number, per: number) => {
+  const all = ((await list('experts', { hidden: { not_equals: true } }, { limit: 2000, sort: '-videoCount', depth: 0, select: { legacyNid: true, videoCount: true } })).docs as any[])
+  const r = rank(queues.expertWall)
+  const ids = all.map((e, i) => ({ id: e.id, k: r(e), i })).sort((a, b) => a.k - b.k || a.i - b.i).map((e) => e.id)
+  const slice = ids.slice((page - 1) * per, page * per)
+  const docs = slice.length ? ((await list('experts', { id: { in: slice } }, { limit: per, sort: 'name', depth: 0, select: expertCard })).docs as any[]) : []
+  const pos = new Map(slice.map((id, i) => [id, i]))
+  return { docs: docs.sort((a, b) => pos.get(a.id)! - pos.get(b.id)!), totalPages: Math.max(1, Math.ceil(ids.length / per)) }
+}, 'expertWall')
 
 /** Editors' featured videos for each of the given categories: { categoryId: [video cards] }. */
 export const featuredVideosFor = async (catIds: number[]): Promise<Record<number, any[]>> => {
@@ -93,13 +114,13 @@ export const sidePlaylist = cached(async (groupPath: string) => {
 /** Curated playlists for the Top Videos board, each with its first three videos. */
 export const playlistBoard = cached(async () => {
   const p: any = await db()
-  const pls = (await p.find({ collection: 'playlists', limit: 200, depth: 0, sort: '-featured', select: { title: true, path: true, cover: true, videos: true, featured: true } })).docs as any[]
-  const shown = pls.filter((x) => (x.videos || []).length > 0).sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || Number(Boolean(b.cover)) - Number(Boolean(a.cover)) || b.videos.length - a.videos.length)
+  const pls = (await p.find({ collection: 'playlists', limit: 200, depth: 0, sort: '-featured', select: { title: true, path: true, cover: true, videos: true, featured: true, legacyNid: true } })).docs as any[]
+  const shown = pls.filter((x) => (x.videos || []).length > 0).sort((a, b) => rank(queues.playlists)(a) - rank(queues.playlists)(b) || Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || Number(Boolean(b.cover)) - Number(Boolean(a.cover)) || b.videos.length - a.videos.length)
   const ids = [...new Set(shown.flatMap((x) => x.videos.slice(0, 3)))]
   const vids = ids.length ? ((await list('videos', { id: { in: ids } }, { limit: 500, select: cardVideo })).docs as any[]) : []
   const byId = new Map(vids.map((v) => [v.id, { id: v.id, title: v.title, path: v.path, videoId: v.videoId, thumbnail: v.thumbnail, expert: v.expert && typeof v.expert === 'object' ? { name: v.expert.name, path: v.expert.path } : null }]))
   return shown.map((x) => ({ id: x.id, title: x.title, path: x.path, cover: x.cover, count: x.videos.length, first: x.videos.slice(0, 3).map((id: number) => byId.get(id)).filter(Boolean) as any[] }))
-}, 'playlistBoard')
+}, 'playlistBoard2')
 
 /** Expert categories as a two-level tree (for the experts navigation). */
 export const expertTree = cached(async () => {

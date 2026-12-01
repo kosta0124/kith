@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   title: { default: 'Kids in the House: Expert Parenting & Pregnancy Advice', template: '%s - Kids In The House' },
   description: 'Over 9,000 videos from top parenting experts and parents on pregnancy, babies, toddlers, school-age kids and teens.',
   openGraph: { siteName: 'Kids in the House', type: 'website' },
+  icons: { icon: '/theme/images/favicon.ico', shortcut: '/theme/images/favicon.ico' },
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

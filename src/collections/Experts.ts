@@ -13,6 +13,7 @@ export const Experts: CollectionConfig = {
     { name: 'lastName', type: 'text', index: true },
     { name: 'shortName', type: 'text' },
     { name: 'jobTitle', type: 'text' },
+    { name: 'cardTitle', type: 'text', admin: { description: 'Short line under the photo on the experts wall, e.g. Pediatrician<br><i>Raising Baby Green</i>. Only <br>, <i> and <b> are kept. Empty: the job title is used.' } },
     pathField(),
     { name: 'kind', type: 'select', options: ['expert', 'parent'], defaultValue: 'expert' },
     { name: 'hidden', type: 'checkbox', defaultValue: false, index: true },

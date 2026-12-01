@@ -700,6 +700,9 @@ function LiveTvPage({ p }: { p: any }) {
 }
 async function PressIndex() {
   const all = (await list('pages', { kind: { equals: 'press' } }, { limit: 200, depth: 0 })).docs as any[]
+  // newest coverage first, by the date of the press item (falls back to when it was added)
+  const when = (d: any) => String(d.extra?.date || d.publishedAt || '')
+  all.sort((a, b) => when(b).localeCompare(when(a)))
   const isRelease = (d: any) => d.extra?.release === true || d.extra?.release === 1 || d.extra?.release === '1'
   const table = (rows: any[]) => (
     <table className="press-table"><tbody>

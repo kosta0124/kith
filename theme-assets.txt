@@ -34,3 +34,8 @@ https://www.kidsinthehouse.com/sites/all/themes/kith/images/handprints.png
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/black-and-white.png
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/polaroid3.png
 https://www.kidsinthehouse.com/sites/all/themes/kith/css/style-blog.css
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/top_products/top-bar.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/top_products/leana.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/top_products/arrow-right.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/top_products/arrow-left.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/top_products/arrow-top.png

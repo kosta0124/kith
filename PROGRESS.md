@@ -237,7 +237,11 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       ids from Drupal nodequeue: expert_directory, featured_experts, editorial_playlists): not editable in the admin yet.
       Favicon added.
 
+- [x] Link and image health sweep on the preview (2026-12-01 07:30Z): 206 of 1,234 internal links sampled from 19 page
+      types, none broken; all 18 site-hosted images load.
+
 ### Backlog (top first)
+- [ ] Search results page vs live (layout of video/post results, filters): not compared yet.
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] Rich-text body on Articles/Pages collections if editors will write those (only posts render `content` today).
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,

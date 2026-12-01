@@ -432,7 +432,14 @@ export interface Post {
    */
   image?: string | null;
   imageUpload?: (number | null) | Media;
+  /**
+   * Optional short introduction shown in lists. When empty, the opening of the body is used.
+   */
   summary?: string | null;
+  /**
+   * Filled in automatically from the body each time the post is saved.
+   */
+  excerpt?: string | null;
   /**
    * Shown when the rich-text body below is empty.
    */
@@ -572,7 +579,14 @@ export interface Article {
    */
   image?: string | null;
   imageUpload?: (number | null) | Media;
+  /**
+   * Optional short introduction shown in lists. When empty, the opening of the body is used.
+   */
   summary?: string | null;
+  /**
+   * Filled in automatically from the body each time the post is saved.
+   */
+  excerpt?: string | null;
   /**
    * Shown when the rich-text body below is empty.
    */
@@ -1076,6 +1090,7 @@ export interface PostsSelect<T extends boolean = true> {
   image?: T;
   imageUpload?: T;
   summary?: T;
+  excerpt?: T;
   bodyHtml?: T;
   content?: T;
   expert?: T;
@@ -1111,6 +1126,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   image?: T;
   imageUpload?: T;
   summary?: T;
+  excerpt?: T;
   bodyHtml?: T;
   content?: T;
   expert?: T;

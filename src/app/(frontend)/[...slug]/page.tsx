@@ -2,7 +2,7 @@ import Link from 'next/link'
 import React from 'react'
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn, articlesIn, blogMonths, voices, archivePick, featuredVideosFor, sidePlaylist, cardVideo, cardPost, PAGE } from '@/lib/data'
+import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn, articlesIn, blogMonths, voices, archivePick, featuredVideosFor, sidePlaylist, playlistBoard, cardVideo, cardPost, PAGE } from '@/lib/data'
 import { href, abs, img, hls, poster, strip, fixHtml, fmtDate, isoDuration, SITE } from '@/lib/urls'
 import { Html, JsonLd, Breadcrumb, VideoGrid, VideoCard, PostList, ExpertCard, Pagination, Voices, byline } from '@/components/ui'
 import Video from '@/components/Video'
@@ -166,7 +166,7 @@ const DownloadBox = () => (
 
 async function CategorySidebar({ c, ids }: { c: any; ids?: number[] }) {
   const own = ids?.length ? await postsIn(ids, 4) : { docs: [] as any[] }
-  const [latest, picked] = await Promise.all([own.docs.length >= 2 ? own : list('posts', {}, { limit: 4, select: cardPost }), c.featuredPlaylist && typeof c.featuredPlaylist === 'object' ? c.featuredPlaylist : sidePlaylist(Number(c.id))])
+  const [latest, picked] = await Promise.all([own.docs.length >= 2 ? own : list('posts', {}, { limit: 4, select: cardPost }), c.featuredPlaylist && typeof c.featuredPlaylist === 'object' ? c.featuredPlaylist : sidePlaylist(String(c.path || '').split('/')[0])])
   const pl: any = picked
   const plVideos = (pl?.videos || []).filter((v: any) => v && typeof v === 'object').slice(0, 6)
   return (
@@ -431,8 +431,26 @@ async function ExpertCategoryPage({ c }: { c: any }) {
 }
 
 async function PlaylistsIndex() {
-  const pls = await list('playlists', {}, { limit: 100, sort: '-featured', depth: 1, select: { title: true, path: true, cover: true, videos: true } })
-  return (<><Breadcrumb items={[{ name: 'Top Videos', path: 'playlists' }]} /><h1>Top Videos</h1><div className="grid videos">{pls.docs.map((p: any) => { const f = (p.videos || []).find((v: any) => typeof v === 'object'); return (<Link key={p.id} className="card" href={href(p.path)}><span className="thumb">{(img(p.cover) || (f && poster(f))) && <img src={img(p.cover) || poster(f)} alt="" loading="lazy" />}<span className="dur">{(p.videos || []).length} videos</span></span><span className="card-title">{p.title}</span></Link>) })}</div></>)
+  const pls = await playlistBoard()
+  return (
+    <>
+      <h1 className="board-title">Top Videos</h1>
+      <div className="playlist-board">
+        {pls.map((p: any) => {
+          const cover = img(p.cover) || (p.first[0] && poster(p.first[0]))
+          const experts = [...new Map(p.first.filter((v: any) => v.expert).map((v: any) => [v.expert.path, v.expert])).values()] as any[]
+          return (
+            <article key={p.id}>
+              <Link href={href(p.path)} className="pl-thumb" tabIndex={-1} aria-hidden>{cover && <img src={cover} alt="" loading="lazy" width={280} height={158} />}<span className="play" aria-hidden /></Link>
+              <h2><Link href={href(p.path)}>{p.title}</Link></h2>
+              <ul>{p.first.map((v: any) => <li key={v.id}><Link href={href(v.path)}>{v.title}</Link></li>)}{p.count > p.first.length && <li><Link href={href(p.path)}>All {p.count} videos ›</Link></li>}</ul>
+              {experts.length > 0 && <p><strong>Featured Experts:</strong> {experts.map((e, i) => <React.Fragment key={e.path}>{i > 0 && ', '}<Link href={href(e.path)}>{e.name}</Link></React.Fragment>)}</p>}
+            </article>
+          )
+        })}
+      </div>
+    </>
+  )
 }
 async function PlaylistPage({ p }: { p: any }) {
   const vids = (p.videos || []).filter((v: any) => v && typeof v === 'object')

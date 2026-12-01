@@ -81,13 +81,25 @@ export const featuredVideosFor = async (catIds: number[]): Promise<Record<number
   return out
 }
 
-/** A staff playlist to feature beside a category (same one each time for a given category). */
-export const sidePlaylist = cached(async (seed: number) => {
+const GROUP_PLAYLIST: Record<string, string> = { baby: 'first year', toddler: 'toddler', preschooler: 'preschooler', elementary: 'elementary', teenager: 'must see teen videos', pregnancy: 'pregnancy', adoption: 'adoption', 'all-parents': 'all parents', 'special-needs': 'autism' }
+/** The "Must See ..." playlist that belongs beside a category, chosen by its age group. */
+export const sidePlaylist = cached(async (groupPath: string) => {
   const p: any = await db()
-  const r = await p.db.pool.query(`select id from playlists where featured and coalesce(cover, '') <> '' order by id`)
-  if (!r.rows.length) return null
-  return (await p.findByID({ collection: 'playlists', id: r.rows[seed % r.rows.length].id, depth: 1, select: { title: true, path: true, cover: true, videos: true } })) as any
-}, 'sidePlaylist')
+  const r = await p.db.pool.query(`select id from playlists where coalesce(cover, '') <> '' and lower(title) like $1 order by featured desc, id limit 1`, [`%${GROUP_PLAYLIST[groupPath] || 'all parents'}%`])
+  if (!r.rows[0]) return null
+  return (await p.findByID({ collection: 'playlists', id: r.rows[0].id, depth: 1, select: { title: true, path: true, cover: true, videos: true } })) as any
+}, 'sidePlaylist2')
+
+/** Curated playlists for the Top Videos board, each with its first three videos. */
+export const playlistBoard = cached(async () => {
+  const p: any = await db()
+  const pls = (await p.find({ collection: 'playlists', limit: 200, depth: 0, sort: '-featured', select: { title: true, path: true, cover: true, videos: true, featured: true } })).docs as any[]
+  const shown = pls.filter((x) => (x.videos || []).length > 0).sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || Number(Boolean(b.cover)) - Number(Boolean(a.cover)) || b.videos.length - a.videos.length)
+  const ids = [...new Set(shown.flatMap((x) => x.videos.slice(0, 3)))]
+  const vids = ids.length ? ((await list('videos', { id: { in: ids } }, { limit: 500, select: cardVideo })).docs as any[]) : []
+  const byId = new Map(vids.map((v) => [v.id, { id: v.id, title: v.title, path: v.path, videoId: v.videoId, thumbnail: v.thumbnail, expert: v.expert && typeof v.expert === 'object' ? { name: v.expert.name, path: v.expert.path } : null }]))
+  return shown.map((x) => ({ id: x.id, title: x.title, path: x.path, cover: x.cover, count: x.videos.length, first: x.videos.slice(0, 3).map((id: number) => byId.get(id)).filter(Boolean) as any[] }))
+}, 'playlistBoard')
 
 /** Blog authors with their most recent post, newest first (the "KITH Voices" list). */
 export const voices = cached(async (limit: number) => {

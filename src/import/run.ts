@@ -9,6 +9,7 @@ const ALL = ['categories', 'expertCategories', 'experts', 'authors', 'videos', '
 const argSteps = process.argv.slice(2).filter((a) => ALL.includes(a))
 const steps = argSteps.length ? argSteps : ALL
 const ctx = { skipRevalidate: true }
+const PLAYLIST_JUNK = /^(favorites|watch later queue|new playlist.*|.*\btest\b.*|test\d*|asdf\w*|g6|playlist \d+)$/i
 const STAFF = `(n.uid=1 or n.uid in (select ur.uid from users_roles ur join role r on r.rid=ur.rid where r.name in ('administrator','editor','executive')))`
 
 const payload = await getPayload({ config })
@@ -153,7 +154,9 @@ const run: Record<string, () => Promise<void>> = {
   playlists: async () => {
     const alias = await aliasMap(c, 'node/'); const vid = await idMap('videos', 'legacyNid'); const meta = await metaMap('node')
     const refs = await many('field_data_kih_video_node_references', 'kih_video_node_references_nid'); const cover = await fileOf('field_data_field_playlist_cover_image', 'field_playlist_cover_image_fid')
-    const list = await nodes('playlist', `and ${STAFF}`)
+    // curated playlists are the ones with a cover image (any author) plus staff ones; personal queues and tests are left out
+    const have = await idMap('playlists', 'legacyNid')
+    const list = (await nodes('playlist', `and (${STAFF} or n.nid in (select entity_id from field_data_field_playlist_cover_image where deleted=0))`)).filter((n: any) => !have.has(n.nid) && (cover.get(n.nid) || !PLAYLIST_JUNK.test(String(n.title).trim())))
     for (const n of list) await payload.create({ collection: 'playlists', context: ctx, depth: 0, data: { title: n.title, path: alias.get(`node/${n.nid}`) ?? `playlist/${n.nid}`, cover: cover.get(n.nid), videos: (refs.get(n.nid) ?? []).map((x: number) => vid.get(x)).filter(Boolean) as number[], featured: /must[- ]see/i.test(n.title), publishedAt: iso(n.created), seo: seoFrom(meta.get(n.nid)), legacyNid: n.nid } })
     log(`playlists: ${list.length}`)
   },

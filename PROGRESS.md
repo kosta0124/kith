@@ -177,11 +177,19 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - [x] Subtopic pages: player floated left with title and description beside it, then a 50-per-page video list
       (thumb, red title, expert, description excerpt) instead of the card grid.
 
+- [x] Playlists corrected (migration 20261201_010000_playlists, tested on a prod-shaped copy): the first import chose
+      playlists by author role, which missed 34 curated ones (Must See First Year/Toddler/Preschooler/Elementary/Sleep...,
+      topic playlists; all have covers) and let in 15 personal queues/tests ("Favorites", "asdfasdfa"...). Now 75
+      playlists (67 with covers); the 15 redirect to /playlists. Import rule fixed in src/import/run.ts (cover image or
+      staff, minus junk titles; step is now idempotent).
+- [x] /playlists rebuilt as the live "board": cover, title, first three videos, featured experts (playlistBoard()).
+- [x] "Listen or Watch" block now shows the playlist for the page's age group (baby -> Must See First Year Videos...).
+
 ### Backlog (top first)
 - [ ] Line-break filter for other imported HTML: expert bios, category descriptions, author bios (check a few against live).
 - [ ] Rich-text body on Articles/Pages collections if editors will write those (only posts render `content` today).
 - [ ] Expert page and /experts wall vs live (expert_wall_* images are in public/theme/images).
-- [ ] Playlists (/playlists, playlist page) vs live.
+- [ ] Playlist page (/playlist/...) vs live: player + list styling (the board at /playlists is done).
 - [ ] Top Products, Live TV, Press, Cartoons, About pages vs live (/cartoons shows no images on the preview: check).
 - [ ] 404 page: has no heading; give it the site look plus search and popular links.
 - [ ] Mobile pass at 375px on every page type (live uses responsive.css; header collapses to a menu button).

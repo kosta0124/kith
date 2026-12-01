@@ -389,3 +389,11 @@ blockquote.expert-quote::after { content: ''; position: absolute; left: 88%; bot
 .related-box { border: 1px solid #ccc; box-shadow: 0 0 10px #ccc; margin-top: 20px; padding: 11px 15px; } .related-box h2 { margin-top: 0; } .video-layout .subcat-videos { padding: 0; } .video-layout .subcat-videos .card-title { color: var(--red); font-size: 13px; font-weight: 400; }
 #comments { scroll-margin-top: 20px; }
 @media (max-width: 760px) { .video-layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- search results ---- */
+.search-page { display: grid; grid-template-columns: minmax(0, 600px) 320px; gap: 20px; justify-content: space-between; padding-top: 6px; }
+.search-page h1 { font-size: 14px; margin: 0 0 6px; } .search-count { margin: 0 0 8px; font-weight: 700; font-size: 13px; }
+.search-tabs { display: flex; gap: 14px; justify-content: center; margin: 6px 0 10px; font-size: 13px; } .search-tabs a { color: #565656; font-weight: 700; padding-bottom: 2px; } .search-tabs a.on { color: var(--red); border-bottom: 2px solid var(--red); }
+.search-rows h2 { font-size: 14px; } .article-thumb { background: #eee; }
+.search-page aside h3 { font-size: 14px; margin: 0 0 8px; } .search-experts { display: grid; grid-template-columns: repeat(2, 150px); gap: 4px 12px; justify-content: center; }
+@media (max-width: 760px) { .search-page { grid-template-columns: minmax(0, 1fr); } }

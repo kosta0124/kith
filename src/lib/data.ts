@@ -182,3 +182,35 @@ export const search = async (q: string, limit = 24) => {
   }
   return { videos: await inOrder('videos', vIds, cardVideo), posts: await inOrder('posts', pIds, cardPost), experts: experts.docs }
 }
+
+const POST_FTS2 = `to_tsvector('english', coalesce(title,'') || ' ' || coalesce(keywords,'') || ' ' || regexp_replace(coalesce(body_html,''), '<[^>]+>', ' ', 'g'))`
+
+/** One page of search results: videos and blog posts ranked together (title matches first), plus matching experts. */
+export const searchPage = async (q: string, type: 'all' | 'videos' | 'articles', page = 1, per = 20) => {
+  const term = q.trim()
+  const empty = { rows: [] as any[], total: 0, videos: 0, articles: 0, experts: [] as any[], totalPages: 0 }
+  if (term.length < 2) return empty
+  const pg = ((await db()) as any).db.pool
+  const tsq = `websearch_to_tsquery('english', $1)`
+  const title = `ts_rank(to_tsvector('english', coalesce(title,'')), ${tsq}) * 4`
+  const v = `select 'v' k, id, ${title} + ts_rank(${VIDEO_FTS}, ${tsq}) r, coalesce(views, 0) pop from videos where _status = 'published' and ${VIDEO_FTS} @@ ${tsq}`
+  const p = `select 'p' k, id, ${title} + ts_rank(${POST_FTS2}, ${tsq}) r, 0 pop from posts where _status = 'published' and ${POST_FTS2} @@ ${tsq}`
+  const src = type === 'videos' ? v : type === 'articles' ? p : `${v} union all ${p}`
+  const like = `%${term.replace(/[%_]/g, ' ')}%`
+  const [hits, counts, exp] = await Promise.all([
+    pg.query(`select k, id from (${src}) x order by r desc, pop desc, id limit ${per} offset ${(Math.max(1, page) - 1) * per}`, [term]),
+    pg.query(`select (select count(*) from videos where _status = 'published' and ${VIDEO_FTS} @@ ${tsq})::int v, (select count(*) from posts where _status = 'published' and ${POST_FTS2} @@ ${tsq})::int p`, [term]),
+    pg.query(`select id from experts where coalesce(hidden, false) = false and (name ilike $2 or job_title ilike $2 or card_title ilike $2 or to_tsvector('english', coalesce(name,'') || ' ' || coalesce(job_title,'') || ' ' || coalesce(card_title,'')) @@ ${tsq}) order by (name ilike $2) desc, video_count desc nulls last limit 10`, [term, like]),
+  ])
+  const idsOf = (k: string) => hits.rows.filter((r: any) => r.k === k).map((r: any) => r.id)
+  const [vd, pd, ed] = await Promise.all([
+    idsOf('v').length ? list('videos', { id: { in: idsOf('v') } }, { limit: per, select: { ...cardVideo, seo: true } }) : { docs: [] },
+    idsOf('p').length ? list('posts', { id: { in: idsOf('p') } }, { limit: per, select: cardPost }) : { docs: [] },
+    exp.rows.length ? list('experts', { id: { in: exp.rows.map((r: any) => r.id) } }, { limit: 10, sort: 'name', depth: 0, select: expertCard }) : { docs: [] },
+  ])
+  const find = (k: string, id: number) => ((k === 'v' ? vd.docs : pd.docs) as any[]).find((d) => d.id === id)
+  const rows = hits.rows.map((r: any) => ({ kind: r.k === 'v' ? 'video' : 'post', doc: find(r.k, r.id) })).filter((r: any) => r.doc)
+  const order = new Map(exp.rows.map((r: any, i: number) => [r.id, i]))
+  const total = type === 'videos' ? counts.rows[0].v : type === 'articles' ? counts.rows[0].p : counts.rows[0].v + counts.rows[0].p
+  return { rows, total, videos: counts.rows[0].v as number, articles: counts.rows[0].p as number, experts: (ed.docs as any[]).sort((a, b) => (order.get(a.id) as number) - (order.get(b.id) as number)), totalPages: Math.ceil(total / per) }
+}

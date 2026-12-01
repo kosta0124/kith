@@ -240,8 +240,14 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - [x] Link and image health sweep on the preview (2026-12-01 07:30Z): 206 of 1,234 internal links sampled from 19 page
       types, none broken; all 18 site-hosted images load.
 
+- [x] Search (wake-up 10, 2026-12-01 08:15Z): results page rebuilt like live ("Parenting Resources on ...", result
+      count, All / Videos / Articles filters, 20 ranked rows per page with paging, experts as polaroids on the right).
+      Blog search now reads whole posts (index posts_fts2_idx, migration 20261201_080000_post_body_search) and title
+      matches rank first; experts match on name, job title or card line. Old /search/site/{words} addresses redirect.
+
 ### Backlog (top first)
-- [ ] Search results page vs live (layout of video/post results, filters): not compared yet.
+- [ ] Search speed: broad words ("sleep": 1,100 matches) take about a second because ranking re-reads each matched
+      transcript/body. If it matters, store the search vectors in their own columns (generated tsvector + GIN).
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] Rich-text body on Articles/Pages collections if editors will write those (only posts render `content` today).
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,

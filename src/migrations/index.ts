@@ -7,6 +7,7 @@ import * as migration_20261201_030000_product_groups from './20261201_030000_pro
 import * as migration_20261201_040000_livetv_guests from './20261201_040000_livetv_guests';
 import * as migration_20261201_043000_press_logos from './20261201_043000_press_logos';
 import * as migration_20261201_070000_expert_cards from './20261201_070000_expert_cards';
+import * as migration_20261201_080000_post_body_search from './20261201_080000_post_body_search';
 
 export const migrations = [
   {
@@ -48,5 +49,10 @@ export const migrations = [
     up: migration_20261201_070000_expert_cards.up,
     down: migration_20261201_070000_expert_cards.down,
     name: '20261201_070000_expert_cards',
+  },
+  {
+    up: migration_20261201_080000_post_body_search.up,
+    down: migration_20261201_080000_post_body_search.down,
+    name: '20261201_080000_post_body_search',
   },
 ];

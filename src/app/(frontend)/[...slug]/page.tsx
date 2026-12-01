@@ -77,6 +77,7 @@ export default async function Page({ params }: Props): Promise<React.ReactElemen
   if (path === 'articles') return <BlogIndex page={page} />
   if (path.startsWith('articles/topic/')) permanentRedirect(href(`${path.slice('articles/topic/'.length)}/articles`))
   if (path.endsWith('/articles')) { const c = await resolvePath(path.slice(0, -'/articles'.length)); if (c && c.type === 'category') return <BlogTopic c={c.doc} page={page} path={path} /> }
+  if (path.startsWith('search/site/') || path.startsWith('search/node/')) permanentRedirect(`/search?q=${encodeURIComponent(decodeURIComponent(path.split('/').slice(2).join(' ')))}`)
   if (path === 'experts') return <ExpertsIndex page={page} />
   if (path === 'experts/glossary') return <ExpertsAZ />
   if (path === 'playlists') return <PlaylistsIndex />

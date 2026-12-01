@@ -269,5 +269,6 @@ body:has(.expert-wall) .site-header { background: #fff; width: 1020px; max-width
 .polaroid-card img, .polaroid-card .no-photo { display: block; width: 130px; height: 130px; object-fit: cover; background: #ddd; } .polaroid-card strong { display: block; font-weight: 400; color: var(--red); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .polaroid-card span { display: block; }
 .polaroid-card:hover { color: #565656; filter: brightness(1.04); }
 .wall-box { background: rgba(255,255,255,.93); padding: 14px 18px; margin: 16px 0; border-radius: 4px; } .wall-box h2 { margin-top: 0; } .expert-wall .pager a, .expert-wall .pager strong { background: #fff; } .expert-wall .pager strong { background: var(--red); }
-@media (max-width: 1300px) { .handprints, .bw-sign { display: none; } }
+body:has(.expert-wall) { overflow-x: hidden; } .bw-sign { right: -157px; }
+@media (max-width: 1240px) { .handprints, .bw-sign { display: none; } }
 @media (max-width: 980px) { .wall-grid { grid-template-columns: repeat(auto-fill, 150px); justify-content: space-around; } .expert-wall > h1 { font-size: 24px; } }

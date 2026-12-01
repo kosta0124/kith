@@ -389,13 +389,14 @@ async function AuthorPage({ a, page }: { a: any; page: number }) {
 
 async function ExpertPage({ e, page }: { e: any; page: number }) {
   const catIds = (e.categories || []).map(idOf).filter(Boolean)
-  const [videos, posts, topics, related, latest] = await Promise.all([
+  const [videos, written, topics, related, latest] = await Promise.all([
     list('videos', { expert: { equals: e.id } }, { page, limit: 100, sort: '-views', depth: 0, select: { title: true, path: true } }),
-    list('posts', { expert: { equals: e.id } }, { limit: 20, select: { title: true, path: true }, depth: 0 }),
+    Promise.all([list('articles', { expert: { equals: e.id } }, { limit: 30, select: { title: true, path: true }, depth: 0 }), list('posts', { expert: { equals: e.id } }, { limit: 30, select: { title: true, path: true }, depth: 0 })]),
     expertTopics(e.id),
     catIds.length ? list('experts', { and: [{ categories: { in: catIds } }, { id: { not_equals: e.id } }, { hidden: { not_equals: true } }, { videoCount: { greater_than: 0 } }] }, { limit: 3, sort: '-videoCount', depth: 0, select: { name: true, path: true, photo: true, jobTitle: true } }) : { docs: [] },
     list('posts', {}, { limit: 4, select: cardPost }),
   ])
+  const posts = { docs: [...written[0].docs, ...written[1].docs] as any[] }
   const photo = img(e.photo, e.photoUpload)
   const bio = fixHtml(e.bioHtml)
   const long = strip(bio, 0).length > 620
@@ -424,7 +425,7 @@ async function ExpertPage({ e, page }: { e: any; page: number }) {
               {videos.totalDocs === 0 && <p>No videos yet.</p>}
               <Pagination base={e.path} page={page} totalPages={videos.totalPages} />
             </div>
-            {posts.docs.length > 0 && page === 1 && <div className="qtab" id="qtab-articles">{posts.docs.map((x: any) => <Link key={x.id} href={href(x.path)}>{x.title}</Link>)}</div>}
+            {posts.docs.length > 0 && page === 1 && <div className="qtab" id="qtab-articles">{posts.docs.map((x: any) => <Link key={x.path} href={href(x.path)}>{x.title}</Link>)}</div>}
           </div>
           {e.introVideoId && page === 1 && (<section><h2>Meet {e.shortName || e.name}</h2><Video videoId={e.introVideoId} title={`Meet ${e.name}`} /></section>)}
           {e.resourcesHtml && (<section className="expert-extra"><Html html={fixHtml(e.resourcesHtml)} /></section>)}

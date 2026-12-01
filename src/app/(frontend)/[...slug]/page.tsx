@@ -10,6 +10,7 @@ import PlaylistPlayer from '@/components/PlaylistPlayer'
 import { videoFiles } from '@/lib/video'
 import Comments from '@/components/Comments'
 import { legacyBody } from '@/lib/autop'
+import pressQuotes from '@/content/press-quotes.json'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 
 const LIVE = 'https://www.kidsinthehouse.com'
@@ -86,6 +87,9 @@ export default async function Page({ params }: Props): Promise<React.ReactElemen
   if (pg) return <ProductGroup g={pg} />
   const kinds: Record<string, string> = { press: 'press', cartoons: 'cartoon', 'top-products': 'top-product', livetv: 'livetv' }
   if (path === 'cartoons') return <CartoonsIndex page={page} />
+  if (path === 'livetv') return <LiveTvIndex />
+  if (path === 'press') return <PressIndex />
+  if (path === 'livetv/previous-episodes') permanentRedirect('/livetv')
   if (kinds[path]) return <PagesIndex kind={kinds[path]} path={path} page={page} />
   const r = await resolvePath(path)
   if (r?.type === 'redirect') permanentRedirect(/^https?:/.test(r.to) ? r.to : href(r.to))
@@ -101,7 +105,7 @@ export default async function Page({ params }: Props): Promise<React.ReactElemen
     case 'expertCategory': return <ExpertCategoryPage c={r.doc} />
     case 'author': return <AuthorPage a={r.doc} page={page} />
     case 'playlist': return <PlaylistPage p={r.doc} />
-    default: return <GenericPage p={r.doc} />
+    default: return r.doc.kind === 'livetv' ? <LiveTvPage p={r.doc} /> : <GenericPage p={r.doc} />
   }
 }
 
@@ -631,6 +635,103 @@ async function CartoonsIndex({ page }: { page: number }) {
       <div className="cartoon-grid">{r.docs.slice(3).map(card)}</div>
       <Pagination base="cartoons" page={page} totalPages={r.totalPages} />
     </div>
+  )
+}
+async function LiveTvIndex() {
+  const r = await list('pages', { kind: { equals: 'livetv' } }, { limit: 60, depth: 0 })
+  return (
+    <>
+      <div className="livetv-home"><h1>Check out what&rsquo;s happening on Kids in the House Live TV!</h1></div>
+      <div className="livetv-grid">
+        {r.docs.map((d: any) => (
+          <article key={d.id}>
+            {img(d.image, d.imageUpload) && <Link href={href(d.path)} tabIndex={-1} aria-hidden><img src={img(d.image, d.imageUpload)} alt="" width={228} height={128} loading="lazy" /></Link>}
+            <h2><Link href={href(d.path)}>{d.title}</Link></h2>
+            <p>{strip(legacyBody(d.bodyHtml, d.legacyNid), 95)} <Link href={href(d.path)}>more</Link></p>
+          </article>
+        ))}
+      </div>
+    </>
+  )
+}
+/** People on a Live TV episode, as polaroids. */
+const TvPeople = ({ title, rows }: { title: string; rows?: any[] }) => (rows?.length ? (
+  <section className="tv-people">
+    <h2>{title}</h2>
+    <div>{rows.map((g, i) => { const inner = (<>{g.photo && <img src={img(g.photo)} alt="" width={130} height={130} loading="lazy" />}<strong>{g.name}</strong>{g.career ? <span>{strip(String(g.career), 60)}</span> : null}</>); return g.path ? <Link key={i} href={href(g.path)}>{inner}</Link> : <div key={i}>{inner}</div> })}</div>
+  </section>
+) : null)
+const TvLogos = ({ title, rows }: { title: string; rows?: any[] }) => (rows?.length ? (
+  <section className="tv-logos">
+    <h2>{title}</h2>
+    <div>{rows.map((g, i) => { const inner = (<>{g.image && <img src={img(g.image)} alt={g.name} width={136} loading="lazy" />}<span>{g.name}</span></>); return g.url ? <a key={i} href={g.url} target="_blank" rel="noopener">{inner}</a> : <div key={i}>{inner}</div> })}</div>
+  </section>
+) : null)
+function LiveTvPage({ p }: { p: any }) {
+  const x = p.extra || {}
+  const embed = String(x.embed || '').includes('<iframe') ? String(x.embed) : String(x.sizzle || '').includes('<iframe') ? String(x.sizzle) : ''
+  return (
+    <>
+      <div className="livetv-layout">
+        <div className="livetv-content">
+          <h1 className="red-eraser-2">{p.title}</h1>
+          {embed ? <Html className="livetv-container" html={fixHtml(embed.replace(/<!--[\s\S]*?-->/g, ''))} /> : img(p.image, p.imageUpload) ? <p><img src={img(p.image, p.imageUpload)} alt="" /></p> : null}
+          <div className="livetv-body">
+            {x.subtitle && <h3>Live Broadcast: {strip(String(x.subtitle), 120)}</h3>}
+            <Html html={fixHtml(legacyBody(p.bodyHtml, p.legacyNid))} />
+          </div>
+          <TvPeople title="Appearing on the show:" rows={x.guests} />
+          <TvPeople title="Host:" rows={x.hosts} />
+          <TvLogos title="Books and Products:" rows={x.books} />
+          <TvLogos title="Sponsors:" rows={x.sponsors} />
+          <TvLogos title="Media Partners:" rows={x.partners} />
+        </div>
+        <aside className="livetv-right">
+          <Link href="/livetv" className="prev-episodes"><img src={`${THEME}/images/livetv/previouse_episodes.jpg`} alt="View previous episodes" width={300} height={47} /></Link>
+          <div className="livetv-right-content">
+            <img src={`${THEME}/images/livetv/askexpert2.png`} alt="Ask an expert" width={280} />
+            <Comments identifier={p.legacyNid ? `node/${p.legacyNid}` : `page/${p.id}`} url={`${LIVE}/${p.path}`} title={p.title} />
+          </div>
+        </aside>
+      </div>
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Live TV', item: abs('livetv') }, { '@type': 'ListItem', position: 2, name: p.title, item: abs(p.path) }] }} />
+    </>
+  )
+}
+async function PressIndex() {
+  const all = (await list('pages', { kind: { equals: 'press' } }, { limit: 200, depth: 0 })).docs as any[]
+  const isRelease = (d: any) => d.extra?.release === true || d.extra?.release === 1 || d.extra?.release === '1'
+  const table = (rows: any[]) => (
+    <table className="press-table"><tbody>
+      {rows.map((d) => (
+        <tr key={d.id}>
+          <td>{d.extra?.logo ? <img src={img(String(d.extra.logo))} alt={strip(String(d.extra?.sourceTitle || ''), 60)} loading="lazy" /> : null}</td>
+          <td><Link href={href(d.path)}>{d.title}</Link>{d.extra?.sourceTitle && !d.extra?.logo ? <span> - {strip(String(d.extra.sourceTitle), 60)}</span> : null}</td>
+        </tr>
+      ))}
+    </tbody></table>
+  )
+  const news = all.filter((d) => !isRelease(d)); const releases = all.filter(isRelease)
+  return (
+    <>
+      <h1 className="press-h1">Press</h1>
+      <div className="blog-layout press-layout">
+        <div className="qtabs press-tabs">
+          <input type="radio" name="pt" id="qt-videos" defaultChecked /><label htmlFor="qt-videos">News &amp; Media</label>
+          {releases.length > 0 && <><input type="radio" name="pt" id="qt-articles" /><label htmlFor="qt-articles">Releases</label></>}
+          <div className="qtab" id="qtab-videos"><img className="presstop" src={`${THEME}/images/press/press-logo-block.jpg`} alt="" hidden />{table(news)}</div>
+          {releases.length > 0 && <div className="qtab" id="qtab-articles">{table(releases)}</div>}
+        </div>
+        <aside>
+          {(pressQuotes as { text: string; source: string }[]).map((q, i) => (
+            <React.Fragment key={i}>
+              <blockquote className="press-quote"><p>{q.text}{q.source ? <em> - {q.source}</em> : null}</p></blockquote>
+              {i === 0 && <img className="press-baby" src={`${THEME}/images/press/press-media-main-baby-photo.jpg`} alt="" width={300} loading="lazy" />}
+            </React.Fragment>
+          ))}
+        </aside>
+      </div>
+    </>
   )
 }
 async function PagesIndex({ kind, path, page }: { kind: string; path: string; page: number }) {

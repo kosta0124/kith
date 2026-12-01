@@ -4,6 +4,8 @@ import * as migration_20261121_010000_search_index from './20261121_010000_searc
 import * as migration_20261130_230000_excerpts from './20261130_230000_excerpts';
 import * as migration_20261201_010000_playlists from './20261201_010000_playlists';
 import * as migration_20261201_030000_product_groups from './20261201_030000_product_groups';
+import * as migration_20261201_040000_livetv_guests from './20261201_040000_livetv_guests';
+import * as migration_20261201_043000_press_logos from './20261201_043000_press_logos';
 
 export const migrations = [
   {
@@ -30,5 +32,15 @@ export const migrations = [
     up: migration_20261201_030000_product_groups.up,
     down: migration_20261201_030000_product_groups.down,
     name: '20261201_030000_product_groups',
+  },
+  {
+    up: migration_20261201_040000_livetv_guests.up,
+    down: migration_20261201_040000_livetv_guests.down,
+    name: '20261201_040000_livetv_guests',
+  },
+  {
+    up: migration_20261201_043000_press_logos.up,
+    down: migration_20261201_043000_press_logos.down,
+    name: '20261201_043000_press_logos',
   },
 ];

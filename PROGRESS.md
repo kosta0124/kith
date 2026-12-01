@@ -202,13 +202,23 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - [x] Cartoons: chalkboard page, 12 per page, About Jerry King panel. It was empty because an empty old page stored at
       /cartoons shadowed the listing; listing routes are now decided before stored pages.
 
+- [x] Live TV (wake-up 6, 2026-12-01 04:10Z): index with the banner and 4-column episode grid
+      (/livetv/previous-episodes redirects to /livetv); episode page with the red title, embed, "Appearing on the show"
+      polaroids, host, books and products, sponsors, media partners, and comments in the right column. Guests/books/
+      sponsors were not in the first import: added to pages.extra by migration 20261201_040000_livetv_guests (76 guests
+      over 12 episodes; 36 guest bio links point at old nodes that were never published pages, so those are unlinked).
+- [x] Press: logo + title table with "News & Media" / "Releases" tabs and the quote sidebar (quotes stored in
+      src/content/press-quotes.json, taken from the old site's own blocks); logos and the release flag added by
+      migration 20261201_043000_press_logos.
+- [x] 404 page: src/app/(frontend)/not-found.tsx with search, age tiles and section links.
+
 ### Backlog (top first)
 - [ ] Optional: import Drupal field_poloroid_job_title (short job title + book title shown on wall cards) and the live
       wall ordering; cards use the full job title cut to 44 characters for now.
 - [ ] Line-break filter for other imported HTML: expert bios, category descriptions, author bios (check a few against live).
 - [ ] Rich-text body on Articles/Pages collections if editors will write those (only posts render `content` today).
-- [ ] Live TV, Press and About pages vs live (Top Products and Cartoons are done).
-- [ ] 404 page: has no heading; give it the site look plus search and popular links.
+- [ ] About page vs live; press item page (source logo, date, link) vs live; Live TV index lacks the old
+      "Sign up for Premium $4.99/m" button on purpose (returns with Stripe).
 - [ ] Mobile pass at 375px on every page type (live uses responsive.css; header collapses to a menu button).
 - [ ] Premium tab currently goes to the old /premium page: decide content while sign-up is off (phase 8, Stripe).
 - [ ] Favicon: find the live site's icon link and add it to theme-assets.txt.

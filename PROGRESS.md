@@ -253,6 +253,9 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - [x] Rich-text "Body" now renders on pages as well as posts and articles.
 
 ### Backlog (top first)
+- [ ] SEO parity audit (next): for ~20 sample addresses of every page type compare live vs preview: <title> (live blog
+      posts end "| Kids in the House", the preview ends "- Kids In The House"; live expert pages put the job title in
+      the title), meta description, canonical, og:/twitter: tags, h1, JSON-LD. Fix differences that could cost rankings.
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,
       baby-care-101, promo, give-as-a-gift-premium...): review with sign-up (phase 8).

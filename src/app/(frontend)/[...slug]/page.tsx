@@ -8,6 +8,8 @@ import { Html, JsonLd, Breadcrumb, VideoGrid, VideoCard, PostList, ExpertCard, P
 import Video from '@/components/Video'
 import { videoFiles } from '@/lib/video'
 import Comments from '@/components/Comments'
+import { legacyBody } from '@/lib/autop'
+import { RichText } from '@payloadcms/richtext-lexical/react'
 
 const LIVE = 'https://www.kidsinthehouse.com'
 
@@ -258,7 +260,8 @@ async function PostPage({ p, type }: { p: any; type: 'post' | 'article' }) {
             <span className="share">Share: <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener nofollow">Facebook</a> <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener nofollow">Twitter</a> <a href={`https://www.pinterest.com/pin/create/button/?url=${shareUrl}&description=${shareTitle}`} target="_blank" rel="noopener nofollow">Pinterest</a> <a href={`mailto:?subject=${shareTitle}&body=${shareUrl}`}>Email</a></span>
           </p>
           {hero && <img className="post-hero" src={hero} alt="" />}
-          <Html html={fixHtml(p.bodyHtml)} />
+          <Html html={fixHtml(legacyBody(p.bodyHtml, p.legacyNid))} />
+          {p.content?.root?.children?.length > 0 && <div className="prose"><RichText data={p.content} /></div>}
           {crumbs.length > 0 && <p className="post-topics">Filed under: {crumbs.map((c: any, i: number) => <React.Fragment key={c.id}>{i > 0 && ' › '}<Link href={`${href(c.path)}/articles`}>{c.name[0] + c.name.slice(1).toLowerCase()}</Link></React.Fragment>)}</p>}
           {videos.docs.length > 0 && (<section className="clear"><h2>Related videos</h2><VideoGrid videos={videos.docs} /></section>)}
           {related.docs.length > 0 && (<section className="clear"><h2>More on this topic</h2><PostList posts={related.docs} /></section>)}
@@ -408,7 +411,7 @@ function GenericPage({ p }: { p: any }) {
       {x.embed && <Html className="prose embed" html={fixHtml(String(x.embed))} />}
       {x.sizzle && !x.embed && <Html className="prose embed" html={fixHtml(String(x.sizzle))} />}
       {x.video && <Html className="prose embed" html={fixHtml(String(x.video))} />}
-      <Html html={fixHtml(p.bodyHtml)} />
+      <Html html={fixHtml(legacyBody(p.bodyHtml, p.legacyNid))} />
       {x.price && <p><strong>{strip(String(x.price), 200)}</strong></p>}
       {x.shopUrl && <p><a className="cta" style={{ maxWidth: 260 }} href={x.shopUrl} target="_blank" rel="noopener">Shop now</a></p>}
       {x.source && <p>Source: <a href={x.source} target="_blank" rel="noopener">{x.sourceTitle || x.source}</a></p>}

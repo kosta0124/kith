@@ -161,8 +161,18 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - [x] Home hero no longer overflows at 375px.
 - [x] Functional sweep (30 URLs): all main pages 200; forum/user redirects OK; sitemap/robots OK; /admin loads.
 
+- [x] Blog index and post page matched to live (wake-up 2, 2026-12-01 00:05Z): paper banner with a daily-rotating post
+      from the archive, "Latest Posts" rows, "KITH Voices" blogger boxes (data: voices() in data.ts), article search box,
+      post page with red 18px title, floated image, share links, "Filed under" topic links, blogger bio panel,
+      "Other Bloggers You May Like" and "Latest Articles" panels.
+- [x] Paragraph breaks: old bodies relied on Drupal's line-break filter. Ported as src/lib/autop.ts and applied at render
+      to imported posts/articles/pages (legacyNid set), except the 124 nodes stored in raw/code formats (list in file).
+- [x] New posts written in the rich-text "Body" field were not shown on the site at all (only bodyHtml was rendered).
+      PostPage now renders `content` with the Lexical RichText component.
+
 ### Backlog (top first)
-- [ ] Blog index /articles and post page vs live (layout, sidebar blocks, author box, share buttons, typography).
+- [ ] Line-break filter for other imported HTML: expert bios, category descriptions, author bios (check a few against live).
+- [ ] Rich-text body on Articles/Pages collections if editors will write those (only posts render `content` today).
 - [ ] Topic page (/baby/sleep) and subtopic page vs live: live embeds a player + list styling; port rules from global.css.
 - [ ] Expert page and /experts wall vs live (expert_wall_* images are in public/theme/images).
 - [ ] Playlists (/playlists, playlist page) vs live.

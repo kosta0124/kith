@@ -5,6 +5,7 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 import { s3Storage } from '@payloadcms/storage-s3'
+import { patientPg, poolOptions } from './lib/pg-pool'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -31,7 +32,8 @@ export default buildConfig({
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
-  db: postgresAdapter({ pool: { connectionString: process.env.DATABASE_URL || '' } }),
+  // see lib/pg-pool.ts: few connections per copy of the site, and a refused connection is retried instead of failing the page
+  db: postgresAdapter({ pg: patientPg, pool: poolOptions() }),
   sharp,
   // Uploaded images go to S3 when a bucket is configured (required on Vercel, where local disk is not kept).
   // clientUploads sends files from the browser straight to S3, so Vercel's 4.5 MB request limit does not apply.

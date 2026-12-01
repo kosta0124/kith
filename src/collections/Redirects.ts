@@ -1,9 +1,9 @@
 import type { CollectionConfig } from 'payload'
-import { openRead } from '../fields/common'
+import { openRead, hideFromContributors } from '../fields/common'
 
 export const Redirects: CollectionConfig = {
   slug: 'redirects',
-  admin: { useAsTitle: 'from', defaultColumns: ['from', 'to'], group: 'Site' },
+  admin: { useAsTitle: 'from', defaultColumns: ['from', 'to'], group: 'Site', hidden: hideFromContributors },
   access: openRead,
   fields: [
     { name: 'from', type: 'text', required: true, unique: true, index: true, admin: { description: 'Old address without the leading slash.' } },

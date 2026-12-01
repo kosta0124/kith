@@ -330,9 +330,26 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       Notes: to restart the local site kill `next-server` (pkill -f "next start" does not stop it). Console errors in
       the workspace browser for gravatar.com and cdn.jsdelivr.net (HTML code editor) are the workspace network only.
 
+- [x] Wake-up 21 (2026-12-01 19:33Z): contributor role and the remaining forms clicked through in headless Chrome on
+      the local copy (uitest/roles.py, contrib2.py, contrib3.py, toast.py; all test content and accounts removed).
+      Worked: admin creates a contributor on the Users screen; contributor writes a post; cannot open other people's
+      posts for editing; an edit to their own published post stays a draft; redirect form.
+      Fixed: (1) Expert, playlist, page, author, topic and expert-category forms could not be saved without a
+      hand-typed Path. The address is now filled in when left empty (autoPath in fields/common.ts):
+      expert/parenting-advice-from-{name}, playlist/{title}, blogs/{author}, {parent topic}/{name}, experts/{name},
+      and pages by kind (cartoon/, press/, top-products/, livetv/, or just the title). Author slug comes from the name;
+      topic level follows the parent. (2) A contributor had a Publish button that quietly saved a draft while the
+      screen said "Published". Contributors now only get Save Draft (update access refuses _status published for
+      non-staff; the hook that forces draft stays as a second guard). (3) Contributors could read other writers'
+      drafts and draft videos/pages through the admin; they now see published content plus their own drafts.
+      (4) Contributors' menu is now only Blog posts, Media and Users (their own account); the other sections are
+      hidden from them (admin.hidden).
+      Known: publishing a post without a featured image shows only a short pop-up ("The following field is invalid:
+      Featured image"), the field itself is not marked red (Payload upload fields do not show the error).
+
 ### Backlog (top first)
-- [ ] Admin: test the contributor role and the remaining forms (expert, playlist, page, redirect) by clicking through
-      them with /home/claude/kith/uitest, as done for posts and videos in wake-up 20.
+- [ ] Admin: editor role not yet clicked through (API-tested in wake-up 16); playlist form with videos picked; a short
+      how-to page for Konstantin and agencies (create account, write, publish) once uploads work on the preview.
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,
       baby-care-101, promo, give-as-a-gift-premium...): review with sign-up (phase 8).

@@ -1,4 +1,4 @@
-import type { Field, CollectionConfig, Access } from 'payload'
+import type { Field, CollectionConfig, Access, CollectionBeforeValidateHook, PayloadRequest } from 'payload'
 
 const staff: Access = ({ req }) => ['admin', 'editor'].includes((req.user as any)?.role)
 const staffWrite = { create: staff, update: staff, delete: staff }
@@ -12,7 +12,7 @@ export const pathField = (description?: string, required = true): Field => ({
   index: true,
   admin: {
     position: 'sidebar',
-    description: description ?? 'Page address without the leading slash. Changing it breaks existing links.',
+    description: description ?? 'Page address without the leading slash. Leave empty on a new entry: it is created from the name or title. Changing it later breaks existing links.',
   },
 })
 
@@ -48,10 +48,8 @@ export const legacyImage = (name: string, label?: string, always = false): Field
 
 export const publicRead: CollectionConfig['access'] = {
   ...staffWrite,
-  read: ({ req }) => {
-    if (req.user) return true
-    return { _status: { equals: 'published' } }
-  },
+  // editors and administrators see drafts; everyone else (visitors and contributors) sees published content only
+  read: (args) => (staff(args) ? true : { _status: { equals: 'published' } }),
 }
 export const openRead: CollectionConfig['access'] = { ...staffWrite, read: () => true }
 
@@ -60,4 +58,29 @@ export const htmlBody: Field = {
   type: 'code',
   label: 'Body (HTML carried over from the old site)',
   admin: { language: 'html', description: 'Shown when the rich-text body below is empty.', condition: (data) => Boolean(data?.bodyHtml) || isLegacy(data) },
+}
+
+/** Address-safe version of a name or title: "Dr. Jane O'Neil" -> "dr-jane-oneil". */
+export const slugify = (s: unknown) => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90)
+
+/** Editors who can do everything except manage users; contributors only write blog posts. */
+export const hideFromContributors = ({ user }: { user: any }) => user?.role === 'contributor'
+
+/**
+ * Fills in the page address when it is left empty, so nobody has to type one by hand.
+ * `build` returns the address for the document (e.g. "playlist/sleep-tips"); a number is added if it is taken.
+ */
+export const autoPath = (collection: string, build: (doc: any, req: PayloadRequest) => string | undefined | Promise<string | undefined>): CollectionBeforeValidateHook => async ({ data, req, operation, originalDoc }) => {
+  if (!data) return data
+  if (data.path || (operation === 'update' && data.path === undefined && originalDoc?.path)) return data
+  const base = await build({ ...(originalDoc || {}), ...data }, req)
+  if (!base) return data
+  let path = base
+  for (let n = 2; n < 50; n++) {
+    const hit = await req.payload.find({ collection: collection as any, where: { path: { equals: path } }, limit: 1, depth: 0, draft: true, req })
+    if (!hit.totalDocs || (originalDoc && hit.docs[0].id === originalDoc.id)) break
+    path = `${base}-${n}`
+  }
+  data.path = path
+  return data
 }

@@ -1,10 +1,10 @@
 import type { CollectionConfig } from 'payload'
-import { pathField, seoFields, legacyFields, legacyImage, publicRead } from '../fields/common'
+import { pathField, seoFields, legacyFields, legacyImage, publicRead, hideFromContributors } from '../fields/common'
 import { revalidateDoc } from '../hooks/revalidate'
 
 export const Videos: CollectionConfig = {
   slug: 'videos',
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'expert', 'path', '_status'], group: 'Library' },
+  admin: { useAsTitle: 'title', defaultColumns: ['title', 'expert', 'path', '_status'], group: 'Library', hidden: hideFromContributors },
   access: publicRead,
   versions: { drafts: true, maxPerDoc: 5 },
   hooks: {

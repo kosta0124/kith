@@ -1,5 +1,5 @@
-import type { CollectionConfig, Field } from 'payload'
-import { pathField, seoFields, legacyFields, legacyImage, publicRead, htmlBody, isLegacy } from '../fields/common'
+import type { CollectionConfig, Field, Where } from 'payload'
+import { pathField, seoFields, legacyFields, legacyImage, publicRead, htmlBody, isLegacy, hideFromContributors } from '../fields/common'
 import { revalidateDoc } from '../hooks/revalidate'
 import { isStaff, loggedIn } from './Users'
 
@@ -51,9 +51,13 @@ export const Posts: CollectionConfig = {
   admin: { useAsTitle: 'title', defaultColumns: ['title', 'author', 'publishedAt', '_status'], group: 'Blog' },
   access: {
     ...publicRead,
+    // a contributor sees published posts and their own drafts, not other writers' drafts
+    read: ({ req }) => (isStaff({ req } as any) ? true : req.user ? ({ or: [{ _status: { equals: 'published' } }, { createdBy: { equals: req.user.id } }] } as Where) : { _status: { equals: 'published' } }),
     create: loggedIn,
     // contributors edit only their own posts, and only editors or administrators can publish
-    update: ({ req }) => (isStaff({ req } as any) ? true : req.user ? { createdBy: { equals: req.user.id } } : false),
+    // (the admin asks this with _status "published" to decide whether to show the Publish button, so contributors
+    // only get Save Draft instead of a Publish button that quietly saves a draft)
+    update: ({ req, data }) => (isStaff({ req } as any) ? true : !req.user || (data as any)?._status === 'published' ? false : { createdBy: { equals: req.user.id } }),
     delete: isStaff,
   },
   versions: { drafts: { schedulePublish: true }, maxPerDoc: 10 },
@@ -92,7 +96,7 @@ export const Posts: CollectionConfig = {
 export const Articles: CollectionConfig = {
   slug: 'articles',
   labels: { singular: 'Article', plural: 'Articles' },
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'path', 'publishedAt', '_status'], group: 'Blog' },
+  admin: { useAsTitle: 'title', defaultColumns: ['title', 'path', 'publishedAt', '_status'], group: 'Blog', hidden: hideFromContributors },
   access: publicRead,
   versions: { drafts: true, maxPerDoc: 5 },
   hooks: { afterChange: [revalidateDoc], beforeChange: [setExcerpt] },

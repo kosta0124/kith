@@ -1,11 +1,12 @@
 import type { CollectionConfig } from 'payload'
-import { pathField, seoFields, legacyFields, openRead } from '../fields/common'
+import { pathField, seoFields, legacyFields, openRead, autoPath, slugify, hideFromContributors } from '../fields/common'
 
 export const ExpertCategories: CollectionConfig = {
   slug: 'expert-categories',
   labels: { singular: 'Expert category', plural: 'Expert categories' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'path'], group: 'Library' },
+  admin: { useAsTitle: 'name', defaultColumns: ['name', 'path'], group: 'Library', hidden: hideFromContributors },
   access: openRead,
+  hooks: { beforeValidate: [autoPath('expert-categories', (d) => (d.name ? `experts/${slugify(d.name)}` : undefined))] },
   fields: [
     { name: 'name', type: 'text', required: true },
     pathField(),

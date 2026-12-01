@@ -9,8 +9,9 @@ import Video from '@/components/Video'
 import PlaylistPlayer from '@/components/PlaylistPlayer'
 import { videoFiles } from '@/lib/video'
 import Comments from '@/components/Comments'
-import { legacyBody } from '@/lib/autop'
+import { legacyBody, autopHtml } from '@/lib/autop'
 import pressQuotes from '@/content/press-quotes.json'
+import aboutQuotes from '@/content/about-quotes.json'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 
 const LIVE = 'https://www.kidsinthehouse.com'
@@ -105,7 +106,7 @@ export default async function Page({ params }: Props): Promise<React.ReactElemen
     case 'expertCategory': return <ExpertCategoryPage c={r.doc} />
     case 'author': return <AuthorPage a={r.doc} page={page} />
     case 'playlist': return <PlaylistPage p={r.doc} />
-    default: return r.doc.kind === 'livetv' ? <LiveTvPage p={r.doc} /> : <GenericPage p={r.doc} />
+    default: return r.doc.kind === 'livetv' ? <LiveTvPage p={r.doc} /> : r.doc.path === 'about-us' ? <AboutPage p={r.doc} /> : <GenericPage p={r.doc} />
   }
 }
 
@@ -233,7 +234,7 @@ async function CategoryPage({ c, page }: { c: any; page: number }) {
       <>
         {head}
         <div className={img(c.image, c.imageUpload) ? 'lead' : undefined}>
-          <Html html={fixHtml(c.descriptionHtml)} />
+          <Html html={fixHtml(autopHtml(c.descriptionHtml))} />
           {img(c.image, c.imageUpload) && <span className="polaroid"><img src={img(c.image, c.imageUpload)} alt="" width={270} height={180} /></span>}
         </div>
         <div className="cta-row"><Link className="cta" href="/top-products">Best New Products</Link><Link className="cta" href="/experts">Ask an Expert</Link><Link className="cta" href="/livetv">{group.name[0] + group.name.slice(1).toLowerCase()} TV Shows</Link></div>
@@ -250,7 +251,7 @@ async function CategoryPage({ c, page }: { c: any; page: number }) {
         {head}
         <div className="blog-layout cat-layout">
           <div>
-            <Html html={fixHtml(c.descriptionHtml)} className="prose cat-description" />
+            <Html html={fixHtml(autopHtml(c.descriptionHtml))} className="prose cat-description" />
             {topic.subtopics.map((s: any, i: number) => rows[i].totalDocs > 0 && (
               <section className="subcat" key={s.id}>
                 <h2><Link href={href(s.path)}>{s.name}</Link></h2>
@@ -274,7 +275,7 @@ async function CategoryPage({ c, page }: { c: any; page: number }) {
       <div className="cat3-top">
         {first && first.videoId && <div className="cat3-video"><Video videoId={first.videoId} poster={poster(first)} title={first.title} /></div>}
         <h1>{c.name}{page > 1 ? `: page ${page}` : ''}</h1>
-        {page === 1 && <Html html={fixHtml(c.descriptionHtml)} />}
+        {page === 1 && <Html html={fixHtml(autopHtml(c.descriptionHtml))} />}
       </div>
       <div className="blog-layout cat-layout">
         <div>
@@ -403,7 +404,7 @@ async function BlogArchive({ year, month, page, path }: { year: string; month?: 
 }
 async function AuthorPage({ a, page }: { a: any; page: number }) {
   const posts = await list('posts', { author: { equals: a.id } }, { page, limit: 20, select: cardPost })
-  return (<><Breadcrumb items={[{ name: 'Blog', path: 'articles' }, { name: a.name, path: a.path }]} /><h1 style={{ textTransform: 'none' }}>{a.name}</h1>{img(a.photo, a.photoUpload) && <span className="polaroid"><img src={img(a.photo, a.photoUpload)} alt="" width={150} /></span>}<Html html={fixHtml(a.bioHtml)} /><h2>Posts by {a.name}</h2><PostList posts={posts.docs} /><Pagination base={a.path} page={page} totalPages={posts.totalPages} /></>)
+  return (<><Breadcrumb items={[{ name: 'Blog', path: 'articles' }, { name: a.name, path: a.path }]} /><h1 style={{ textTransform: 'none' }}>{a.name}</h1>{img(a.photo, a.photoUpload) && <span className="polaroid"><img src={img(a.photo, a.photoUpload)} alt="" width={150} /></span>}<Html html={fixHtml(autopHtml(a.bioHtml))} /><h2>Posts by {a.name}</h2><PostList posts={posts.docs} /><Pagination base={a.path} page={page} totalPages={posts.totalPages} /></>)
 }
 
 async function ExpertPage({ e, page }: { e: any; page: number }) {
@@ -417,7 +418,7 @@ async function ExpertPage({ e, page }: { e: any; page: number }) {
   ])
   const posts = { docs: [...written[0].docs, ...written[1].docs] as any[] }
   const photo = img(e.photo, e.photoUpload)
-  const bio = fixHtml(e.bioHtml)
+  const bio = fixHtml(autopHtml(e.bioHtml))
   const long = strip(bio, 0).length > 620
   return (
     <div className="expert-context">
@@ -447,8 +448,8 @@ async function ExpertPage({ e, page }: { e: any; page: number }) {
             {posts.docs.length > 0 && page === 1 && <div className="qtab" id="qtab-articles">{posts.docs.map((x: any) => <Link key={x.path} href={href(x.path)}>{x.title}</Link>)}</div>}
           </div>
           {e.introVideoId && page === 1 && (<section><h2>Meet {e.shortName || e.name}</h2><Video videoId={e.introVideoId} title={`Meet ${e.name}`} /></section>)}
-          {e.resourcesHtml && (<section className="expert-extra"><Html html={fixHtml(e.resourcesHtml)} /></section>)}
-          {e.booksHtml && (<section className="expert-extra"><h2>Books Written By This Expert</h2><Html html={fixHtml(e.booksHtml)} /></section>)}
+          {e.resourcesHtml && (<section className="expert-extra"><Html html={fixHtml(autopHtml(e.resourcesHtml))} /></section>)}
+          {e.booksHtml && (<section className="expert-extra"><h2>Books Written By This Expert</h2><Html html={fixHtml(autopHtml(e.booksHtml))} /></section>)}
         </div>
         <aside>
           {related.docs.length > 0 && (
@@ -517,7 +518,7 @@ async function ExpertCategoryPage({ c }: { c: any }) {
     <div className="expert-context expert-wall">
       <Breadcrumb items={[{ name: 'Experts', path: 'experts' }, ...(parent ? [{ name: parent.name, path: parent.path }] : [])]} />
       <h1>{c.name}</h1>
-      {(c.descriptionHtml || subs.length > 0) && <div className="wall-box"><Html html={fixHtml(c.descriptionHtml)} />{subs.length > 0 && <div className="az">{subs.map((x) => <Link key={x.id} href={href(x.path)}>{x.name}</Link>)}</div>}</div>}
+      {(c.descriptionHtml || subs.length > 0) && <div className="wall-box"><Html html={fixHtml(autopHtml(c.descriptionHtml))} />{subs.length > 0 && <div className="az">{subs.map((x) => <Link key={x.id} href={href(x.path)}>{x.name}</Link>)}</div>}</div>}
       <Wall experts={experts.docs} />
     </div>
   )
@@ -737,12 +738,68 @@ async function PressIndex() {
     </>
   )
 }
+/** About page: banner, the "What is Kidsinthehouse?" panel with its two read-more texts, quotes and awards. */
+async function AboutPage({ p }: { p: any }) {
+  const body = fixHtml(String(p.bodyHtml || ''))
+  const cut = (id: string, until: RegExp) => { const i = body.search(new RegExp(`<div[^>]*id="${id}"[^>]*>`)); if (i < 0) return ''; const from = body.indexOf('>', i) + 1; const rest = body.slice(from); const j = rest.search(until); return (j < 0 ? rest : rest.slice(0, j)).replace(/<\/div>\s*$/, '') }
+  const about = cut('about-content', /<div[^>]*id="about-ceo-text"/)
+  const ceo = cut('about-ceo-text', /<\/div>/)
+  const q = aboutQuotes as { left: any[]; right: any[] }
+  const paths = [...q.left, ...q.right].map((x) => x.expert).filter(Boolean)
+  const people = (await list('experts', { path: { in: paths } }, { limit: 20, depth: 0, sort: 'name', select: { name: true, path: true, photo: true, jobTitle: true } })).docs as any[]
+  const item = (x: any, i: number) => {
+    if (x.tweet) return <p key={i} className="about-tweet"><a href={x.tweet} target="_blank" rel="noopener">{/ariannahuff/.test(x.tweet) ? 'Arianna Huffington' : /mariashriver/.test(x.tweet) ? 'Maria Shriver' : 'A friend'} on Twitter about Kids in the House ›</a></p>
+    const e = people.find((d) => d.path === x.expert)
+    return (
+      <blockquote key={i} className="expert-quote">
+        {e && img(e.photo) && <Link href={href(e.path)} className="expert-quote-thumbnail"><img src={img(e.photo)} alt="" width={90} height={90} loading="lazy" /></Link>}
+        <div><p className="expert-quote-text">{x.text}</p>{e && <footer><Link href={href(e.path)}>{e.name}</Link>{e.jobTitle ? <span>{strip(e.jobTitle, 90)}</span> : null}</footer>}</div>
+      </blockquote>
+    )
+  }
+  return (
+    <div className="about-page">
+      <h1 className="sr-only">About Kids in the House</h1>
+      <img className="about-banner" src={`${THEME}/images/about_banner.png`} alt="Inspire. Educate. Entertain." width={1020} height={153} />
+      <div className="about-main">
+        <div className="about-text">
+          <h2>What is Kidsinthehouse?</h2>
+          <a href="#about-content"><img src={`${THEME}/images/about-us-read-more.png`} alt="Read about us here" width={241} height={47} /></a>
+          <a href="#about-ceo-text"><img src={`${THEME}/images/about-us-ceo-leana.png`} alt="About CEO Leana Greene" width={245} height={104} /></a>
+        </div>
+        <iframe title="Kids in the House" width={560} height={315} src="https://www.youtube-nocookie.com/embed/KkDevPT9Uf4" loading="lazy" allowFullScreen />
+      </div>
+      {about && <section id="about-content" className="about-copy"><h2>About Kids in the House</h2><Html html={about} /></section>}
+      {ceo && <section id="about-ceo-text" className="about-copy"><h2>About CEO Leana Greene</h2><Html html={ceo} /></section>}
+      <div className="blog-layout about-quotes">
+        <div>{q.left.map(item)}</div>
+        <aside><Link href="/press"><img src={`${THEME}/images/press-page-red-rect-link.jpg`} alt="See our press page" width={300} loading="lazy" /></Link>{q.right.map(item)}</aside>
+      </div>
+      <p className="awards"><img src={`${THEME}/images/edison-winner.jpg`} alt="2014 Edison Award Winner" width={184} loading="lazy" /><img src={`${THEME}/images/gold-steve.jpg`} alt="2014 Gold Stevie Winner" width={268} loading="lazy" /></p>
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About Kids in the House', url: abs('about-us'), publisher: { '@type': 'Organization', name: 'Kids in the House', url: SITE } }} />
+    </div>
+  )
+}
 async function PagesIndex({ kind, path, page }: { kind: string; path: string; page: number }) {
   const r = await list('pages', { kind: { equals: kind } }, { page, limit: 30, depth: 0 })
   return (<><Breadcrumb items={[{ name: fixed[path].title, path }]} /><h1>{fixed[path].title}</h1><div className="post-list">{r.docs.map((d: any) => (<article className="post-card" key={d.id}>{img(d.image, d.imageUpload) && <Link className="post-thumb" href={href(d.path)}><img src={img(d.image, d.imageUpload)} alt="" loading="lazy" /></Link>}<div><h3><Link href={href(d.path)}>{d.title}</Link></h3><p>{strip(d.bodyHtml, 200)}</p></div></article>))}</div><Pagination base={path} page={page} totalPages={r.totalPages} /></>)
 }
 function GenericPage({ p }: { p: any }) {
   const x = p.extra || {}
+  if (p.kind === 'press') {
+    return (
+      <article className="press-item">
+        <Breadcrumb items={[{ name: 'Press', path: 'press' }]} />
+        <p className="press-meta">{x.source ? <a href={x.source} target="_blank" rel="noopener">{x.sourceTitle || 'Source'}</a> : x.sourceTitle || null}{x.date ? <span>{fmtDate(String(x.date).replace(' ', 'T') + 'Z')}</span> : null}</p>
+        <h1>{p.title}</h1>
+        {x.videoId && <Video videoId={String(x.videoId)} title={p.title} />}
+        {img(p.image, p.imageUpload) && <p className="press-image">{x.source ? <a href={x.source} target="_blank" rel="noopener"><img src={img(p.image, p.imageUpload)} alt="" /></a> : <img src={img(p.image, p.imageUpload)} alt="" />}</p>}
+        <Html html={fixHtml(legacyBody(p.bodyHtml, p.legacyNid))} />
+        {x.logo && <p className="press-source-logo"><img src={img(String(x.logo))} alt={strip(String(x.sourceTitle || ''), 60)} loading="lazy" /></p>}
+        <p><Link href="/press">‹ All press coverage</Link></p>
+      </article>
+    )
+  }
   return (
     <>
       <Breadcrumb items={[{ name: p.title, path: p.path }]} /><h1>{p.title}</h1>

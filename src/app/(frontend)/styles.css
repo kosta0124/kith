@@ -366,3 +366,17 @@ body:has(.expert-wall) { overflow-x: hidden; } .bw-sign { right: -157px; }
 }
 
 @media (max-width: 760px) { .home-cols, .home-tiles { grid-template-columns: minmax(0, 1fr); } .happening, .home-cols aside { min-width: 0; } .newsletter { width: 100%; } }
+
+/* ---- about page ---- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.about-page .about-banner { margin-top: -6px; } .about-copy { margin: 22px 30px 0; scroll-margin-top: 20px; } .about-copy h2 { font: 400 20px 'Eraser', var(--cond); text-transform: uppercase; color: var(--red); } .about-copy:target { outline: 2px dashed #e3e3e3; outline-offset: 12px; }
+.about-quotes { margin-top: 30px; } .about-quotes aside > a img { display: block; margin: 0 0 20px -5px; max-width: 100%; height: auto; }
+blockquote.expert-quote { position: relative; display: flex; gap: 14px; align-items: center; margin: 0 0 45px; padding: 10px 14px; background: #efefef; border: 1px solid #d1d1d1; font-family: 'Franklin Gothic Medium', var(--body); }
+blockquote.expert-quote::after { content: ''; position: absolute; left: 88%; bottom: -25px; width: 25px; height: 25px; background: url('/theme/images/press/bottom-quote-expert2.png') no-repeat; }
+.expert-quote-thumbnail { flex: none; } .expert-quote-thumbnail img { display: block; width: 90px; height: 90px; object-fit: cover; } .expert-quote-text { font-size: 18px; margin: 6px 0 10px; } .expert-quote-text::before { content: '\201C '; color: #bbb; } .expert-quote-text::after { content: ' \201D'; color: #bbb; }
+.expert-quote footer { font-style: italic; font-size: 13px; } .expert-quote footer span { display: block; } .about-quotes aside .expert-quote { flex-direction: column; align-items: flex-start; } .about-quotes aside .expert-quote-text { font-size: 15px; }
+.about-tweet { margin: 0 0 30px; padding: 12px 14px; border: 1px solid #e1e8ed; border-radius: 6px; font-size: 13px; }
+.awards { text-align: center; margin: 10px 0 0; } .awards img { margin: 0 20px; max-width: 40%; height: auto; vertical-align: middle; }
+@media (max-width: 760px) { .about-copy { margin: 18px 0 0; } blockquote.expert-quote { flex-direction: column; align-items: flex-start; } }
+
+.press-item { max-width: 760px; } .press-meta { font-size: 11px; margin: 4px 0; } .press-meta span { margin-left: 16px; color: #777; } .press-item h1 { font-size: 20px; } .press-image { text-align: center; } .press-image img { width: 95%; max-width: 620px; height: auto; } .press-source-logo { text-align: right; margin-right: 35px; } .press-source-logo img { max-width: 160px; max-height: 90px; width: auto; height: auto; }

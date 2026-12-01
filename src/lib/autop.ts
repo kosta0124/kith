@@ -47,3 +47,6 @@ export function autop(text: string): string {
 
 /** Body of an imported document, with line breaks converted the way the old site showed it. */
 export const legacyBody = (html?: string | null, legacyNid?: number | null) => (!html ? '' : legacyNid && !RAW.has(Number(legacyNid)) && html.includes('\n') ? autop(html) : html)
+
+/** Text fields other than bodies (bios, category descriptions) always went through the line-break filter on the old site. */
+export const autopHtml = (html?: string | null) => (!html ? '' : /\n/.test(html.trim()) ? autop(html) : html)

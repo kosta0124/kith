@@ -220,21 +220,20 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       src/components/Link.tsx (each page view was firing ~30 background page fetches); /theme and /migrated now
       cache for 30 days in the browser.
 
+- [x] About page (wake-up 8, 2026-12-01 06:12Z): AboutPage component (banner, "What is Kidsinthehouse?" panel, the two
+      read-more texts cut out of the stored body and shown as sections, expert quotes from
+      src/content/about-quotes.json with photo/name/title looked up from experts, tweets as plain links, awards).
+- [x] Press item page: source link + date, title, image linked to the source, body, source logo.
+- [x] Line-break filter now also applied to expert bios/books/resources, category descriptions and author bios
+      (autopHtml()); 51 expert bios and 10 category descriptions relied on blank-line paragraphs.
+
 ### Backlog (top first)
 - [ ] Optional: import Drupal field_poloroid_job_title (short job title + book title shown on wall cards) and the live
       wall ordering; cards use the full job title cut to 44 characters for now.
-- [ ] Line-break filter for other imported HTML: expert bios, category descriptions, author bios (check a few against live).
 - [ ] Rich-text body on Articles/Pages collections if editors will write those (only posts render `content` today).
-- [ ] About page (/about-us, pages id 69, legacy nid 49696) needs its own component: the stored body is old
-      server-side code. Live shows the banner + the same "What is Kidsinthehouse?" block as the home page, with
-      "read about us here" / "about CEO Leana Greene" revealing text held in the body's #about-content and
-      #about-ceo-text divs, then quote blocks (Drupal block_custom 166, 167, 168: Geena Davis etc. with photos) and
-      award images (theme images edison-winner.jpg, gold-steve.jpg: add to theme-assets.txt). Server-side code is now
-      stripped from all 14 such pages by fixHtml(), so nothing shows raw, but the About layout is still plain.
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,
       baby-care-101, promo, give-as-a-gift-premium...): review with sign-up (phase 8).
-- [ ] Press item page (source logo, date, link) vs live; Live TV index lacks the old
-      "Sign up for Premium $4.99/m" button on purpose (returns with Stripe).
+- [ ] Live TV index lacks the old "Sign up for Premium $4.99/m" button on purpose (returns with Stripe).
 - [ ] Premium tab currently goes to the old /premium page: decide content while sign-up is off (phase 8, Stripe).
 - [ ] Favicon: find the live site's icon link and add it to theme-assets.txt.
 - [ ] Sizzle reel on the home page streams from content.jwplatform.com (JW Player account). Copy it to S3 before that

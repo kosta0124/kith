@@ -2,7 +2,7 @@ import Link from 'next/link'
 import React from 'react'
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn, articlesIn, blogMonths, voices, archivePick, featuredVideosFor, sidePlaylist, playlistBoard, cardVideo, cardPost, PAGE } from '@/lib/data'
+import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn, articlesIn, blogMonths, voices, archivePick, featuredVideosFor, sidePlaylist, playlistBoard, expertTopics, cardVideo, cardPost, PAGE } from '@/lib/data'
 import { href, abs, img, hls, poster, strip, fixHtml, fmtDate, isoDuration, SITE } from '@/lib/urls'
 import { Html, JsonLd, Breadcrumb, VideoGrid, VideoCard, PostList, ExpertCard, Pagination, Voices, byline } from '@/components/ui'
 import Video from '@/components/Video'
@@ -388,20 +388,66 @@ async function AuthorPage({ a, page }: { a: any; page: number }) {
 }
 
 async function ExpertPage({ e, page }: { e: any; page: number }) {
-  const [videos, posts] = await Promise.all([list('videos', { expert: { equals: e.id } }, { page, sort: '-views', select: cardVideo }), list('posts', { expert: { equals: e.id } }, { limit: 10, select: cardPost })])
+  const catIds = (e.categories || []).map(idOf).filter(Boolean)
+  const [videos, posts, topics, related, latest] = await Promise.all([
+    list('videos', { expert: { equals: e.id } }, { page, limit: 100, sort: '-views', depth: 0, select: { title: true, path: true } }),
+    list('posts', { expert: { equals: e.id } }, { limit: 20, select: { title: true, path: true }, depth: 0 }),
+    expertTopics(e.id),
+    catIds.length ? list('experts', { and: [{ categories: { in: catIds } }, { id: { not_equals: e.id } }, { hidden: { not_equals: true } }, { videoCount: { greater_than: 0 } }] }, { limit: 3, sort: '-videoCount', depth: 0, select: { name: true, path: true, photo: true, jobTitle: true } }) : { docs: [] },
+    list('posts', {}, { limit: 4, select: cardPost }),
+  ])
+  const photo = img(e.photo, e.photoUpload)
+  const bio = fixHtml(e.bioHtml)
+  const long = strip(bio, 0).length > 620
   return (
-    <>
-      <Breadcrumb items={[{ name: 'Experts', path: 'experts' }, { name: e.name, path: e.path }]} />
-      <h1 style={{ textTransform: 'none' }}>{e.name}</h1>
-      {e.jobTitle && <p><strong>{strip(e.jobTitle, 300)}</strong></p>}
-      <div className={img(e.photo, e.photoUpload) ? 'lead' : undefined}><Html html={fixHtml(e.bioHtml)} />{img(e.photo, e.photoUpload) && <span className="polaroid"><img src={img(e.photo, e.photoUpload)} alt={e.name} width={270} /></span>}</div>
-      {e.introVideoId && (<section><h2>Meet {e.shortName || e.name}</h2><Video videoId={e.introVideoId} title={`Meet ${e.name}`} /></section>)}
-      {e.booksHtml && (<section><h2>Books</h2><Html html={fixHtml(e.booksHtml)} /></section>)}
-      {e.resourcesHtml && (<section><h2>Resources</h2><Html html={fixHtml(e.resourcesHtml)} /></section>)}
-      {videos.totalDocs > 0 && (<section><h2>Videos with {e.shortName || e.name} ({videos.totalDocs})</h2><VideoGrid videos={videos.docs} /><Pagination base={e.path} page={page} totalPages={videos.totalPages} /></section>)}
-      {posts.docs.length > 0 && page === 1 && (<section><h2>Articles</h2><PostList posts={posts.docs} /></section>)}
-      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'Person', name: e.name, jobTitle: strip(e.jobTitle, 200) || undefined, image: img(e.photo, e.photoUpload), url: abs(e.path), description: strip(e.bioHtml, 300) || undefined }} />
-    </>
+    <div className="expert-context">
+      <div className="blog-layout expert-layout">
+        <div>
+          <div className="expert-top">
+            <h1>{e.name}</h1>
+            {e.jobTitle && <p className="job">{strip(e.jobTitle, 300)}</p>}
+            <div className="expert-body">
+              {photo && <img className="expert-photo" src={photo} alt={e.name} width={228} />}
+              <div className="expert-bio">
+                {long && <input type="checkbox" id="bio-more" className="bio-toggle" aria-label="Show the full biography" />}
+                <Html html={bio} className={long ? 'prose bio clipped' : 'prose bio'} />
+                {long && <label htmlFor="bio-more" className="bio-more"><span className="more">Read more &gt;&gt;</span><span className="less">&lt;&lt; Show less</span></label>}
+              </div>
+            </div>
+            {topics.length > 0 && <p className="expert-topics"><strong>Topics:</strong> {topics.map((t, i) => <React.Fragment key={t.id}>{i > 0 && ', '}<Link href={href(t.path)}>{t.name}</Link></React.Fragment>)}</p>}
+          </div>
+          <div className="qtabs">
+            <input type="radio" name="qt" id="qt-videos" defaultChecked /><label htmlFor="qt-videos">My Videos</label>
+            {posts.docs.length > 0 && page === 1 && <><input type="radio" name="qt" id="qt-articles" /><label htmlFor="qt-articles">My Articles</label></>}
+            <div className="qtab" id="qtab-videos">
+              {videos.docs.map((v: any) => <Link key={v.id} href={href(v.path)}>{v.title}</Link>)}
+              {videos.totalDocs === 0 && <p>No videos yet.</p>}
+              <Pagination base={e.path} page={page} totalPages={videos.totalPages} />
+            </div>
+            {posts.docs.length > 0 && page === 1 && <div className="qtab" id="qtab-articles">{posts.docs.map((x: any) => <Link key={x.id} href={href(x.path)}>{x.title}</Link>)}</div>}
+          </div>
+          {e.introVideoId && page === 1 && (<section><h2>Meet {e.shortName || e.name}</h2><Video videoId={e.introVideoId} title={`Meet ${e.name}`} /></section>)}
+          {e.resourcesHtml && (<section className="expert-extra"><Html html={fixHtml(e.resourcesHtml)} /></section>)}
+          {e.booksHtml && (<section className="expert-extra"><h2>Books Written By This Expert</h2><Html html={fixHtml(e.booksHtml)} /></section>)}
+        </div>
+        <aside>
+          {related.docs.length > 0 && (
+            <section className="related-experts">
+              <h3>Related Experts You May Like</h3>
+              {related.docs.map((x: any) => (
+                <Link key={x.id} href={href(x.path)}>{img(x.photo) && <img src={img(x.photo)} alt="" width={200} height={200} loading="lazy" />}<strong>{x.name}</strong>{x.jobTitle ? <span>{strip(x.jobTitle, 90)}</span> : null}</Link>
+              ))}
+            </section>
+          )}
+          <section className="latest-articles">
+            <h3>Latest Articles</h3>
+            {latest.docs.map((x: any) => (<div key={x.id}>{img(x.image, x.imageUpload) && <Link href={href(x.path)} tabIndex={-1} aria-hidden><img src={img(x.image, x.imageUpload)} alt="" width={86} height={60} loading="lazy" /></Link>}<Link href={href(x.path)}>{x.title}</Link></div>))}
+          </section>
+        </aside>
+      </div>
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'Person', name: e.name, jobTitle: strip(e.jobTitle, 200) || undefined, image: photo, url: abs(e.path), description: strip(e.bioHtml, 300) || undefined }} />
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Experts', item: abs('experts') }, { '@type': 'ListItem', position: 2, name: e.name, item: abs(e.path) }] }} />
+    </div>
   )
 }
 const expertCats = async () => { const p = await db(); return (await p.find({ collection: 'expert-categories', limit: 300, depth: 0, sort: 'name' })).docs as any[] }
@@ -410,7 +456,7 @@ async function ExpertsIndex() {
   const roots = cats.filter((c) => !c.parent)
   return (
     <>
-      <Breadcrumb items={[{ name: 'Experts', path: 'experts' }]} /><h1>Parenting Experts</h1>
+      <i className="expert-context" hidden /><Breadcrumb items={[{ name: 'Experts', path: 'experts' }]} /><h1>Parenting Experts</h1>
       <p>More than 500 doctors, therapists, educators, authors and parents share their advice. <Link href="/experts/glossary">See all experts A–Z ›</Link></p>
       <div className="directory">{roots.map((r) => (<section key={r.id}><h3><Link href={href(r.path)}>{r.name}</Link></h3><ul>{cats.filter((c) => c.parent === r.id).map((c) => <li key={c.id}><Link href={href(c.path)}>{c.name}</Link></li>)}</ul></section>))}</div>
       <h2>Featured experts</h2><div className="experts-grid">{top.docs.map((e: any) => <ExpertCard key={e.id} e={e} />)}</div>
@@ -421,13 +467,13 @@ async function ExpertsAZ() {
   const all = (await list('experts', { hidden: { not_equals: true } }, { limit: 1000, sort: 'lastName', depth: 0, select: { name: true, path: true, lastName: true, jobTitle: true } })).docs as any[]
   const key = (e: any) => ((e.lastName || e.name.split(' ').pop() || '#')[0] || '#').toUpperCase()
   const letters = [...new Set(all.map(key))].sort()
-  return (<><Breadcrumb items={[{ name: 'Experts', path: 'experts' }, { name: 'A-Z', path: 'experts/glossary' }]} /><h1>Experts A–Z</h1><div className="az">{letters.map((l) => <a key={l} href={`#${l}`}>{l}</a>)}</div>{letters.map((l) => (<section key={l} id={l}><h2>{l}</h2><div className="directory"><section><ul>{all.filter((e) => key(e) === l).map((e) => <li key={e.id}><Link href={href(e.path)}>{e.name}</Link></li>)}</ul></section></div></section>))}</>)
+  return (<><i className="expert-context" hidden /><Breadcrumb items={[{ name: 'Experts', path: 'experts' }, { name: 'A-Z', path: 'experts/glossary' }]} /><h1>Experts A–Z</h1><div className="az">{letters.map((l) => <a key={l} href={`#${l}`}>{l}</a>)}</div>{letters.map((l) => (<section key={l} id={l}><h2>{l}</h2><div className="directory"><section><ul>{all.filter((e) => key(e) === l).map((e) => <li key={e.id}><Link href={href(e.path)}>{e.name}</Link></li>)}</ul></section></div></section>))}</>)
 }
 async function ExpertCategoryPage({ c }: { c: any }) {
   const cats = await expertCats(); const ids = [c.id, ...cats.filter((x) => x.parent === c.id).map((x) => x.id)]
   const experts = await list('experts', { and: [{ categories: { in: ids } }, { hidden: { not_equals: true } }] }, { limit: 500, sort: 'lastName', depth: 0 })
   const parent = cats.find((x) => x.id === idOf(c.parent))
-  return (<><Breadcrumb items={[{ name: 'Experts', path: 'experts' }, ...(parent ? [{ name: parent.name, path: parent.path }] : []), { name: c.name, path: c.path }]} /><h1>{c.name}</h1><Html html={fixHtml(c.descriptionHtml)} /><div className="az">{cats.filter((x) => x.parent === c.id).map((x) => <Link key={x.id} href={href(x.path)}>{x.name}</Link>)}</div><div className="experts-grid">{experts.docs.map((e: any) => <ExpertCard key={e.id} e={e} />)}</div></>)
+  return (<><i className="expert-context" hidden /><Breadcrumb items={[{ name: 'Experts', path: 'experts' }, ...(parent ? [{ name: parent.name, path: parent.path }] : []), { name: c.name, path: c.path }]} /><h1>{c.name}</h1><Html html={fixHtml(c.descriptionHtml)} /><div className="az">{cats.filter((x) => x.parent === c.id).map((x) => <Link key={x.id} href={href(x.path)}>{x.name}</Link>)}</div><div className="experts-grid">{experts.docs.map((e: any) => <ExpertCard key={e.id} e={e} />)}</div></>)
 }
 
 async function PlaylistsIndex() {

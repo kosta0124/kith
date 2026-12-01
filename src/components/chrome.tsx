@@ -1,13 +1,13 @@
 import Link from 'next/link'
 import React from 'react'
-import { topCategories } from '@/lib/data'
+import { topCategories, expertTree } from '@/lib/data'
 import { href, THEME } from '@/lib/urls'
 import Tabs from './Tabs'
 
 const primary = [['Home', '/'], ['Top Videos', '/playlists'], ['Experts', '/experts'], ['Live TV', '/livetv'], ['Blogs', '/articles'], ['Premium', '/premium'], ['Top Products', '/top-products']]
 
 export async function Header() {
-  const groups = await topCategories()
+  const [groups, experts] = await Promise.all([topCategories(), expertTree()])
   return (
     <header className="site-header">
       <div className="wrap head-top">
@@ -28,6 +28,15 @@ export async function Header() {
             {g.topics.length > 0 && (
               <div className="menu">{g.topics.map((t: any) => <Link key={t.id} href={href(t.path)}>{t.name}</Link>)}</div>
             )}
+          </div>
+        ))}
+      </nav>
+      <nav className="wrap ages experts-nav" aria-label="Expert categories">
+        <div className="age"><Link href="/experts/glossary">A-Z</Link></div>
+        {['Medical', 'Therapists', 'Parents', 'Law & Money', 'Safety & Security', 'Educators', 'Special Needs', 'Other Specialties'].map((n) => experts.find((x: any) => x.name === n)).filter(Boolean).map((g: any) => (
+          <div className="age" key={g.id}>
+            <Link href={href(g.path)}>{g.name}</Link>
+            {g.children.length > 0 && <div className="menu">{g.children.map((t: any) => <Link key={t.id} href={href(t.path)}>{t.name}</Link>)}</div>}
           </div>
         ))}
       </nav>

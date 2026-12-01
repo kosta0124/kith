@@ -101,6 +101,20 @@ export const playlistBoard = cached(async () => {
   return shown.map((x) => ({ id: x.id, title: x.title, path: x.path, cover: x.cover, count: x.videos.length, first: x.videos.slice(0, 3).map((id: number) => byId.get(id)).filter(Boolean) as any[] }))
 }, 'playlistBoard')
 
+/** Expert categories as a two-level tree (for the experts navigation). */
+export const expertTree = cached(async () => {
+  const p = await db()
+  const all = (await p.find({ collection: 'expert-categories', limit: 300, depth: 0, sort: 'name', select: { name: true, path: true, parent: true } })).docs as any[]
+  return all.filter((c) => !c.parent).map((r) => ({ id: r.id, name: r.name, path: r.path, children: all.filter((c) => c.parent === r.id).map((c) => ({ id: c.id, name: c.name, path: c.path })) }))
+}, 'expertTree')
+
+/** Topics an expert has the most videos in. */
+export const expertTopics = cached(async (expertId: number) => {
+  const p: any = await db()
+  const r = await p.db.pool.query(`select c.id, c.name, c.path, count(*)::int n from videos v join categories c on c.id = v.primary_category_id where v.expert_id = $1 and v._status = 'published' and c.level > 0 group by 1, 2, 3 order by n desc, c.name limit 8`, [expertId])
+  return r.rows as { id: number; name: string; path: string; n: number }[]
+}, 'expertTopics')
+
 /** Blog authors with their most recent post, newest first (the "KITH Voices" list). */
 export const voices = cached(async (limit: number) => {
   const p: any = await db()

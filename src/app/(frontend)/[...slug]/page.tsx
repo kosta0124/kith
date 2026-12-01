@@ -6,6 +6,7 @@ import { resolvePath, db, list, topCategories, descendantIds, videosIn, postsIn,
 import { href, abs, img, hls, poster, strip, fixHtml, fmtDate, isoDuration, SITE } from '@/lib/urls'
 import { Html, JsonLd, Breadcrumb, VideoGrid, VideoCard, PostList, ExpertCard, Pagination, Voices, byline } from '@/components/ui'
 import Video from '@/components/Video'
+import PlaylistPlayer from '@/components/PlaylistPlayer'
 import { videoFiles } from '@/lib/video'
 import Comments from '@/components/Comments'
 import { legacyBody } from '@/lib/autop'
@@ -527,10 +528,26 @@ async function PlaylistsIndex() {
   )
 }
 async function PlaylistPage({ p }: { p: any }) {
-  const vids = (p.videos || []).filter((v: any) => v && typeof v === 'object')
-  return (<><Breadcrumb items={[{ name: 'Top Videos', path: 'playlists' }, { name: p.title, path: p.path }]} /><h1>{p.title}</h1><Html html={fixHtml(p.descriptionHtml)} />{vids[0] && vids[0].videoId && <Video videoId={vids[0].videoId} poster={poster(vids[0])} title={vids[0].title} />}<h2>{vids.length} videos in this playlist</h2><VideoGrid videos={vids} /></>)
+  const vids = (p.videos || []).filter((v: any) => v && typeof v === 'object' && v.videoId)
+  const items = vids.map((v: any) => ({ id: v.id, videoId: String(v.videoId), title: v.title, path: v.path, poster: poster(v), expert: v.expert && typeof v.expert === 'object' ? v.expert.name : undefined, expertPath: v.expert && typeof v.expert === 'object' ? v.expert.path : undefined, text: strip(v.seo?.description || v.transcript, 150) || undefined }))
+  const [first, board] = await Promise.all([items[0] ? videoFiles(items[0].videoId) : null, playlistBoard()])
+  const others = board.filter((x: any) => x.id !== p.id && x.cover).sort((a: any, b: any) => ((a.id * 31 + p.id) % 17) - ((b.id * 31 + p.id) % 17)).slice(0, 4)
+  return (
+    <>
+      <PlaylistPlayer items={items} first={first} />
+      <h1 className="pl-heading">{p.title}</h1>
+      <Html html={fixHtml(p.descriptionHtml)} />
+      <VideoGrid videos={vids} />
+      {others.length > 0 && (
+        <section className="other-playlists">
+          <h2>Other Playlists You May Like</h2>
+          <div>{others.map((x: any) => (<Link key={x.id} href={href(x.path)}><img src={img(x.cover)} alt="" width={220} height={124} loading="lazy" /><strong>{x.title}</strong></Link>))}</div>
+        </section>
+      )}
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'ItemList', name: p.title, numberOfItems: vids.length, itemListElement: vids.slice(0, 50).map((v: any, i: number) => ({ '@type': 'ListItem', position: i + 1, url: abs(v.path), name: v.title })) }} />
+    </>
+  )
 }
-
 async function PagesIndex({ kind, path, page }: { kind: string; path: string; page: number }) {
   const r = await list('pages', { kind: { equals: kind } }, { page, limit: 30, depth: 0 })
   return (<><Breadcrumb items={[{ name: fixed[path].title, path }]} /><h1>{fixed[path].title}</h1><div className="post-list">{r.docs.map((d: any) => (<article className="post-card" key={d.id}>{img(d.image, d.imageUpload) && <Link className="post-thumb" href={href(d.path)}><img src={img(d.image, d.imageUpload)} alt="" loading="lazy" /></Link>}<div><h3><Link href={href(d.path)}>{d.title}</Link></h3><p>{strip(d.bodyHtml, 200)}</p></div></article>))}</div><Pagination base={path} page={page} totalPages={r.totalPages} /></>)

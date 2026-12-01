@@ -1,15 +1,17 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
 
-type Props = { hls?: string; mp4?: { label: string; src: string }[]; poster?: string; title: string }
+type Props = { hls?: string; mp4?: { label: string; src: string }[]; poster?: string; title: string; autoPlay?: boolean; onEnded?: () => void }
 
 /** Click-to-play player. Plays the MP4 renditions when they are known, otherwise the HLS stream. */
-export default function VideoPlayer({ hls, mp4 = [], poster, title }: Props) {
+export default function VideoPlayer({ hls, mp4 = [], poster, title, autoPlay, onEnded }: Props) {
   const ref = useRef<HTMLVideoElement>(null)
   const [on, setOn] = useState(false)
   const [failed, setFailed] = useState(false)
   const [q, setQ] = useState(0)
   const resume = useRef(0)
+  // playlists start the next video without another click
+  useEffect(() => { if (autoPlay) start() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const start = () => {
     if (mp4.length) {
@@ -52,7 +54,7 @@ export default function VideoPlayer({ hls, mp4 = [], poster, title }: Props) {
     <div className="player-wrap">
       <div className="player">
         {on ? (
-          <video ref={ref} controls playsInline poster={poster} aria-label={title} onError={() => setFailed(true)} />
+          <video ref={ref} controls playsInline poster={poster} aria-label={title} onError={() => setFailed(true)} onEnded={onEnded} />
         ) : (
           <button type="button" className="player-poster" onClick={start} aria-label={`Play video: ${title}`}>
             {poster && <img src={poster} alt="" />}

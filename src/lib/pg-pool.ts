@@ -7,7 +7,7 @@ import { attachDatabasePool } from '@vercel/functions'
  * On Vercel many copies of the site run at once and each opens its own connections. In a burst of uncached pages
  * (a crawler, or the first minutes after a deploy) the database or its pooler refuses new connections for a moment,
  * and without this every such page answered 500. Here a refused connection is tried again a few times, with a short
- * growing pause, and a page waits for a free connection instead of failing (pool size: DB_POOL_MAX, default 4 on Vercel, 10 elsewhere).
+ * growing pause, and a page waits for a free connection instead of failing (pool size: DB_POOL_MAX, default 2 on Vercel, 10 elsewhere).
  * (A pool of 3 was tried on 2026-12-01: fine for 80 pages at once, but 150 at once queued past the time limit,
  * because on Vercel one copy of the site serves many requests at the same time.)
  */
@@ -45,8 +45,10 @@ export const patientPg = { ...pg, Pool: PatientPool } as unknown as typeof pg
 export const poolOptions = () => ({
   connectionString: process.env.DATABASE_URL || '',
   // few per copy on Vercel: the pooler allows 200 clients in total across every running copy
-  max: Number(process.env.DB_POOL_MAX) || (process.env.VERCEL ? 4 : 10),
+  // (measured 2026-12-01: a burst of 80 uncached pages started more than 50 copies; with 4 connections each the
+  // limit of 200 was hit and 48 of 80 pages failed, with 3 each all 80 passed)
+  max: Number(process.env.DB_POOL_MAX) || (process.env.VERCEL ? 2 : 10),
   // a page waits for a free connection rather than failing
   connectionTimeoutMillis: 25000,
-  idleTimeoutMillis: 5000,
+  idleTimeoutMillis: process.env.VERCEL ? 3000 : 10000,
 })

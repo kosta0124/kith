@@ -225,7 +225,15 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       wall ordering; cards use the full job title cut to 44 characters for now.
 - [ ] Line-break filter for other imported HTML: expert bios, category descriptions, author bios (check a few against live).
 - [ ] Rich-text body on Articles/Pages collections if editors will write those (only posts render `content` today).
-- [ ] About page vs live; press item page (source logo, date, link) vs live; Live TV index lacks the old
+- [ ] About page (/about-us, pages id 69, legacy nid 49696) needs its own component: the stored body is old
+      server-side code. Live shows the banner + the same "What is Kidsinthehouse?" block as the home page, with
+      "read about us here" / "about CEO Leana Greene" revealing text held in the body's #about-content and
+      #about-ceo-text divs, then quote blocks (Drupal block_custom 166, 167, 168: Geena Davis etc. with photos) and
+      award images (theme images edison-winner.jpg, gold-steve.jpg: add to theme-assets.txt). Server-side code is now
+      stripped from all 14 such pages by fixHtml(), so nothing shows raw, but the About layout is still plain.
+- [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,
+      baby-care-101, promo, give-as-a-gift-premium...): review with sign-up (phase 8).
+- [ ] Press item page (source logo, date, link) vs live; Live TV index lacks the old
       "Sign up for Premium $4.99/m" button on purpose (returns with Stripe).
 - [ ] Premium tab currently goes to the old /premium page: decide content while sign-up is off (phase 8, Stripe).
 - [ ] Favicon: find the live site's icon link and add it to theme-assets.txt.

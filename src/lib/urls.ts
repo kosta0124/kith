@@ -23,6 +23,11 @@ export const strip = (html?: string | null, max = 160) => {
 /** Make links and images in old HTML work on the new site. */
 export const fixHtml = (html?: string | null) =>
   (html || '')
+    // a few old pages were written with server-side code: keep the theme path it printed, drop the rest
+    .replace(/<\?php\s+print\s+(?:drupal_get_path\(\s*'theme'\s*,\s*'kith'\s*\)|path_to_theme\(\))\s*;?\s*\?>/g, THEME)
+    .replace(/<\?php[\s\S]*?\?>/g, '')
+    .replace(/(src|href)=(["'])\/?sites\/all\/themes\/kith\//gi, `$1=$2${THEME}/`)
+    .replace(/\son(?:click|load|mouseover|mouseout)=(["'])[\s\S]*?\1/gi, '')
     .replace(/(href|src)=(["'])https?:\/\/(?:www\.)?kidsinthehouse\.com\/sites\/default\/files\//gi, `$1=$2${LEGACY_FILES}/`)
     .replace(/(href|src)=(["'])\/sites\/default\/files\//gi, `$1=$2${LEGACY_FILES}/`)
     .replace(/(href)=(["'])https?:\/\/(?:www\.)?kidsinthehouse\.com(\/[^"']*)?\2/gi, (_m, a, q, p) => `${a}=${q}${p || '/'}${q}`)

@@ -458,7 +458,7 @@ async function ExpertPage({ e, page }: { e: any; page: number }) {
     list('videos', { expert: { equals: e.id } }, { page, limit: 100, sort: '-views', depth: 0, select: { title: true, path: true } }),
     Promise.all([list('articles', { expert: { equals: e.id } }, { limit: 30, select: { title: true, path: true }, depth: 0 }), list('posts', { expert: { equals: e.id } }, { limit: 30, select: { title: true, path: true }, depth: 0 })]),
     expertTopics(e.id),
-    catIds.length ? list('experts', { and: [{ categories: { in: catIds } }, { id: { not_equals: e.id } }, { hidden: { not_equals: true } }, { videoCount: { greater_than: 0 } }] }, { limit: 3, sort: '-videoCount', depth: 0, select: { name: true, path: true, photo: true, jobTitle: true } }) : { docs: [] },
+    catIds.length ? list('experts', { and: [{ categories: { in: catIds } }, { id: { not_equals: e.id } }, { hidden: { not_equals: true } }, { videoCount: { greater_than: 0 } }] }, { limit: 3, sort: '-videoCount', depth: 1, select: { name: true, path: true, photo: true, photoUpload: true, jobTitle: true } }) : { docs: [] },
     list('posts', {}, { limit: 4, select: cardPost }),
   ])
   const posts = { docs: [...written[0].docs, ...written[1].docs] as any[] }
@@ -501,7 +501,7 @@ async function ExpertPage({ e, page }: { e: any; page: number }) {
             <section className="related-experts">
               <h3>Related Experts You May Like</h3>
               {related.docs.map((x: any) => (
-                <Link key={x.id} href={href(x.path)}>{img(x.photo) && <img src={img(x.photo)} alt="" width={200} height={200} loading="lazy" />}<strong>{x.name}</strong>{x.jobTitle ? <span>{strip(x.jobTitle, 90)}</span> : null}</Link>
+                <Link key={x.id} href={href(x.path)}>{img(x.photo, x.photoUpload) && <img src={img(x.photo, x.photoUpload)} alt="" width={200} height={200} loading="lazy" />}<strong>{x.name}</strong>{x.jobTitle ? <span>{strip(x.jobTitle, 90)}</span> : null}</Link>
               ))}
             </section>
           )}
@@ -517,7 +517,7 @@ async function ExpertPage({ e, page }: { e: any; page: number }) {
   )
 }
 const expertCats = async () => { const p = await db(); return (await p.find({ collection: 'expert-categories', limit: 300, depth: 0, sort: 'name' })).docs as any[] }
-const wallSelect = { name: true, shortName: true, path: true, photo: true, jobTitle: true, cardTitle: true } as const
+const wallSelect = { name: true, shortName: true, path: true, photo: true, photoUpload: true, jobTitle: true, cardTitle: true } as const
 /** Wall card line: keeps only line breaks, italics and bold from the stored text. */
 const cardHtml = (s: string) => s.replace(/<(?!\/?(?:i|b|br)\s*\/?>)[^>]*>/gi, '').replace(/&(?!(?:amp|quot|#39|#\d+|rsquo|lsquo|nbsp);)/g, '&amp;')
 /** Experts as polaroids on the brick wall. */
@@ -558,7 +558,7 @@ async function ExpertsAZ() {
 }
 async function ExpertCategoryPage({ c }: { c: any }) {
   const cats = await expertCats(); const ids = [c.id, ...cats.filter((x) => x.parent === c.id).map((x) => x.id)]
-  const experts = await list('experts', { and: [{ categories: { in: ids } }, { hidden: { not_equals: true } }] }, { limit: 500, sort: '-videoCount', depth: 0, select: wallSelect })
+  const experts = await list('experts', { and: [{ categories: { in: ids } }, { hidden: { not_equals: true } }] }, { limit: 500, sort: '-videoCount', depth: 1, select: wallSelect })
   const parent = cats.find((x) => x.id === idOf(c.parent))
   const subs = cats.filter((x) => x.parent === c.id)
   return (
@@ -662,8 +662,8 @@ async function ProductGroup({ g }: { g: (typeof PRODUCT_GROUPS)[number] }) {
   )
 }
 async function CartoonsIndex({ page }: { page: number }) {
-  const r = await list('pages', { kind: { equals: 'cartoon' } }, { page, limit: 12, depth: 0, select: { title: true, path: true, image: true } })
-  const card = (d: any) => (<Link key={d.id} href={href(d.path)} className="cartoon-card">{img(d.image) && <img src={img(d.image)} alt={d.title} width={252} loading="lazy" />}</Link>)
+  const r = await list('pages', { kind: { equals: 'cartoon' } }, { page, limit: 12, depth: 1, select: { title: true, path: true, image: true, imageUpload: true } })
+  const card = (d: any) => (<Link key={d.id} href={href(d.path)} className="cartoon-card">{img(d.image, d.imageUpload) && <img src={img(d.image, d.imageUpload)} alt={d.title} width={252} loading="lazy" />}</Link>)
   return (
     <div className="cartoons-page">
       <h1>Kids in the House Cartoons of the Day</h1>

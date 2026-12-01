@@ -66,7 +66,7 @@ export default async function Search({ searchParams }: { searchParams: Promise<P
           <div className="search-experts">
             {r.experts.map((e: any) => (
               <Link key={e.id} href={href(e.path)} className="polaroid-card">
-                {img(e.photo) ? <img src={img(e.photo)} alt="" width={130} height={130} loading="lazy" /> : <span className="no-photo" />}
+                {img(e.photo, e.photoUpload) ? <img src={img(e.photo, e.photoUpload)} alt="" width={130} height={130} loading="lazy" /> : <span className="no-photo" />}
                 <strong>{e.shortName || e.name}</strong>
                 {e.jobTitle ? <span>{strip(e.jobTitle, 44)}</span> : null}
               </Link>

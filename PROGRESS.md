@@ -301,7 +301,14 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       none of the 100 expert category walls is empty; support/terms/affiliate/site-maps/premium pages render.
       Administrator account still not created (api/users/init: initialized false).
 
+- [x] Wake-up 18 (2026-12-01 16:28Z): image upload tested locally (upload, attach to a post and to an expert, view,
+      delete; anonymous upload refused). Fixed: list cards only read the old-site image field, so a NEW post, video
+      or expert with an uploaded image showed no picture in lists (blog index, home, topic sidebar, experts wall,
+      search, related experts, cartoons). Selects now include the upload fields.
+
 ### Backlog (top first)
+- [ ] Uploaded covers on NEW playlists and uploaded photos on NEW blog authors are not read by the Top Videos board
+      and the blogger boxes (both fall back: first video's picture / no photo). Old-site images are unaffected.
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,
       baby-care-101, promo, give-as-a-gift-premium...): review with sign-up (phase 8).

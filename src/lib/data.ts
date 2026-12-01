@@ -17,8 +17,8 @@ const PUBLIC = { overrideAccess: false } as const
 const cached = <A extends any[], R>(fn: (...a: A) => Promise<R>, key: string, revalidate = 3600) => unstable_cache(fn, [key], { revalidate, tags: ['listings'] })
 
 export const PAGE = 24
-export const cardVideo = { title: true, path: true, videoId: true, thumbnail: true, duration: true, expert: true, views: true } as const
-export const cardPost = { title: true, path: true, image: true, summary: true, excerpt: true, publishedAt: true, author: true, otherAuthor: true, seo: true } as const
+export const cardVideo = { title: true, path: true, videoId: true, thumbnail: true, thumbnailUpload: true, duration: true, expert: true, views: true } as const
+export const cardPost = { title: true, path: true, image: true, imageUpload: true, summary: true, excerpt: true, publishedAt: true, author: true, otherAuthor: true, seo: true } as const
 
 const first = async (collection: any, path: string, depth = 1) => {
   const p = await db()
@@ -76,10 +76,10 @@ export const postsIn = (catIds: number[], limit = 6, page = 1) => list('posts', 
 export const articlesIn = (catIds: number[], limit = 6) => list('articles', { categories: { in: catIds } }, { limit, select: cardPost })
 export const latestPosts = cached(async (limit: number) => (await list('posts', {}, { limit, select: cardPost })).docs, 'latestPosts', 600)
 export const trendingVideos = cached(async (limit: number) => (await list('videos', {}, { limit, sort: '-views', select: cardVideo })).docs, 'trendingVideos')
-const expertCard = { name: true, shortName: true, path: true, photo: true, jobTitle: true, cardTitle: true, videoCount: true, legacyNid: true } as const
+const expertCard = { name: true, shortName: true, path: true, photo: true, photoUpload: true, jobTitle: true, cardTitle: true, videoCount: true, legacyNid: true } as const
 export const featuredExperts = cached(async (limit: number) => {
-  const picked = ((await list('experts', { and: [{ legacyNid: { in: FEATURED_EXPERTS } }, { hidden: { not_equals: true } }] }, { limit: 20, sort: 'name', select: expertCard, depth: 0 })).docs as any[]).sort((a, b) => rank(FEATURED_EXPERTS)(a) - rank(FEATURED_EXPERTS)(b))
-  const rest = picked.length >= limit ? [] : ((await list('experts', { and: [{ hidden: { not_equals: true } }, { id: { not_in: picked.map((e) => e.id).concat(0) } }] }, { limit, sort: '-videoCount', select: expertCard, depth: 0 })).docs as any[])
+  const picked = ((await list('experts', { and: [{ legacyNid: { in: FEATURED_EXPERTS } }, { hidden: { not_equals: true } }] }, { limit: 20, sort: 'name', select: expertCard, depth: 1 })).docs as any[]).sort((a, b) => rank(FEATURED_EXPERTS)(a) - rank(FEATURED_EXPERTS)(b))
+  const rest = picked.length >= limit ? [] : ((await list('experts', { and: [{ hidden: { not_equals: true } }, { id: { not_in: picked.map((e) => e.id).concat(0) } }] }, { limit, sort: '-videoCount', select: expertCard, depth: 1 })).docs as any[])
   return [...picked, ...rest].slice(0, limit)
 }, 'featuredExperts2')
 
@@ -89,7 +89,7 @@ export const expertWall = cached(async (page: number, per: number) => {
   const r = rank(queues.expertWall)
   const ids = all.map((e, i) => ({ id: e.id, k: r(e), i })).sort((a, b) => a.k - b.k || a.i - b.i).map((e) => e.id)
   const slice = ids.slice((page - 1) * per, page * per)
-  const docs = slice.length ? ((await list('experts', { id: { in: slice } }, { limit: per, sort: 'name', depth: 0, select: expertCard })).docs as any[]) : []
+  const docs = slice.length ? ((await list('experts', { id: { in: slice } }, { limit: per, sort: 'name', depth: 1, select: expertCard })).docs as any[]) : []
   const pos = new Map(slice.map((id, i) => [id, i]))
   return { docs: docs.sort((a, b) => pos.get(a.id)! - pos.get(b.id)!), totalPages: Math.max(1, Math.ceil(ids.length / per)) }
 }, 'expertWall')
@@ -212,7 +212,7 @@ export const searchPage = async (q: string, type: 'all' | 'videos' | 'articles',
   const [vd, pd, ed] = await Promise.all([
     idsOf('v').length ? list('videos', { id: { in: idsOf('v') } }, { limit: per, select: { ...cardVideo, seo: true } }) : { docs: [] },
     idsOf('p').length ? list('posts', { id: { in: idsOf('p') } }, { limit: per, select: cardPost }) : { docs: [] },
-    exp.rows.length ? list('experts', { id: { in: exp.rows.map((r: any) => r.id) } }, { limit: 10, sort: 'name', depth: 0, select: expertCard }) : { docs: [] },
+    exp.rows.length ? list('experts', { id: { in: exp.rows.map((r: any) => r.id) } }, { limit: 10, sort: 'name', depth: 1, select: expertCard }) : { docs: [] },
   ])
   const find = (k: string, id: number) => ((k === 'v' ? vd.docs : pd.docs) as any[]).find((d) => d.id === id)
   const rows = hits.rows.map((r: any) => ({ kind: r.k === 'v' ? 'video' : 'post', doc: find(r.k, r.id) })).filter((r: any) => r.doc)

@@ -179,7 +179,7 @@ async function VideoPage({ v }: { v: any }) {
           {pl && (
             <section className="side-playlist">
               <strong>Listen or Watch</strong>
-              {img((pl as any).cover) && <Link href={href((pl as any).path)} className="thumb"><img src={img((pl as any).cover)} alt="" width={300} height={169} loading="lazy" /><span className="play" aria-hidden /></Link>}
+              {img((pl as any).cover) && <Link href={href((pl as any).path)} className="thumb" tabIndex={-1} aria-hidden><img src={img((pl as any).cover)} alt="" width={300} height={169} loading="lazy" /><span className="play" aria-hidden /></Link>}
               <Link className="pl-title" href={href((pl as any).path)}>{(pl as any).title}</Link>
               <ul>{plVideos.map((x: any) => <li key={x.id}><Link href={href(x.path)}>{x.title}</Link></li>)}</ul>
             </section>
@@ -218,7 +218,7 @@ async function CategorySidebar({ c, ids }: { c: any; ids?: number[] }) {
       {pl && (
         <section className="side-playlist">
           <strong>Listen or Watch</strong>
-          {img(pl.cover, pl.coverUpload) && <Link href={href(pl.path)} className="thumb"><img src={img(pl.cover, pl.coverUpload)} alt="" width={300} height={169} loading="lazy" /><span className="play" aria-hidden /></Link>}
+          {img(pl.cover, pl.coverUpload) && <Link href={href(pl.path)} className="thumb" tabIndex={-1} aria-hidden><img src={img(pl.cover, pl.coverUpload)} alt="" width={300} height={169} loading="lazy" /><span className="play" aria-hidden /></Link>}
           <Link className="pl-title" href={href(pl.path)}>{pl.title}</Link>
           <ul>{plVideos.map((v: any) => <li key={v.id}><Link href={href(v.path)}>{v.title}</Link></li>)}</ul>
           <p><Link href="/playlists">More playlists ›</Link></p>
@@ -347,7 +347,7 @@ async function PostPage({ p, type }: { p: any; type: 'post' | 'article' }) {
           <Comments identifier={p.legacyNid ? `node/${p.legacyNid}` : `${type}/${p.id}`} url={`${LIVE}/${p.path}`} title={p.title} />
           {author && !p.otherAuthor && (
             <section className="blogger-bio">
-              {img(author.photo, author.photoUpload) && <Link href={href(author.path)}><img src={img(author.photo, author.photoUpload)} alt="" width={120} loading="lazy" /></Link>}
+              {img(author.photo, author.photoUpload) && <Link href={href(author.path)} tabIndex={-1} aria-hidden><img src={img(author.photo, author.photoUpload)} alt="" width={120} loading="lazy" /></Link>}
               <div><h2><Link href={href(author.path)}>{author.name}</Link></h2>{author.tagline ? <p className="tagline">{author.tagline}</p> : null}{author.bioHtml ? <p>{strip(author.bioHtml, 600)}</p> : null}<p><Link href={href(author.path)}>More posts by {author.name} ›</Link></p></div>
             </section>
           )}
@@ -799,7 +799,7 @@ async function AboutPage({ p }: { p: any }) {
     const e = people.find((d) => d.path === x.expert)
     return (
       <blockquote key={i} className="expert-quote">
-        {e && img(e.photo) && <Link href={href(e.path)} className="expert-quote-thumbnail"><img src={img(e.photo)} alt="" width={90} height={90} loading="lazy" /></Link>}
+        {e && img(e.photo) && <Link href={href(e.path)} className="expert-quote-thumbnail" tabIndex={-1} aria-hidden><img src={img(e.photo)} alt="" width={90} height={90} loading="lazy" /></Link>}
         <div><p className="expert-quote-text">{x.text}</p>{e && <footer><Link href={href(e.path)}>{e.name}</Link>{e.jobTitle ? <span>{strip(e.jobTitle, 90)}</span> : null}</footer>}</div>
       </blockquote>
     )

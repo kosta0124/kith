@@ -261,6 +261,13 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       compete with the real site; canonicals already pointed at www.kidsinthehouse.com. /theme and /video-files no
       longer pass through the request proxy (fewer function calls).
 
+- [x] Regression crawl (wake-up 13, 2026-12-01 11:20Z): all 14,388 old sitemap addresses against the current build:
+      13,093 answer 200 (19 more than the first crawl: +34 restored playlists, -15 test playlists that now redirect),
+      1,225 member playlists redirect to /playlists, 2 redirect home, 68 are 404 (the same unpublished ones). No address
+      that worked before fails now. Results in /home/claude/kith/crawl/results3.tsv.
+- [x] Accessibility sweep of 19 page types (alt text, form labels, empty links/buttons, one h1, duplicate ids): only
+      finding was picture-only links without a name beside a text link to the same place; now hidden from screen readers.
+
 ### Backlog (top first)
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,

@@ -83,7 +83,7 @@ Plan doc: https://claude.ai/artifact/F9m2j97iUJkchcMBRb6QmR (Claude Doc id 72990
   GitHub / Neon / Vercel accounts. A zip of the project was sent to him (kidsinthehouse-site.zip).
 
 ## Waiting on Konstantin
-- **Create the administrator account** (found 2026-12-01 12:25Z: /api/users/init said no account exists, so anyone
+- DONE 2026-12-01 (seen 18:31Z, initialized true): **Create the administrator account** (found 2026-12-01 12:25Z: /api/users/init said no account exists, so anyone
   reaching /admin could have made themselves administrator). Closed the same hour: the first account now needs a
   one-time setup code (SHA-256 in src/collections/Users.ts; the code itself is in /home/claude/kith/.first-admin-code
   in the workspace, NOT in the repo, and was given to him in chat). He goes to /admin, enters email, password and the
@@ -315,7 +315,24 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       Lesson: check admin form fields in the browser (disabled attribute), not only through the API.
       Also added a "Login" link in the header (to /admin) at his request; member login/sign-up is still phase 8.
 
+- [x] Wake-up 20 (2026-12-01 18:31Z): the administrator account now exists on the preview (api/users/init: initialized
+      true; created by Konstantin, the setup code is spent). Admin screens tested in a real browser for the first time:
+      headless Chrome + Playwright in the workspace against the local copy (scripts in /home/claude/kith/uitest, outside
+      the repo; throw-away admin, all test content removed). Every create form and list opened; a video and a blog post
+      with an uploaded picture published by clicking through the screens; both appeared on the site.
+      Fixed: (1) new-document forms showed old-site-only boxes (old image path, old HTML body, Legacy Nid, Topic
+      Source, empty locked Excerpt / Created By); they now show only on content from the old site or when filled
+      (isLegacy in fields/common.ts). (2) A video first saved as a draft without a topic never got an address, so
+      Publish failed with "Path: This field is required"; the address is now made on any save once a topic is chosen.
+      (3) The description typed for an uploaded picture is used as its alt text on the post. (4) The Search listing
+      description says that new posts and videos need 50+ characters to publish (videos need it too: it is the text
+      shown under the player).
+      Notes: to restart the local site kill `next-server` (pkill -f "next start" does not stop it). Console errors in
+      the workspace browser for gravatar.com and cdn.jsdelivr.net (HTML code editor) are the workspace network only.
+
 ### Backlog (top first)
+- [ ] Admin: test the contributor role and the remaining forms (expert, playlist, page, redirect) by clicking through
+      them with /home/claude/kith/uitest, as done for posts and videos in wake-up 20.
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,
       baby-care-101, promo, give-as-a-gift-premium...): review with sign-up (phase 8).

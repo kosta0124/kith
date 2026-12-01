@@ -10,16 +10,18 @@ export const Videos: CollectionConfig = {
   hooks: {
     afterChange: [revalidateDoc],
     // a new video gets its address from its topic and title (baby/sleep/how-to-...), like the old site did
-    beforeValidate: [async ({ data, req, operation }) => {
+    beforeValidate: [async ({ data, req, operation, originalDoc }) => {
       if (!data) return data
       const cat = data.primaryCategory ?? (Array.isArray(data.categories) ? data.categories[0] : undefined)
       const catId = cat && typeof cat === 'object' ? (cat as any).id : cat
       if (catId && (!Array.isArray(data.categories) || data.categories.length === 0)) data.categories = [catId]
-      if (operation === 'create' && !data.path && data.title && catId) {
+      // also on a later save: a draft saved without a topic has no address yet
+      const hasPath = data.path || (operation === 'update' && data.path === undefined && originalDoc?.path)
+      if (!hasPath && (data.title || originalDoc?.title) && catId) {
         let base = ''
         try { base = ((await req.payload.findByID({ collection: 'categories', id: catId, depth: 0, req })) as any).path || '' } catch { /* no topic found */ }
         if (base) {
-          const slug = String(data.title).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90)
+          const slug = String(data.title || originalDoc?.title).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90)
           let path = `${base}/${slug}`
           for (let n = 2; n < 50; n++) {
             const hit = await req.payload.find({ collection: 'videos', where: { path: { equals: path } }, limit: 1, depth: 0, draft: true, req })
@@ -42,9 +44,9 @@ export const Videos: CollectionConfig = {
     { name: 'primaryCategory', type: 'relationship', relationTo: 'categories', index: true },
     { name: 'categories', type: 'relationship', relationTo: 'categories', hasMany: true },
     { name: 'transcript', type: 'textarea' },
-    { name: 'keywords', type: 'textarea', admin: { description: 'Comma-separated tags carried over from the old site; used by search.' } },
-    legacyImage('thumbnail'),
-    { name: 'thumbnailUpload', type: 'upload', relationTo: 'media' },
+    { name: 'keywords', type: 'textarea', admin: { description: 'Comma-separated tags; used by search.' } },
+    legacyImage('thumbnail', 'Thumbnail (old site)'),
+    { name: 'thumbnailUpload', type: 'upload', relationTo: 'media', label: 'Thumbnail' },
     { name: 'views', type: 'number', defaultValue: 0, index: true },
     { name: 'likes', type: 'number', defaultValue: 0 },
     { name: 'premium', type: 'checkbox', defaultValue: false },

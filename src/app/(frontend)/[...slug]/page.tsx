@@ -338,7 +338,7 @@ async function PostPage({ p, type }: { p: any; type: 'post' | 'article' }) {
           <p className="post-meta"><time dateTime={p.publishedAt}>{fmtDate(p.publishedAt)}</time>{byline(p) && <> by {author && !p.otherAuthor ? <Link href={href(author.path)}>{author.name}</Link> : byline(p)}</>}
             <span className="share">Share: <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener nofollow">Facebook</a> <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener nofollow">Twitter</a> <a href={`https://www.pinterest.com/pin/create/button/?url=${shareUrl}&description=${shareTitle}`} target="_blank" rel="noopener nofollow">Pinterest</a> <a href={`mailto:?subject=${shareTitle}&body=${shareUrl}`}>Email</a></span>
           </p>
-          {hero && <img className="post-hero" src={hero} alt="" />}
+          {hero && <img className="post-hero" src={hero} alt={(p.imageUpload && typeof p.imageUpload === 'object' && p.imageUpload.alt) || ''} />}
           <Html html={fixHtml(legacyBody(p.bodyHtml, p.legacyNid))} />
           {p.content?.root?.children?.length > 0 && <div className="prose"><RichText data={p.content} /></div>}
           {crumbs.length > 0 && <p className="post-topics">Filed under: {crumbs.map((c: any, i: number) => <React.Fragment key={c.id}>{i > 0 && ' › '}<Link href={`${href(c.path)}/articles`}>{c.name[0] + c.name.slice(1).toLowerCase()}</Link></React.Fragment>)}</p>}

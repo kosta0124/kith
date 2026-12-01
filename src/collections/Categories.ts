@@ -17,7 +17,7 @@ export const Categories: CollectionConfig = {
     { name: 'weight', type: 'number', defaultValue: 0, index: true },
     { name: 'descriptionHtml', type: 'code', label: 'Intro (HTML)', admin: { language: 'html' } },
     legacyImage('image', 'Header image'),
-    legacyImage('icon'),
+    legacyImage('icon', undefined, true),
     { name: 'imageUpload', type: 'upload', relationTo: 'media' },
     { name: 'cta', type: 'text' },
     { name: 'featuredVideos', type: 'relationship', relationTo: 'videos', hasMany: true },

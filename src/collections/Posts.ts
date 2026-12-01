@@ -1,5 +1,5 @@
 import type { CollectionConfig, Field } from 'payload'
-import { pathField, seoFields, legacyFields, legacyImage, publicRead, htmlBody } from '../fields/common'
+import { pathField, seoFields, legacyFields, legacyImage, publicRead, htmlBody, isLegacy } from '../fields/common'
 import { revalidateDoc } from '../hooks/revalidate'
 import { isStaff, loggedIn } from './Users'
 
@@ -28,11 +28,11 @@ const articleFields: Field[] = [
   { name: 'publishedAt', type: 'date', index: true, admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } } },
   { name: 'primaryCategory', type: 'relationship', relationTo: 'categories', index: true, validate: need('A topic', (v) => Boolean(v)) as any, admin: { description: 'Topic page this post lives on. Required for new posts.' } },
   { name: 'categories', type: 'relationship', relationTo: 'categories', hasMany: true },
-  { name: 'topicSource', type: 'select', options: ['editor', 'imported', 'auto'], admin: { position: 'sidebar', description: 'How the topic was assigned.' } },
+  { name: 'topicSource', type: 'select', options: ['editor', 'imported', 'auto'], admin: { position: 'sidebar', description: 'How the topic was assigned.', condition: (data) => Boolean(data?.topicSource) || isLegacy(data) } },
   legacyImage('image', 'Featured image (old site)'),
   { name: 'imageUpload', type: 'upload', relationTo: 'media', label: 'Featured image', validate: need('A featured image', (v, d) => Boolean(v || d?.image)) as any },
   { name: 'summary', type: 'textarea', admin: { description: 'Optional short introduction shown in lists. When empty, the opening of the body is used.' } },
-  { name: 'excerpt', type: 'textarea', admin: { readOnly: true, description: 'Filled in automatically from the body each time the post is saved.' } },
+  { name: 'excerpt', type: 'textarea', admin: { readOnly: true, description: 'Filled in automatically from the body each time the post is saved.', condition: (data) => Boolean(data?.excerpt) } },
   { name: 'searchText', type: 'textarea', admin: { hidden: true } },
   htmlBody,
   { name: 'content', type: 'richText', label: 'Body' },
@@ -41,7 +41,7 @@ const articleFields: Field[] = [
   { name: 'keywords', type: 'text' },
   { name: 'inSitemap', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
   seoFields,
-  { name: 'createdBy', type: 'relationship', relationTo: 'users', admin: { position: 'sidebar', readOnly: true } },
+  { name: 'createdBy', type: 'relationship', relationTo: 'users', admin: { position: 'sidebar', readOnly: true, condition: (data) => Boolean(data?.createdBy) } },
   ...legacyFields('legacyNid'),
 ]
 

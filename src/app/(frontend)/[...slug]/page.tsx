@@ -246,17 +246,31 @@ async function CategoryPage({ c, page }: { c: any; page: number }) {
       </>
     )
   }
-  // subtopic: featured player, then every video in the subtopic
-  const videos = await videosIn(ids, page, 60)
+  // subtopic: featured player with the description beside it, then every video in the subtopic as a list
+  const videos = await list('videos', { categories: { in: ids } }, { page, limit: 50, sort: '-views', select: { ...cardVideo, seo: true } })
   const first: any = page === 1 ? ((c.featuredVideos || []).find((x: any) => x && typeof x === 'object' && x.videoId) || videos.docs[0]) : null
   return (
     <>
-      {head}
-      <div className="blog-layout">
+      <Breadcrumb items={crumbs.slice(0, -1).map((x: any) => ({ name: x.name, path: x.path }))} />
+      <div className="cat3-top">
+        {first && first.videoId && <div className="cat3-video"><Video videoId={first.videoId} poster={poster(first)} title={first.title} /></div>}
+        <h1>{c.name}{page > 1 ? `: page ${page}` : ''}</h1>
+        {page === 1 && <Html html={fixHtml(c.descriptionHtml)} />}
+      </div>
+      <div className="blog-layout cat-layout">
         <div>
-          {first && first.videoId && <Video videoId={first.videoId} poster={poster(first)} title={first.title} />}
-          <Html html={fixHtml(c.descriptionHtml)} />
-          <VideoGrid videos={videos.docs} />
+          <div className="video-rows">
+            {videos.docs.map((v: any) => (
+              <article key={v.id}>
+                <Link href={href(v.path)} className="thumb" tabIndex={-1} aria-hidden>{poster(v) && <img src={poster(v)} alt="" loading="lazy" width={160} height={90} />}<span className="play" aria-hidden /></Link>
+                <div>
+                  <h2><Link href={href(v.path)}>{v.title}</Link></h2>
+                  {v.expert && typeof v.expert === 'object' ? <p className="who"><Link href={href(v.expert.path)}>{v.expert.name}</Link>{v.expert.jobTitle ? <>, {strip(v.expert.jobTitle, 80)}</> : null}</p> : null}
+                  {v.seo?.description ? <p>{strip(v.seo.description, 190)} <Link href={href(v.path)}>read more</Link></p> : null}
+                </div>
+              </article>
+            ))}
+          </div>
           <Pagination base={c.path} page={page} totalPages={videos.totalPages} />
           {page === 1 && related}
         </div>

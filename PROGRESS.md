@@ -170,10 +170,16 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - [x] New posts written in the rich-text "Body" field were not shown on the site at all (only bodyHtml was rendered).
       PostPage now renders `content` with the Lexical RichText component.
 
+- [x] Topic pages matched to live (wake-up 3, 2026-12-01 01:05Z): grey subtopic boxes with red "See All (N)" button and
+      the editors' featured videos first (categories_rels.featuredVideos, 491 categories), paper "Recent Blog Posts" block
+      with posts from the same topic, download plate, "Listen or Watch" playlist block (no category has a featured
+      playlist in the data, so a featured staff playlist is picked per category: sidePlaylist()).
+- [x] Subtopic pages: player floated left with title and description beside it, then a 50-per-page video list
+      (thumb, red title, expert, description excerpt) instead of the card grid.
+
 ### Backlog (top first)
 - [ ] Line-break filter for other imported HTML: expert bios, category descriptions, author bios (check a few against live).
 - [ ] Rich-text body on Articles/Pages collections if editors will write those (only posts render `content` today).
-- [ ] Topic page (/baby/sleep) and subtopic page vs live: live embeds a player + list styling; port rules from global.css.
 - [ ] Expert page and /experts wall vs live (expert_wall_* images are in public/theme/images).
 - [ ] Playlists (/playlists, playlist page) vs live.
 - [ ] Top Products, Live TV, Press, Cartoons, About pages vs live (/cartoons shows no images on the preview: check).

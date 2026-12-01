@@ -29,3 +29,8 @@ https://www.kidsinthehouse.com/sites/all/themes/kith/images/socialmedia/facebook
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/socialmedia/twitter-wht.png
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/socialmedia/pinterest-wht.png
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/socialmedia/youtube-wht.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/brick-tile.jpg
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/handprints.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/black-and-white.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/polaroid3.png
+https://www.kidsinthehouse.com/sites/all/themes/kith/css/style-blog.css

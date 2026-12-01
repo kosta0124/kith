@@ -297,6 +297,10 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       Fixed: two posts with the same title by the same author collided ("Value must be unique"); the second now
       gets -2, -3.
 
+- [x] Wake-up 17 (2026-12-01 15:27Z): health check only, nothing to fix. All 221 header and footer links answer 200;
+      none of the 100 expert category walls is empty; support/terms/affiliate/site-maps/premium pages render.
+      Administrator account still not created (api/users/init: initialized false).
+
 ### Backlog (top first)
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,

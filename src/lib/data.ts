@@ -9,6 +9,11 @@ const FEATURED_EXPERTS = [...queues.featuredExperts].reverse() // the old home p
 const rank = (list: number[]) => { const m = new Map(list.map((n, i) => [n, i])); return (d: any) => m.get(Number(d.legacyNid)) ?? 1e9 }
 
 export const db = cache(async () => getPayload({ config }))
+/**
+ * Every read made for a public page goes through the same access rules as an anonymous visitor: drafts and
+ * unpublished documents are never returned, including ones reached through a relationship (a draft video in a playlist).
+ */
+const PUBLIC = { overrideAccess: false } as const
 const cached = <A extends any[], R>(fn: (...a: A) => Promise<R>, key: string, revalidate = 3600) => unstable_cache(fn, [key], { revalidate, tags: ['listings'] })
 
 export const PAGE = 24
@@ -17,7 +22,7 @@ export const cardPost = { title: true, path: true, image: true, summary: true, e
 
 const first = async (collection: any, path: string, depth = 1) => {
   const p = await db()
-  const r = await p.find({ collection, where: { path: { equals: path } }, limit: 1, depth, draft: false })
+  const r = await p.find({ collection, where: { path: { equals: path } }, limit: 1, depth, draft: false, ...PUBLIC })
   return (r.docs[0] as any) || null
 }
 
@@ -38,7 +43,7 @@ export const resolvePath = cache(async (path: string): Promise<Resolved> => {
   if (!hit) hit = await tryIn([['category', 'categories'], ['video', 'videos'], ['article', 'articles'], ['page', 'pages'], ['post', 'posts'], ['expert', 'experts'], ['playlist', 'playlists']])
   if (hit) return hit
   const p = await db()
-  const r = await p.find({ collection: 'redirects', where: { from: { in: [path, path.toLowerCase()] } }, limit: 1, depth: 0 })
+  const r = await p.find({ collection: 'redirects', where: { from: { in: [path, path.toLowerCase()] } }, limit: 1, depth: 0, ...PUBLIC })
   return r.docs[0] ? { type: 'redirect', to: (r.docs[0] as any).to } : null
 })
 
@@ -63,7 +68,7 @@ export const descendantIds = async (id: number): Promise<number[]> => {
 
 export const list = async (collection: 'videos' | 'posts' | 'articles' | 'experts' | 'playlists' | 'pages' | 'authors', where: Where, opts: { page?: number; limit?: number; sort?: string; select?: any; depth?: number } = {}) => {
   const p = await db()
-  return p.find({ collection, where, page: opts.page ?? 1, limit: opts.limit ?? PAGE, sort: opts.sort ?? '-publishedAt', select: opts.select, depth: opts.depth ?? 1, draft: false } as any)
+  return p.find({ collection, where, page: opts.page ?? 1, limit: opts.limit ?? PAGE, sort: opts.sort ?? '-publishedAt', select: opts.select, depth: opts.depth ?? 1, draft: false, ...PUBLIC } as any)
 }
 
 export const videosIn = (catIds: number[], page = 1, limit = PAGE) => list('videos', { categories: { in: catIds } }, { page, limit, sort: '-views', select: cardVideo })
@@ -108,7 +113,7 @@ export const sidePlaylist = cached(async (groupPath: string) => {
   const p: any = await db()
   const r = await p.db.pool.query(`select id from playlists where coalesce(cover, '') <> '' and lower(title) like $1 order by featured desc, id limit 1`, [`%${GROUP_PLAYLIST[groupPath] || 'all parents'}%`])
   if (!r.rows[0]) return null
-  return (await p.findByID({ collection: 'playlists', id: r.rows[0].id, depth: 1, select: { title: true, path: true, cover: true, videos: true } })) as any
+  return (await p.findByID({ collection: 'playlists', id: r.rows[0].id, depth: 1, select: { title: true, path: true, cover: true, videos: true }, ...PUBLIC })) as any
 }, 'sidePlaylist2')
 
 /** Curated playlists for the Top Videos board, each with its first three videos. */
@@ -183,7 +188,7 @@ export const search = async (q: string, limit = 24) => {
   return { videos: await inOrder('videos', vIds, cardVideo), posts: await inOrder('posts', pIds, cardPost), experts: experts.docs }
 }
 
-const POST_FTS2 = `to_tsvector('english', coalesce(title,'') || ' ' || coalesce(keywords,'') || ' ' || regexp_replace(coalesce(body_html,''), '<[^>]+>', ' ', 'g'))`
+const POST_FTS2 = `to_tsvector('english', coalesce(title,'') || ' ' || coalesce(keywords,'') || ' ' || coalesce(search_text,''))`
 
 /** One page of search results: videos and blog posts ranked together (title matches first), plus matching experts. */
 export const searchPage = async (q: string, type: 'all' | 'videos' | 'articles', page = 1, per = 20) => {

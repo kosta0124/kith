@@ -8,7 +8,12 @@ const richText = (n: any): string => (!n ? '' : typeof n.text === 'string' ? n.t
 const plain = (html: string) => html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/\s+/g, ' ').trim()
 /** Keeps the automatic excerpt in step with the body. */
 const setExcerpt = ({ data }: any) => {
-  if (data && (data.bodyHtml !== undefined || data.content !== undefined)) data.excerpt = (plain(data.bodyHtml || '') || richText(data.content).replace(/\s+/g, ' ').trim()).slice(0, 320) || null
+  if (data && (data.bodyHtml !== undefined || data.content !== undefined)) {
+    // whole body as plain text: search reads this, whichever of the two body fields was used
+    const text = [plain(data.bodyHtml || ''), richText(data.content).replace(/\s+/g, ' ').trim()].filter(Boolean).join(' ')
+    data.excerpt = text.slice(0, 320) || null
+    data.searchText = text.slice(0, 200000) || null
+  }
   return data
 }
 const isNew = (data: any) => !data?.legacyNid
@@ -28,6 +33,7 @@ const articleFields: Field[] = [
   { name: 'imageUpload', type: 'upload', relationTo: 'media', label: 'Featured image', validate: need('A featured image', (v, d) => Boolean(v || d?.image)) as any },
   { name: 'summary', type: 'textarea', admin: { description: 'Optional short introduction shown in lists. When empty, the opening of the body is used.' } },
   { name: 'excerpt', type: 'textarea', admin: { readOnly: true, description: 'Filled in automatically from the body each time the post is saved.' } },
+  { name: 'searchText', type: 'textarea', admin: { hidden: true } },
   htmlBody,
   { name: 'content', type: 'richText', label: 'Body' },
   { name: 'expert', type: 'relationship', relationTo: 'experts' },

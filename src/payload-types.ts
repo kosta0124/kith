@@ -444,6 +444,7 @@ export interface Post {
    * Filled in automatically from the body each time the post is saved.
    */
   excerpt?: string | null;
+  searchText?: string | null;
   /**
    * Shown when the rich-text body below is empty.
    */
@@ -615,6 +616,7 @@ export interface Article {
    * Filled in automatically from the body each time the post is saved.
    */
   excerpt?: string | null;
+  searchText?: string | null;
   /**
    * Shown when the rich-text body below is empty.
    */
@@ -1120,6 +1122,7 @@ export interface PostsSelect<T extends boolean = true> {
   imageUpload?: T;
   summary?: T;
   excerpt?: T;
+  searchText?: T;
   bodyHtml?: T;
   content?: T;
   expert?: T;
@@ -1156,6 +1159,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   imageUpload?: T;
   summary?: T;
   excerpt?: T;
+  searchText?: T;
   bodyHtml?: T;
   content?: T;
   expert?: T;

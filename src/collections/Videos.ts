@@ -7,10 +7,35 @@ export const Videos: CollectionConfig = {
   admin: { useAsTitle: 'title', defaultColumns: ['title', 'expert', 'path', '_status'], group: 'Library' },
   access: publicRead,
   versions: { drafts: true, maxPerDoc: 5 },
-  hooks: { afterChange: [revalidateDoc] },
+  hooks: {
+    afterChange: [revalidateDoc],
+    // a new video gets its address from its topic and title (baby/sleep/how-to-...), like the old site did
+    beforeValidate: [async ({ data, req, operation }) => {
+      if (!data) return data
+      const cat = data.primaryCategory ?? (Array.isArray(data.categories) ? data.categories[0] : undefined)
+      const catId = cat && typeof cat === 'object' ? (cat as any).id : cat
+      if (catId && (!Array.isArray(data.categories) || data.categories.length === 0)) data.categories = [catId]
+      if (operation === 'create' && !data.path && data.title && catId) {
+        let base = ''
+        try { base = ((await req.payload.findByID({ collection: 'categories', id: catId, depth: 0, req })) as any).path || '' } catch { /* no topic found */ }
+        if (base) {
+          const slug = String(data.title).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90)
+          let path = `${base}/${slug}`
+          for (let n = 2; n < 50; n++) {
+            const hit = await req.payload.find({ collection: 'videos', where: { path: { equals: path } }, limit: 1, depth: 0, draft: true, req })
+            if (!hit.totalDocs) break
+            path = `${base}/${slug}-${n}`
+          }
+          data.path = path
+        }
+      }
+      return data
+    }],
+    beforeChange: [({ data }) => { if (data._status === 'published' && !data.publishedAt) data.publishedAt = new Date().toISOString(); return data }],
+  },
   fields: [
     { name: 'title', type: 'text', required: true, index: true },
-    pathField(),
+    pathField('Page address without the leading slash. Leave empty on a new video and choose a topic: the address is made from the topic and the title. Changing it later breaks existing links.'),
     { name: 'videoId', type: 'text', index: true, admin: { description: 'Folder name of the video in the S3 bucket (source/{id}/index.m3u8).' } },
     { name: 'duration', type: 'number', admin: { description: 'Length in seconds.' } },
     { name: 'expert', type: 'relationship', relationTo: 'experts', index: true },

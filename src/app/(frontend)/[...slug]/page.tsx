@@ -118,7 +118,7 @@ async function legacyId(kind: string, id: number): Promise<never> {
   const p = await db()
   const cols: [any, string][] = kind === 'node' ? [['videos', 'legacyNid'], ['posts', 'legacyNid'], ['articles', 'legacyNid'], ['experts', 'legacyNid'], ['pages', 'legacyNid'], ['playlists', 'legacyNid']] : [['categories', 'legacyTid'], ['expert-categories', 'legacyTid']]
   for (const [collection, field] of cols) {
-    const r = await p.find({ collection, where: { [field]: { equals: id } }, limit: 1, depth: 0, select: { path: true } as any })
+    const r = await p.find({ collection, where: { [field]: { equals: id } }, limit: 1, depth: 0, overrideAccess: false, select: { path: true } as any })
     if (r.docs[0]) return permanentRedirect(href((r.docs[0] as any).path))
   }
   const red = await p.find({ collection: 'redirects', where: { from: { equals: `${kind}/${id}` } }, limit: 1, depth: 0 })

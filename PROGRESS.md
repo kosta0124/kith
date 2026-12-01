@@ -278,6 +278,17 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       (nosniff, referrer policy, frame options). Public API checked: anonymous users can read published content only;
       create/update/users/media are refused.
 
+- [x] Wake-up 15 (2026-12-01 13:23Z): tested publishing end to end on a local copy with a throw-away editor account
+      (a rich-text post and two videos through the same API the admin screens use; all removed afterwards).
+      Worked: post page, blog index, topic and author listings, sitemap, title search, plain dofollow links.
+      Fixed: (1) DRAFTS WERE PUBLIC on the site: pages read content with full access, so a draft video had a working
+      address and appeared in its topic list. All public reads now use `overrideAccess: false` (PUBLIC in data.ts);
+      draft address is 404 and it is not listed. No drafts existed on the preview, so nothing leaked. (2) Search did
+      not read the body of posts written in the rich-text editor: new column search_text kept on every save
+      (migration 20261201_130000_search_text, index posts_fts3_idx). (3) New videos needed a hand-typed address: now
+      built from topic + title (with -2, -3 if taken); publish date set on first publish; primary topic is added to
+      the topic list automatically.
+
 ### Backlog (top first)
 - [ ] Make the editors' orderings (src/content/queues.json) editable in the admin if Konstantin wants to change them.
 - [ ] The other 13 pages that held server-side code are mostly old premium/checkout pages (premium, go-premium-to-view,

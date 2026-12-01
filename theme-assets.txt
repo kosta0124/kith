@@ -46,3 +46,4 @@ https://www.kidsinthehouse.com/sites/all/themes/kith/images/livetv/askexpert2.pn
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/press/press-media-main-baby-photo.jpg
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/edison-winner.jpg
 https://www.kidsinthehouse.com/sites/all/themes/kith/images/gold-steve.jpg
+https://www.kidsinthehouse.com/sites/all/themes/kith/images/favicon.ico

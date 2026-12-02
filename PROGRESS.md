@@ -424,6 +424,12 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       the cross-site images, 290 KB of it fonts, first byte 79 ms. Franklin Gothic Book and Medium were served as
       WOFF only; added WOFF2 copies (converted with fontTools, 73 -> 56 KB and 68 -> 54 KB) and listed them first in
       @font-face, WOFF stays as fallback. Open Sans 600 is used (two rules), kept.
+      Verified in a clean headless Chrome (uitest/fonts.py): pages download only the WOFF2 files. (The built-in
+      browser pane also listed fragm.woff once; that was its own session cache, not the site.)
+      PROCESS SLIP: I pushed this after checking only that the build log said "Compiled", and the local build had in
+      fact not finished (server would not start: missing preview-props.json). Vercel's own build passed, so nothing
+      broke, but the gate is the exit code: `npm run build > /tmp/build.log 2>&1; echo "exit $?"` must print 0,
+      and the local server must answer 200, before any push.
 
 ### Backlog (top first)
 - [ ] LOAD, optional: subtopic pages run about 17-19 queries and expert pages 12 (fine); consider 503 + Retry-After

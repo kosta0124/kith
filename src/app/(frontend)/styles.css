@@ -448,3 +448,9 @@ blockquote.expert-quote::after { content: ''; position: absolute; left: 88%; bot
 .player-wall-box a.btn-red { margin-top: 8px; }
 .player-wall-box a.wall-login { color: #fff; margin-left: 14px; text-decoration: underline; }
 @media (max-width: 700px) { .watched { columns: 1; } .player-wall-box strong { font-size: 16px; } .player-wall-box p { font-size: 13px; } }
+
+/* ---- member home: rows of recommended videos ---- */
+.for-you { margin-bottom: 26px; }
+.for-you-row { margin-bottom: 18px; }
+.for-you-row h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px; font-size: 17px; }
+.for-you-row h3 .see-all { font-size: 13px; font-weight: 400; }

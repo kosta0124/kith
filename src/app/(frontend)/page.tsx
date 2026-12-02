@@ -3,6 +3,7 @@ import React from 'react'
 import { trendingVideos, featuredExperts, latestPosts, topCategories, list } from '@/lib/data'
 import { href, img, strip, SITE, THEME, LEGACY_FILES } from '@/lib/urls'
 import { VideoGrid, JsonLd } from '@/components/ui'
+import ForYou from '@/components/member/ForYou'
 
 export const revalidate = 600
 export const metadata = { keywords: 'parenting styles, parenting tips', alternates: { canonical: SITE } }
@@ -24,6 +25,8 @@ export default async function Home() {
           </form>
         </div>
       </section>
+
+      <ForYou />
 
       <section>
         <h2 className="block-title">Trending Videos</h2>

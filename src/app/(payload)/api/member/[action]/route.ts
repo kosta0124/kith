@@ -1,5 +1,6 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { homeFor } from '@/lib/recommend'
 import { checkPassword, hashPassword, memberIdFrom, ROLES, sameOrigin, signInCookies, signOutCookies, validEmail } from '@/lib/member-auth'
 
 /**
@@ -93,9 +94,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ action:
 
 export async function GET(req: Request, { params }: { params: Promise<{ action: string }> }) {
   const { action } = await params
-  if (action !== 'me') return fail('Not found.', 404)
+  if (action !== 'me' && action !== 'home') return fail('Not found.', 404)
   const id = memberIdFrom(req.headers.get('cookie'))
   if (!id) return json({ member: null }, 200)
+  if (action === 'home') {
+    // the signed-in member's own home page rows (recommendations)
+    const home = await homeFor(id)
+    return home ? json({ member: true, ...home }) : json({ member: null }, 200, signOutCookies())
+  }
   const payload: any = await getPayload({ config })
   const m = (await payload.find({ collection: 'members', where: { id: { equals: id } }, limit: 1, depth: 0, pagination: false })).docs[0]
   if (!m) return json({ member: null }, 200, signOutCookies())

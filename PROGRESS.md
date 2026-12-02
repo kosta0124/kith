@@ -197,8 +197,22 @@ Status:
     admin can set a new password), sign-up abuse protection beyond the same-origin check, account deletion by the
     member, recommendations and the personal home page (next), Stripe plans (step 4).
   * I did not create any member on the preview (creating accounts there is his to do).
-- Step 3, second part next: recommendations from interests, children's ages and watch history; personal home page
-  for signed-in members.
+- Step 3, second part DONE 2026-12-02 07:00Z: recommendations and the personal home page.
+  lib/recommend.ts homeFor(memberId) builds rows with a readable reason, in this order: "Because you watched
+  {topic}" (topics of the last videos, two at most), "While you are expecting", "For your baby / toddler /
+  preschooler / school-age child / teen" (from the children's ages: under 1, 1-2, 3-4, 5-12, 13+), "More on
+  {topic}" (interests chosen at sign-up, four at most), "From {age group}" (group interests), and always "Popular
+  with parents". Each row: four videos, a daily-changing pick from the 40 most watched of that topic (cached lists),
+  never a watched video, never the same video twice. Endpoint GET /api/member/home; components/member/ForYou.tsx
+  shows the rows at the top of the home page for signed-in members only (visitors get the same static home page);
+  login and sign-up now land on the home page unless they came from a video.
+  Tested locally (curl + uitest/foryou.py): rows match the profile, change after watching, watched videos drop out.
+  Thumbnails cannot load in the workspace (no route to the video CDN); check them on the preview when signed in.
+- Step 4 next: Stripe plans (Free / Premium $5 / Premium+ $20). Needs from Konstantin: a Stripe account and its
+  keys added in Vercel (secret key, webhook signing secret, publishable key); I must not handle the keys in chat.
+  Can be built and tested first against Stripe test mode once he adds test keys. Until then prepare: plan field
+  already exists; ads hook (VAST) for free members; "no ads" flag for paid.
+- Step 5 (video upload pipeline) needs his AWS key; step 6 (AI agent, text) needs a model API key.
 
 ## Improvement loop (hourly, started 2026-11-30 at Konstantin's request)
 His words: "go to https://kith-iota.vercel.app/ and test all functionality, create self improvement loop that wakes up

@@ -12,6 +12,7 @@ export default function Account({ groups }: { groups: Group[] }) {
   const [watched, setWatched] = useState<{ title: string; path: string }[]>([])
   const [msg, setMsg] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false)
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '' })
+  const [del, setDel] = useState('')
   const [paid, setPaid] = useState(false); const [hasBilling, setHasBilling] = useState(false); const [planStatus, setPlanStatus] = useState<string | null>(null)
 
   useEffect(() => {
@@ -76,6 +77,14 @@ export default function Account({ groups }: { groups: Group[] }) {
         {msg && <p className="form-ok" role="status">{msg}</p>}
         <button type="submit" className="btn-red" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>
       </form>
+      <details className="danger-zone">
+        <summary>Delete my account</summary>
+        <p className="hint">This removes your profile, interests, watch history and notes for good. It cannot be undone.</p>
+        <form className="member-form narrow" onSubmit={async (e) => { e.preventDefault(); setError(''); setBusy(true); try { await call('delete', { password: del }); window.location.assign('/') } catch (err) { setError((err as Error).message); setBusy(false) } }}>
+          <label>Your password<input type="password" required autoComplete="current-password" value={del} onChange={(e) => setDel(e.target.value)} /></label>
+          <button type="submit" className="btn-red" disabled={busy || !del}>Delete my account for good</button>
+        </form>
+      </details>
     </div>
   )
 }

@@ -8,6 +8,7 @@ import { promisify } from 'util'
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>
 export const COOKIE = 'kith_member' // signed, HttpOnly: who is signed in
 export const HINT = 'kith_m' // readable by the page: "someone is signed in" (no identity in it)
+export const PLAN = 'kith_p' // readable by the page: the member's plan (free | premium | premium_plus), so the player knows about ads
 const DAYS = 30
 const secret = () => process.env.PAYLOAD_SECRET || 'dev-secret'
 
@@ -43,8 +44,9 @@ export const memberIdFrom = (cookieHeader: string | null | undefined): number | 
 }
 
 const attrs = (maxAge: number, httpOnly: boolean) => `Path=/; Max-Age=${maxAge}; SameSite=Lax${httpOnly ? '; HttpOnly' : ''}${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`
-export const signInCookies = (memberId: number) => [`${COOKIE}=${sessionValue(memberId)}; ${attrs(DAYS * 86400, true)}`, `${HINT}=1; ${attrs(DAYS * 86400, false)}`]
-export const signOutCookies = () => [`${COOKIE}=; ${attrs(0, true)}`, `${HINT}=; ${attrs(0, false)}`]
+export const planCookie = (plan: string) => `${PLAN}=${['premium', 'premium_plus'].includes(plan) ? plan : 'free'}; ${attrs(DAYS * 86400, false)}`
+export const signInCookies = (memberId: number, plan = 'free') => [`${COOKIE}=${sessionValue(memberId)}; ${attrs(DAYS * 86400, true)}`, `${HINT}=1; ${attrs(DAYS * 86400, false)}`, planCookie(plan)]
+export const signOutCookies = () => [`${COOKIE}=; ${attrs(0, true)}`, `${HINT}=; ${attrs(0, false)}`, `${PLAN}=; ${attrs(0, false)}`]
 
 /** Requests that change something must come from the site's own pages. */
 export const sameOrigin = (req: Request) => {

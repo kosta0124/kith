@@ -257,9 +257,23 @@ Status:
   header shows "Ask the guide" for signed-in members. Tested with the stand-in (curl + uitest/guide.py): free
   member refused, premium answered with links and cards, use counted, notes saved, allowance enforced.
   NOT TESTED with the real model (no key). Voice/video for Premium+ is not built (he said decide later).
-- LEFT IN PHASE 8 that needs nothing from him: ads hook (VAST pre-roll for free members only, none for visitors'
-  3 free videos or paid members: needs a readable plan cookie), "forgot password" and email verification once a mail
-  service exists, member self-delete, a how-to for him. Everything else waits for his keys (Stripe, AWS, model).
+- DONE 2026-12-02 11:10Z, the parts that needed nothing from him:
+  * Ads hook: lib/vast.ts, a small VAST client (wrappers up to 4 deep, MP4 linear ads, impression / start /
+    quartiles / complete / skip / click pings, skip offset, click-through). The player shows one pre-roll to
+    signed-in FREE members only; visitors (their 3 free videos) and paid members get none; no ad or no answer in 4 s
+    = the video just starts. ON when NEXT_PUBLIC_VAST_TAG is set (a build-time value: redeploy after setting).
+    Tested locally with a test tag, wrapper and ad file (uitest/ads.py, uitest/vast/): all pings arrived.
+    If his network needs Google IMA or VPAID, this client is not enough: swap in the IMA SDK then.
+  * Readable plan cookie kith_p (free | premium | premium_plus), set at login/sign-up and refreshed whenever the
+    member's data is read, so the player knows without asking the server.
+  * Members can delete their own account from /account (password needed; refused while a paid plan is running).
+  * /premium is now a "Membership plans" page (Free, Premium $5, Premium+ $20) behind the Premium tab; the old
+    Drupal premium page is no longer shown.
+- STILL OPEN in Phase 8: "forgot password" + email verification (mail service), voice/video agent for Premium+
+  (he said later), automatic expert match on upload, a how-to for him. Everything else waits for his keys:
+  STRIPE_SECRET_KEY + STRIPE_WEBHOOK_SECRET, AWS key + MEDIACONVERT_ROLE_ARN (+ S3_BUCKET, S3_REGION),
+  ANTHROPIC_API_KEY, NEXT_PUBLIC_VAST_TAG. When a key appears: test that feature for real and fix what the
+  stand-in could not show.
 
 ## Improvement loop (hourly, started 2026-11-30 at Konstantin's request)
 His words: "go to https://kith-iota.vercel.app/ and test all functionality, create self improvement loop that wakes up

@@ -3,7 +3,7 @@ import config from '@payload-config'
 import { homeFor } from '@/lib/recommend'
 import { ALLOWANCE, ask, guideOn, usedThisMonth } from '@/lib/guide'
 import { billingOn, checkoutUrl, isPaidPlan, portalUrl } from '@/lib/billing'
-import { checkPassword, hashPassword, memberIdFrom, ROLES, sameOrigin, signInCookies, signOutCookies, validEmail } from '@/lib/member-auth'
+import { checkPassword, hashPassword, memberIdFrom, planCookie, ROLES, sameOrigin, signInCookies, signOutCookies, validEmail } from '@/lib/member-auth'
 
 /**
  * Member accounts: /api/member/signup, login, logout, me (GET = my profile and history, POST = save my profile).
@@ -61,7 +61,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ action:
     const existing = await payload.find({ collection: 'members', where: { email: { equals: email } }, limit: 1, depth: 0, pagination: false })
     if (existing.docs.length) return fail('An account with this email already exists. Please log in instead.', 409)
     const m = await payload.create({ collection: 'members', data: { ...profile, email, plan: 'free', passwordHash: await hashPassword(password), lastLoginAt: new Date().toISOString() }, depth: 0 })
-    return json({ ok: true, member: publicMember(m) }, 200, signInCookies(m.id))
+    return json({ ok: true, member: publicMember(m) }, 200, signInCookies(m.id, m.plan))
   }
 
   if (action === 'login') {
@@ -75,7 +75,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ action:
     if (!m || !(await checkPassword(password, m.passwordHash))) { failed(email); return wrong() }
     tries.delete(email)
     await payload.db.pool.query('update members set last_login_at = now() where id = $1', [m.id])
-    return json({ ok: true, member: publicMember(m) }, 200, signInCookies(m.id))
+    return json({ ok: true, member: publicMember(m) }, 200, signInCookies(m.id, m.plan))
   }
 
   if (action === 'me') {
@@ -91,6 +91,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ action:
     }
     const m = await payload.update({ collection: 'members', id, data: profile, depth: 0 })
     return json({ ok: true, member: publicMember(m) })
+  }
+  if (action === 'delete') {
+    // a member removes their own account: profile, interests, watch history, chat allowance and notes all go
+    const id = memberIdFrom(req.headers.get('cookie'))
+    if (!id) return fail('Please log in.', 401)
+    const cur = (await payload.find({ collection: 'members', where: { id: { equals: id } }, limit: 1, depth: 0, pagination: false, showHiddenFields: true })).docs[0]
+    if (!cur) return json({ ok: true }, 200, signOutCookies())
+    if (!(await checkPassword(String(body.password || ''), cur.passwordHash))) return fail('Your password is not correct.', 401)
+    if (cur.plan !== 'free' && cur.stripeSubscriptionId) return fail('Please cancel your paid plan first (Change card, switch plan or cancel), then delete the account.', 409)
+    await payload.delete({ collection: 'members', id })
+    return json({ ok: true }, 200, signOutCookies())
   }
   if (action === 'chat') {
     // one question to the guide; the conversation so far comes from the browser and is not stored
@@ -141,7 +152,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ action: 
     const row = (await p.db.pool.query('select plan::text, name from members where id = $1', [mid])).rows[0]
     if (!row) return json({ member: null, on: guideOn() }, 200, signOutCookies())
     const allowance = ALLOWANCE[row.plan] || 0
-    return json({ member: true, name: row.name, plan: row.plan, on: guideOn(), allowance, used: allowance ? await usedThisMonth(mid) : 0, paid: billingOn() })
+    return json({ member: true, name: row.name, plan: row.plan, on: guideOn(), allowance, used: allowance ? await usedThisMonth(mid) : 0, paid: billingOn() }, 200, [planCookie(row.plan)])
   }
   if (action === 'plans') return json({ paid: billingOn() }) // whether paid plans can be bought yet
   if (action !== 'me' && action !== 'home') return fail('Not found.', 404)
@@ -150,12 +161,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ action: 
   if (action === 'home') {
     // the signed-in member's own home page rows (recommendations)
     const home = await homeFor(id)
-    return home ? json({ member: true, ...home }) : json({ member: null }, 200, signOutCookies())
+    return home ? json({ member: true, name: home.name, rows: home.rows }, 200, [planCookie(home.plan)]) : json({ member: null }, 200, signOutCookies())
   }
   const payload: any = await getPayload({ config })
   const m = (await payload.find({ collection: 'members', where: { id: { equals: id } }, limit: 1, depth: 0, pagination: false })).docs[0]
   if (!m) return json({ member: null }, 200, signOutCookies())
   const watched = (await payload.db.pool.query(
     `select v.title, v.path, v.video_id as "videoId", w.last_at as "lastAt" from kith_watch w join videos v on v.id = w.video_id where w.member_id = $1 and v._status = 'published' order by w.last_at desc limit 24`, [id])).rows
-  return json({ member: publicMember(m), watched, paid: billingOn() })
+  return json({ member: publicMember(m), watched, paid: billingOn() }, 200, [planCookie(m.plan)]) // keeps the plan cookie in step with Stripe
 }

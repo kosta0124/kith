@@ -26,7 +26,7 @@ const shuffled = <T,>(list: T[], seed: number) => {
   return a
 }
 
-export const homeFor = async (memberId: number): Promise<{ name: string; rows: Row[] } | null> => {
+export const homeFor = async (memberId: number): Promise<{ name: string; plan: string; rows: Row[] } | null> => {
   const p: any = await db()
   const m = (await p.find({ collection: 'members', where: { id: { equals: memberId } }, limit: 1, depth: 0, pagination: false })).docs[0]
   if (!m) return null
@@ -72,5 +72,5 @@ export const homeFor = async (memberId: number): Promise<{ name: string; rows: R
   // 4. always: what other parents watch most
   const popular = (await trendingVideos(40) as any[]).filter((v) => !watched.has(v.id) && !used.has(v.id)).slice(0, 4)
   if (popular.length >= 3) rows.push({ title: 'Popular with parents', link: '/playlists', videos: popular.map(card) })
-  return { name: m.name, rows }
+  return { name: m.name, plan: m.plan as string, rows }
 }

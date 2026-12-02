@@ -473,3 +473,23 @@ blockquote.expert-quote::after { content: ''; position: absolute; left: 88%; bot
 .guide-form { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; margin-bottom: 8px; }
 .guide-form textarea { font: inherit; padding: 9px 10px; border: 1px solid #bbb; border-radius: 4px; resize: vertical; width: 100%; box-sizing: border-box; }
 .guide-form button[disabled] { opacity: .6; }
+
+.danger-zone { margin-top: 28px; border-top: 1px solid #ddd; padding-top: 12px; }
+.danger-zone summary { cursor: pointer; color: #666; }
+
+/* ---- pre-roll ad in the player (free members) ---- */
+.player-ad { position: relative; width: 100%; height: 100%; background: #000; }
+.player-ad video { width: 100%; height: 100%; display: block; cursor: pointer; }
+.player-ad .ad-label { position: absolute; left: 10px; top: 10px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; padding: 3px 8px; border-radius: 3px; }
+.player-ad .ad-skip { position: absolute; right: 10px; bottom: 14px; background: rgba(0,0,0,.7); color: #fff; font-size: 13px; padding: 7px 12px; border: 1px solid rgba(255,255,255,.5); border-radius: 3px; }
+.player-ad button.ad-skip { cursor: pointer; }
+.player-ad .ad-resume { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--red); color: #fff; border: 0; border-radius: 4px; padding: 10px 18px; font-weight: 700; cursor: pointer; }
+/* ---- plans page ---- */
+.plans-page .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin: 18px 0 26px; }
+.plans-page .plan-card { border: 1px solid #ccc; border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 8px; background: #fff; }
+.plans-page .plan-card.best { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
+.plans-page .plan-card h2 { margin: 0; font-size: 20px; }
+.plans-page .plan-card .price { font-size: 26px; font-weight: 700; }
+.plans-page .plan-card .price small { font-size: 13px; font-weight: 400; color: #666; }
+.plans-page .plan-card ul { margin: 0 0 6px; padding-left: 18px; flex: 1; }
+.plans-page .plan-card li { margin-bottom: 4px; }

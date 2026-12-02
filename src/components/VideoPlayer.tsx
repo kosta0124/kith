@@ -1,6 +1,7 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
 import { report } from './Hit'
+import { adTag, loadAd, ping, type Ad } from '@/lib/vast'
 
 type Props = { hls?: string; mp4?: { label: string; src: string }[]; poster?: string; title: string; autoPlay?: boolean; onEnded?: () => void; videoId?: string | null }
 
@@ -31,6 +32,10 @@ export default function VideoPlayer({ hls, mp4 = [], poster, title, autoPlay, on
   const resume = useRef(0)
   const counted = useRef(false)
   const [wall, setWall] = useState(false)
+  const [ad, setAd] = useState<Ad | null>(null)
+  const [adTime, setAdTime] = useState(0)
+  const adRef = useRef<HTMLVideoElement>(null)
+  const fired = useRef(new Set<string>())
   // playlists start the next video without another click
   useEffect(() => { if (autoPlay) start() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -41,10 +46,17 @@ export default function VideoPlayer({ hls, mp4 = [], poster, title, autoPlay, on
       const i = mp4.findIndex((s) => parseInt(s.label, 10) <= want)
       setQ(i < 0 ? mp4.length - 1 : i)
     }
-    setOn(true)
+    // free members see one ad first; if there is none, or it cannot load within four seconds, the video just starts
+    const tag = adTag()
+    if (tag && !fired.current.has('tried')) {
+      fired.current.add('tried')
+      Promise.race([loadAd(tag), new Promise<null>((r) => setTimeout(() => r(null), 4000))]).then((a) => (a ? setAd(a) : setOn(true))).catch(() => setOn(true))
+    } else setOn(true)
     // one play per video per page view, for the statistics
     if (videoId && !counted.current) { counted.current = true; report({ play: String(videoId) }) }
   }
+
+  const endAd = () => { setAd(null); setOn(true) }
 
   useEffect(() => {
     const video = ref.current
@@ -77,7 +89,21 @@ export default function VideoPlayer({ hls, mp4 = [], poster, title, autoPlay, on
   return (
     <div className="player-wrap">
       <div className="player">
-        {wall ? (
+        {ad ? (
+          <div className="player-ad">
+            <video ref={adRef} src={ad.media} autoPlay playsInline aria-label="Advertisement"
+              onPlay={() => { if (!fired.current.has('impression')) { fired.current.add('impression'); ping(ad.impressions); ping(ad.tracking.start); ping(ad.tracking.creativeView) } }}
+              onTimeUpdate={(e) => { const v = e.currentTarget; setAdTime(v.currentTime); const q = v.duration ? v.currentTime / v.duration : 0; for (const [name, at] of [['firstQuartile', 0.25], ['midpoint', 0.5], ['thirdQuartile', 0.75]] as const) if (q >= at && !fired.current.has(name)) { fired.current.add(name); ping(ad.tracking[name]) } }}
+              onEnded={() => { ping(ad.tracking.complete); endAd() }}
+              onError={() => { ping(ad.errors); endAd() }}
+              onClick={() => { if (ad.click) { ping(ad.clickTracking); window.open(ad.click, '_blank', 'noopener'); adRef.current?.pause() } }} />
+            <span className="ad-label">Advertisement{ad.click ? ' · click to learn more' : ''}</span>
+            {ad.skipAfter !== undefined && (adTime >= ad.skipAfter
+              ? <button type="button" className="ad-skip" onClick={() => { ping(ad.tracking.skip); endAd() }}>Skip ad</button>
+              : <span className="ad-skip">Skip in {Math.ceil(ad.skipAfter - adTime)}</span>)}
+            {adRef.current?.paused && adTime > 0 && <button type="button" className="ad-resume" onClick={() => adRef.current?.play()}>Continue</button>}
+          </div>
+        ) : wall ? (
           <div className="player-wall" role="dialog" aria-label="Create a free account to keep watching">
             {poster && <img src={poster} alt="" />}
             <div className="player-wall-box">

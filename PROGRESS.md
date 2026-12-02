@@ -399,6 +399,14 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       150 random at once ok (median 1.2 s, max 2.6 s).
       Local note: to re-measure an already rendered page, stop the server and delete .next/server/route-cache.
 
+- [x] Wake-up 26 (2026-12-02 00:41Z): preview healthy, no new content there. Tested the lists cached in wake-up 24
+      against publishing (local copy, throw-away admin, removed): a new post appears in "Related articles" on other
+      pages of its topic at once, unpublishing removes it. FOUND: deleting a post left it in the cached lists (links
+      to a 404 for up to an hour), because nothing refreshed the caches on delete. Fixed: afterDelete hook
+      (revalidateDeleted in hooks/revalidate.ts) on videos, posts, articles, experts, topics, playlists, pages,
+      authors and expert categories; authors and expert categories also got the after-save refresh they lacked.
+      Retested: publish -> listed, unpublish -> gone and page 404, republish -> back, delete -> gone and page 404.
+
 ### Backlog (top first)
 - [ ] LOAD, optional: subtopic pages run about 17-19 queries and expert pages 12 (fine); consider 503 + Retry-After
       when the pool queue is long; re-run the 40/80/150 bursts (one at a time, polled) after any change to data.ts or

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { revalidateDoc, revalidateDeleted } from '../hooks/revalidate'
 import { pathField, legacyFields, legacyImage, openRead, autoPath, slugify, hideFromContributors } from '../fields/common'
 
 export const Authors: CollectionConfig = {
@@ -7,7 +8,7 @@ export const Authors: CollectionConfig = {
   admin: { useAsTitle: 'name', defaultColumns: ['name', 'path', 'postCount'], group: 'Blog', hidden: hideFromContributors },
   access: openRead,
   // name -> slug -> address, so a new author only needs a name
-  hooks: { beforeValidate: [({ data, originalDoc }) => { if (data && !data.slug && !originalDoc?.slug && data.name) data.slug = slugify(data.name); return data }, autoPath('authors', (d) => (d.slug ? `blogs/${d.slug}` : undefined))] },
+  hooks: { afterChange: [revalidateDoc], afterDelete: [revalidateDeleted], beforeValidate: [({ data, originalDoc }) => { if (data && !data.slug && !originalDoc?.slug && data.name) data.slug = slugify(data.name); return data }, autoPath('authors', (d) => (d.slug ? `blogs/${d.slug}` : undefined))] },
   fields: [
     { name: 'name', type: 'text', required: true },
     { name: 'slug', type: 'text', required: true, unique: true, index: true, admin: { description: 'Used in post addresses: /blogs/{slug}/{post}. Leave empty on a new author: it is made from the name.' } },

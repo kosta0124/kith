@@ -1,6 +1,6 @@
 import type { CollectionConfig, Field, Where } from 'payload'
 import { pathField, seoFields, legacyFields, legacyImage, publicRead, htmlBody, isLegacy, hideFromContributors } from '../fields/common'
-import { revalidateDoc } from '../hooks/revalidate'
+import { revalidateDoc, revalidateDeleted } from '../hooks/revalidate'
 import { isStaff, loggedIn } from './Users'
 
 /** Plain text of a rich-text body. */
@@ -62,7 +62,7 @@ export const Posts: CollectionConfig = {
   },
   versions: { drafts: { schedulePublish: true }, maxPerDoc: 10 },
   hooks: {
-    afterChange: [revalidateDoc],
+    afterChange: [revalidateDoc], afterDelete: [revalidateDeleted],
     beforeChange: [setExcerpt, ({ data, req, operation, originalDoc }) => {
       const staff = ['admin', 'editor'].includes((req.user as any)?.role)
       if (operation === 'create' && req.user) { data.createdBy = req.user.id; if (!data.author && (req.user as any).author) data.author = (req.user as any).author }
@@ -99,6 +99,6 @@ export const Articles: CollectionConfig = {
   admin: { useAsTitle: 'title', defaultColumns: ['title', 'path', 'publishedAt', '_status'], group: 'Blog', hidden: hideFromContributors },
   access: publicRead,
   versions: { drafts: true, maxPerDoc: 5 },
-  hooks: { afterChange: [revalidateDoc], beforeChange: [setExcerpt] },
+  hooks: { afterChange: [revalidateDoc], afterDelete: [revalidateDeleted], beforeChange: [setExcerpt] },
   fields: articleFields,
 }

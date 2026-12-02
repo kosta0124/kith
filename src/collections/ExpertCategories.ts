@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { revalidateDoc, revalidateDeleted } from '../hooks/revalidate'
 import { pathField, seoFields, legacyFields, openRead, autoPath, slugify, hideFromContributors } from '../fields/common'
 
 export const ExpertCategories: CollectionConfig = {
@@ -6,7 +7,7 @@ export const ExpertCategories: CollectionConfig = {
   labels: { singular: 'Expert category', plural: 'Expert categories' },
   admin: { useAsTitle: 'name', defaultColumns: ['name', 'path'], group: 'Library', hidden: hideFromContributors },
   access: openRead,
-  hooks: { beforeValidate: [autoPath('expert-categories', (d) => (d.name ? `experts/${slugify(d.name)}` : undefined))] },
+  hooks: { afterChange: [revalidateDoc], afterDelete: [revalidateDeleted], beforeValidate: [autoPath('expert-categories', (d) => (d.name ? `experts/${slugify(d.name)}` : undefined))] },
   fields: [
     { name: 'name', type: 'text', required: true },
     pathField(),

@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { pathField, seoFields, legacyFields, legacyImage, openRead, autoPath, slugify, hideFromContributors } from '../fields/common'
-import { revalidateDoc } from '../hooks/revalidate'
+import { revalidateDoc, revalidateDeleted } from '../hooks/revalidate'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
@@ -8,7 +8,7 @@ export const Categories: CollectionConfig = {
   admin: { useAsTitle: 'name', defaultColumns: ['name', 'path', 'level'], group: 'Library', hidden: hideFromContributors },
   access: openRead,
   // a new topic sits under its parent: {parent address}/{name}; its level follows the parent
-  hooks: { afterChange: [revalidateDoc], beforeValidate: [autoPath('categories', async (d, req) => {
+  hooks: { afterChange: [revalidateDoc], afterDelete: [revalidateDeleted], beforeValidate: [autoPath('categories', async (d, req) => {
     if (!d.name) return undefined
     const pid = d.parent && typeof d.parent === 'object' ? d.parent.id : d.parent
     if (!pid) return slugify(d.name)

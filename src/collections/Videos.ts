@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { pathField, seoFields, legacyFields, legacyImage, publicRead, hideFromContributors } from '../fields/common'
-import { revalidateDoc } from '../hooks/revalidate'
+import { revalidateDoc, revalidateDeleted } from '../hooks/revalidate'
 
 export const Videos: CollectionConfig = {
   slug: 'videos',
@@ -8,7 +8,7 @@ export const Videos: CollectionConfig = {
   access: publicRead,
   versions: { drafts: true, maxPerDoc: 5 },
   hooks: {
-    afterChange: [revalidateDoc],
+    afterChange: [revalidateDoc], afterDelete: [revalidateDeleted],
     // a new video gets its address from its topic and title (baby/sleep/how-to-...), like the old site did
     beforeValidate: [async ({ data, req, operation, originalDoc }) => {
       if (!data) return data

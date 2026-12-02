@@ -1,12 +1,12 @@
 import type { CollectionConfig } from 'payload'
 import { pathField, seoFields, legacyFields, legacyImage, openRead, autoPath, slugify, hideFromContributors } from '../fields/common'
-import { revalidateDoc } from '../hooks/revalidate'
+import { revalidateDoc, revalidateDeleted } from '../hooks/revalidate'
 
 export const Playlists: CollectionConfig = {
   slug: 'playlists',
   admin: { useAsTitle: 'title', defaultColumns: ['title', 'path'], group: 'Library', hidden: hideFromContributors },
   access: openRead,
-  hooks: { afterChange: [revalidateDoc], beforeValidate: [autoPath('playlists', (d) => (d.title ? `playlist/${slugify(d.title)}` : undefined))] },
+  hooks: { afterChange: [revalidateDoc], afterDelete: [revalidateDeleted], beforeValidate: [autoPath('playlists', (d) => (d.title ? `playlist/${slugify(d.title)}` : undefined))] },
   fields: [
     { name: 'title', type: 'text', required: true },
     pathField(),

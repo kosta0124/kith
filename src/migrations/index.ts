@@ -14,6 +14,7 @@ import * as migration_20261201_173000_setup_code_field from './20261201_173000_s
 import * as migration_20261202_050000_stats from './20261202_050000_stats';
 import * as migration_20261202_060000_members from './20261202_060000_members';
 import * as migration_20261202_080000_billing from './20261202_080000_billing';
+import * as migration_20261202_090000_video_jobs from './20261202_090000_video_jobs';
 
 export const migrations = [
   {
@@ -90,5 +91,10 @@ export const migrations = [
     up: migration_20261202_080000_billing.up,
     down: migration_20261202_080000_billing.down,
     name: '20261202_080000_billing',
+  },
+  {
+    up: migration_20261202_090000_video_jobs.up,
+    down: migration_20261202_090000_video_jobs.down,
+    name: '20261202_090000_video_jobs',
   },
 ];

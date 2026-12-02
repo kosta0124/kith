@@ -38,7 +38,9 @@ export const Videos: CollectionConfig = {
   fields: [
     { name: 'title', type: 'text', required: true, index: true },
     pathField('Page address without the leading slash. Leave empty on a new video and choose a topic: the address is made from the topic and the title. Changing it later breaks existing links.'),
-    { name: 'videoId', type: 'text', index: true, admin: { description: 'Folder name of the video in the S3 bucket (source/{id}/index.m3u8).' } },
+    // upload control: sends the file to S3 and follows the transcoding and transcript (lib/video-pipeline.ts)
+    { name: 'videoUpload', type: 'ui', admin: { components: { Field: '/components/admin/VideoUpload#VideoUpload' } } },
+    { name: 'videoId', type: 'text', index: true, admin: { description: 'Folder name of the video in the S3 bucket (source/{id}/index.m3u8). Filled in by the upload above.' } },
     { name: 'duration', type: 'number', admin: { description: 'Length in seconds.' } },
     { name: 'expert', type: 'relationship', relationTo: 'experts', index: true },
     { name: 'primaryCategory', type: 'relationship', relationTo: 'categories', index: true },

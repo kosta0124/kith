@@ -227,7 +227,23 @@ Status:
   webhook endpoint https://kith-iota.vercel.app/api/stripe/webhook for the four events above and copy its signing
   secret into Vercel as STRIPE_WEBHOOK_SECRET; switch on the customer portal in Stripe; redeploy.
   Still to build for plans: "no ads" for paid members and the VAST hook for free members (with step 6 the chat).
-- Step 5 (video upload pipeline) needs his AWS key; step 6 (AI agent, text) needs a model API key.
+- Step 5 CODE DONE 2026-12-02 09:10Z, waiting for his AWS key and role:
+  lib/video-pipeline.ts: begin (reserve a 13-digit video id, presigned PUT to s3://kith/incoming/{id}/file),
+  start (MediaConvert job: HLS index.m3u8 + index_{720,540,360,270}p, MP4 index_{res}p.mp4, two stills; Transcribe
+  job en-US to transcripts/{id}.json), advance (polled from the admin page: when transcoding is done copy a still to
+  thumb_270p_0.jpg and set videoId and duration on the video draft; when the transcript is done save it and
+  suggest topic and tags from the 20 most similar published videos; only empty fields are filled). State in
+  kith_video_jobs (migration 20261202_090000_video_jobs). Endpoints /api/video-pipeline/begin|start|status (staff
+  only). Admin: "Video file" box on the video page (components/admin/VideoUpload.tsx, a ui field).
+  ON when S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY and MEDIACONVERT_ROLE_ARN are set (S3_REGION, VIDEO_BUCKET
+  default kith). VIDEO_PIPELINE_FAKE=1 = stand-in for AWS used in local tests (uitest/vupload.py): upload,
+  progress, done, fields filled, suggested topic "How to get your baby to sleep?" for a sleep transcript.
+  NOT TESTED AGAINST REAL AWS: the MediaConvert job settings, Transcribe call, presigned upload and CORS. Expect to
+  adjust jobSettings() on the first real upload. Expert is still chosen by the editor (no automatic match).
+  His steps are in docs/aws-video-upload-setup.md (sent to him 2026-12-02): MediaConvert role, IAM user + policy,
+  bucket CORS, env vars in Vercel. Setting S3_BUCKET also switches on picture uploads (prefix uploads/); how those
+  are served (CloudFront path) must be checked on the first real upload.
+- Step 6 (AI agent, text) needs a model API key from him. Not started.
 
 ## Improvement loop (hourly, started 2026-11-30 at Konstantin's request)
 His words: "go to https://kith-iota.vercel.app/ and test all functionality, create self improvement loop that wakes up

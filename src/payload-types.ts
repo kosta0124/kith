@@ -159,7 +159,7 @@ export interface Video {
    */
   path: string;
   /**
-   * Folder name of the video in the S3 bucket (source/{id}/index.m3u8).
+   * Folder name of the video in the S3 bucket (source/{id}/index.m3u8). Filled in by the upload above.
    */
   videoId?: string | null;
   /**

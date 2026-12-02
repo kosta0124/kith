@@ -415,6 +415,11 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       VERCEL is set and S3_BUCKET is not, a post may be published without a picture (uploadsOff in Posts.ts); the
       rule returns by itself once the bucket is configured. Tested locally in the three cases.
 
+- [x] Wake-up 28 (2026-12-02 02:44Z): health check only, nothing to fix and nothing pushed. Thirteen main pages
+      answer 200; no new content on the preview; page caching checked on five pages (first request MISS in
+      0.4-1.4 s, then HIT in about 50 ms; an immediate second request can still be a MISS because the cache write
+      lands a moment later).
+
 ### Backlog (top first)
 - [ ] LOAD, optional: subtopic pages run about 17-19 queries and expert pages 12 (fine); consider 503 + Retry-After
       when the pool queue is long; re-run the 40/80/150 bursts (one at a time, polled) after any change to data.ts or

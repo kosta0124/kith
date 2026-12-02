@@ -110,8 +110,8 @@ h1 { font-size: 28px; text-transform: none; color: #565656; margin-bottom: 12px;
 
 /* ---- page frame, tabs, home page and footer, ported from the old theme (public/theme/css) ---- */
 @font-face { font-family: 'Eraser'; src: url('/theme/css/fonts/erasdust-webfont.woff2') format('woff2'), url('/theme/css/fonts/erasdust-webfont.woff') format('woff'); font-display: swap; }
-@font-face { font-family: 'Franklin Gothic Book'; src: url('/theme/css/fonts/frabk.woff') format('woff'); font-display: swap; }
-@font-face { font-family: 'Franklin Gothic Medium'; src: url('/theme/css/fonts/fragm.woff') format('woff'); font-display: swap; }
+@font-face { font-family: 'Franklin Gothic Book'; src: url('/theme/css/fonts/frabk.woff2') format('woff2'), url('/theme/css/fonts/frabk.woff') format('woff'); font-display: swap; }
+@font-face { font-family: 'Franklin Gothic Medium'; src: url('/theme/css/fonts/fragm.woff2') format('woff2'), url('/theme/css/fonts/fragm.woff') format('woff'); font-display: swap; }
 :root { --red: #eb1d23; --max: 960px; }
 html { background: #fff url('/theme/images/body_bg.jpg') top center repeat-x; }
 body { background: url('/theme/images/page_bg_bottom.png') top center repeat-y; }

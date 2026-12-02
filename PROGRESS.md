@@ -420,6 +420,11 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       0.4-1.4 s, then HIT in about 50 ms; an immediate second request can still be a MISS because the cache write
       lands a moment later).
 
+- [x] Wake-up 29 (2026-12-02 03:46Z): page weight of a video page measured on the preview: about 540 KB without
+      the cross-site images, 290 KB of it fonts, first byte 79 ms. Franklin Gothic Book and Medium were served as
+      WOFF only; added WOFF2 copies (converted with fontTools, 73 -> 56 KB and 68 -> 54 KB) and listed them first in
+      @font-face, WOFF stays as fallback. Open Sans 600 is used (two rules), kept.
+
 ### Backlog (top first)
 - [ ] LOAD, optional: subtopic pages run about 17-19 queries and expert pages 12 (fine); consider 503 + Retry-After
       when the pool queue is long; re-run the 40/80/150 bursts (one at a time, polled) after any change to data.ts or
@@ -436,5 +441,5 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       /blogs/kidsinthehouse2/signs-your-toddlers-nursery-rhyme-routine-needs-a-refresh. Needs a fresh backup + delta
       import at go-live (his action: new Wodby backup just before the switch).
 - [ ] Performance, remaining: content images still load at full size from the old server (/sites/default/files);
-      move them to S3/CloudFront with sized variants at go-live. Consider trimming font weights (Open Sans 600).
+      move them to S3/CloudFront with sized variants at go-live.
 - [ ] Util links "Login | Create new account" and Watch Later / like buttons: come back with sign-up (phase 8).

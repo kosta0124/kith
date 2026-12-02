@@ -6,7 +6,7 @@ import { useDocumentInfo } from '@payloadcms/ui'
  * "Upload the video file" on the video's admin page. The file goes from the browser straight to the S3 bucket;
  * the page then shows the transcoding and the transcript as they finish and what was filled in on the video.
  */
-type Job = { status: string; videoId: string; percent: number | null; transcodeDone: boolean; transcriptDone: boolean; note: string | null; suggested: { topic?: string; tags?: string[] } | null }
+type Job = { status: string; videoId: string; percent: number | null; transcodeDone: boolean; transcriptDone: boolean; note: string | null; suggested: { topic?: string; tags?: string[]; expert?: string } | null }
 const box: React.CSSProperties = { border: '1px solid var(--theme-elevation-150)', borderRadius: 4, padding: '14px 16px', background: 'var(--theme-elevation-50)', marginBottom: 24 }
 const small: React.CSSProperties = { fontSize: 13, color: 'var(--theme-elevation-600)', margin: '6px 0 0' }
 
@@ -75,7 +75,7 @@ export function VideoUpload() {
       )}
       {job?.status === 'ready' && (
         <p style={small}>
-          Done: video id <strong>{job.videoId}</strong>, length and transcript were filled in{job.suggested?.topic ? <>; suggested topic <strong>{job.suggested.topic}</strong></> : null}{job.suggested?.tags?.length ? <>; suggested tags: {job.suggested.tags.join(', ')}</> : null}. Empty fields were filled for you. <a href="" onClick={(e) => { e.preventDefault(); window.location.reload() }}>Reload the page</a> to see them, check the topic, tags and expert, then publish.
+          Done: video id <strong>{job.videoId}</strong>, length and transcript were filled in{job.suggested?.topic ? <>; suggested topic <strong>{job.suggested.topic}</strong></> : null}{job.suggested?.tags?.length ? <>; suggested tags: {job.suggested.tags.join(', ')}</> : null}{job.suggested?.expert ? <>; expert found by name: <strong>{job.suggested.expert}</strong></> : null}. Empty fields were filled for you. <a href="" onClick={(e) => { e.preventDefault(); window.location.reload() }}>Reload the page</a> to see them, check the topic, tags and expert, then publish.
         </p>
       )}
       {job?.status === 'failed' && <p style={{ ...small, color: 'var(--theme-error-500)' }}>{job.note || 'The video could not be processed.'} Choose the file again to retry.</p>}

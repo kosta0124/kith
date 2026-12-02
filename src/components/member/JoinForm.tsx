@@ -10,11 +10,12 @@ export default function JoinForm({ groups }: { groups: Group[] }) {
   const [email, setEmail] = useState(''); const [password, setPassword] = useState('')
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false)
   const [paid, setPaid] = useState(false); const [plan, setPlan] = useState('free')
+  const [trap, setTrap] = useState('')
   useEffect(() => { call('plans').then((d) => setPaid(Boolean(d.paid))).catch(() => {}) }, [])
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setError(''); setBusy(true)
     try {
-      await call('signup', { ...profile, kidsAges: profile.role === 'parent' ? profile.kidsAges : [], expecting: profile.role === 'parent' && profile.expecting, email, password })
+      await call('signup', { ...profile, kidsAges: profile.role === 'parent' ? profile.kidsAges : [], expecting: profile.role === 'parent' && profile.expecting, email, password, website: trap })
       if (paid && plan !== 'free') {
         // the account exists now; paying happens on Stripe's page, and the plan changes when Stripe confirms it
         try { const d = await call('checkout', { plan }); if (d.url) { window.location.assign(d.url); return } } catch { /* fall through: they can choose the plan again from their account */ }
@@ -26,6 +27,8 @@ export default function JoinForm({ groups }: { groups: Group[] }) {
   return (
     <form className="member-form" onSubmit={submit}>
       <label>Email<input type="email" required maxLength={200} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+      {/* not for people: robots that fill every box give themselves away */}
+      <div aria-hidden style={{ position: 'absolute', left: -5000 }}><label>Website<input type="text" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} /></label></div>
       <label>Password <span className="hint">(at least 8 characters)</span><input type="password" required minLength={8} maxLength={200} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
       <ProfileFields value={profile} onChange={setProfile} groups={groups} />
       <fieldset>

@@ -125,6 +125,16 @@ const STOP = new Set('the a an and or but of to in on for with at by from is are
 // old tags often hold an expert's name and letters ("West LCSW-C"): not a tag for another video
 const CREDENTIALS = /\b(MD|PhD|PsyD|LCSW|LMFT|MFT|EdD|RN|MA|MS|MSW|DDS|JD|CLE|IBCLC|MPH|Esq|CPNP|FAAP)\b/
 /** Topic and tags for a new video, taken from the videos whose words are closest to its transcript. */
+/** The expert a new video belongs to, when the title, the file name or the opening words name exactly one of them. */
+export const expertIn = async (...texts: string[]): Promise<{ id: number; name: string } | null> => {
+  const hay = ' ' + texts.join(' ').toLowerCase().replace(/[^a-z]+/g, ' ') + ' '
+  // names are stored like "Jay Gordon, MD": compare the part before the comma, whole words only
+  const experts = (await (await pool()).query(`select id, name from experts where coalesce(hidden, false) = false`)).rows as { id: number; name: string }[]
+  const norm = (x: string) => x.toLowerCase().replace(/[^a-z]+/g, ' ').trim()
+  const hits = experts.filter((e) => { const n = norm(String(e.name).split(',')[0]); return n.split(' ').length >= 2 && n.length >= 6 && hay.includes(` ${n} `) })
+  return hits.length === 1 ? { id: hits[0].id, name: hits[0].name } : null
+}
+
 export const suggest = async (text: string): Promise<{ topicId?: number; topic?: string; tags: string[] }> => {
   const counts = new Map<string, number>()
   for (const w of text.toLowerCase().match(/[a-z]{4,}/g) || []) if (!STOP.has(w)) counts.set(w, (counts.get(w) || 0) + 1)
@@ -165,7 +175,9 @@ export const advance = async (docId: number): Promise<Job | null> => {
       fields.transcript_done = true
       const current = await payload.findByID({ collection: 'videos', id: docId, depth: 0, draft: true })
       if (t.text) {
-        const s = await suggest(t.text)
+        const s: Awaited<ReturnType<typeof suggest>> & { expert?: string } = await suggest(t.text)
+        const who = await expertIn(String(current.title || ''), job.upload_key.split('/').pop() || '', t.text.slice(0, 400))
+        if (who) { s.expert = who.name; if (!current.expert) doc.expert = who.id }
         fields.suggested = JSON.stringify(s)
         // fill in only what the editor left empty
         if (!current.transcript) doc.transcript = t.text

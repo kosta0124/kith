@@ -269,8 +269,14 @@ Status:
   * Members can delete their own account from /account (password needed; refused while a paid plan is running).
   * /premium is now a "Membership plans" page (Free, Premium $5, Premium+ $20) behind the Premium tab; the old
     Drupal premium page is no longer shown.
+- DONE 2026-12-02 12:15Z: sign-up guards (a hidden "website" box: when filled, the answer is ok and nothing is
+  created; 5 sign-ups per address per hour per running copy), expert match on upload (expertIn in
+  video-pipeline.ts: the name before the comma of exactly one expert appears in the title, the file name or the
+  first 400 characters of the transcript; sets the expert when empty; tested: title, file name, no name, last name
+  only), canonical address on /premium. No keys had been added on the preview at 12:00Z (plans paid: false, guide
+  on: false, uploads 503).
 - STILL OPEN in Phase 8: "forgot password" + email verification (mail service), voice/video agent for Premium+
-  (he said later), automatic expert match on upload, a how-to for him. Everything else waits for his keys:
+  (he said later), a how-to for him (written to the project as a doc on 2026-12-02). Everything else waits for his keys:
   STRIPE_SECRET_KEY + STRIPE_WEBHOOK_SECRET, AWS key + MEDIACONVERT_ROLE_ARN (+ S3_BUCKET, S3_REGION),
   ANTHROPIC_API_KEY, NEXT_PUBLIC_VAST_TAG. When a key appears: test that feature for real and fix what the
   stand-in could not show.

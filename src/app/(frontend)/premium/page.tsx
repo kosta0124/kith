@@ -1,7 +1,8 @@
 import React from 'react'
 import type { Metadata } from 'next'
+import { SITE } from '@/lib/urls'
 
-export const metadata: Metadata = { title: 'Membership plans', description: 'Watch three videos free, join for unlimited videos, or go Premium for no ads and the Kids in the House guide.' }
+export const metadata: Metadata = { alternates: { canonical: `${SITE}/premium` }, title: 'Membership plans', description: 'Watch three videos free, join for unlimited videos, or go Premium for no ads and the Kids in the House guide.' }
 
 /** The membership plans, behind the Premium tab. Paying happens from the member's account once paid plans are on. */
 export default function PlansPage() {

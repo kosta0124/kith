@@ -20,8 +20,8 @@ const fail = (message: string, status = 400) => json({ error: message }, status)
 
 // a little friction against password guessing (per running copy of the site)
 const tries = new Map<string, { n: number; until: number }>()
-const blocked = (key: string) => { const t = tries.get(key); return Boolean(t && t.n >= 10 && t.until > Date.now()) }
-const failed = (key: string) => { const t = tries.get(key); const now = Date.now(); tries.set(key, t && t.until > now ? { n: t.n + 1, until: t.until } : { n: 1, until: now + 15 * 60e3 }); if (tries.size > 5000) tries.clear() }
+const blocked = (key: string, max = 10) => { const t = tries.get(key); return Boolean(t && t.n >= max && t.until > Date.now()) }
+const failed = (key: string, minutes = 15) => { const t = tries.get(key); const now = Date.now(); tries.set(key, t && t.until > now ? { n: t.n + 1, until: t.until } : { n: 1, until: now + minutes * 60e3 }); if (tries.size > 5000) tries.clear() }
 
 const profileFrom = async (payload: any, body: any) => {
   const out: Record<string, unknown> = {}
@@ -51,6 +51,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ action:
   const payload: any = await getPayload({ config })
 
   if (action === 'signup') {
+    // two cheap guards against scripted sign-ups: a box people never see or fill, and a limit per address
+    if (body.website) return json({ ok: true }) // a robot filled the hidden box: say yes, create nothing
+    const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown'
+    if (blocked(`signup:${ip}`, 5)) return fail('Too many accounts were created from this connection. Please try again in an hour.', 429)
+    failed(`signup:${ip}`, 60)
     const email = String(body.email || '').trim().toLowerCase()
     if (!validEmail(email)) return fail('Please enter a valid email address.')
     const password = String(body.password || '')

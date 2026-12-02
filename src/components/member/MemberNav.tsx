@@ -6,5 +6,5 @@ import { signedIn } from './api'
 export default function MemberNav() {
   const [inn, setIn] = useState(false)
   useEffect(() => { setIn(signedIn()) }, [])
-  return inn ? <a href="/account">My account</a> : (<><a href="/login">Login</a><a href="/join">Join free</a></>)
+  return inn ? (<><a href="/guide">Ask the guide</a><a href="/account">My account</a></>) : (<><a href="/login">Login</a><a href="/join">Join free</a></>)
 }

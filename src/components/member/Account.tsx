@@ -47,7 +47,7 @@ export default function Account({ groups }: { groups: Group[] }) {
   return (
     <div className="account">
       <p className="account-line">Signed in as <strong>{email}</strong> · Plan: <strong>{PLAN[plan] || plan}</strong> · <button type="button" className="linkish" onClick={logout}>Log out</button></p>
-      <p><a href="/">See the videos picked for you on the home page</a></p>
+      <p><a href="/">See the videos picked for you on the home page</a> · <a href="/guide">Ask the guide</a></p>
       <section className="plan-box">
         <h2>Your plan</h2>
         {plan === 'free' ? (

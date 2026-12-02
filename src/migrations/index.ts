@@ -15,6 +15,7 @@ import * as migration_20261202_050000_stats from './20261202_050000_stats';
 import * as migration_20261202_060000_members from './20261202_060000_members';
 import * as migration_20261202_080000_billing from './20261202_080000_billing';
 import * as migration_20261202_090000_video_jobs from './20261202_090000_video_jobs';
+import * as migration_20261202_100000_ai_usage from './20261202_100000_ai_usage';
 
 export const migrations = [
   {
@@ -96,5 +97,10 @@ export const migrations = [
     up: migration_20261202_090000_video_jobs.up,
     down: migration_20261202_090000_video_jobs.down,
     name: '20261202_090000_video_jobs',
+  },
+  {
+    up: migration_20261202_100000_ai_usage.up,
+    down: migration_20261202_100000_ai_usage.down,
+    name: '20261202_100000_ai_usage',
   },
 ];

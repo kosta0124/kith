@@ -1,6 +1,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { homeFor } from '@/lib/recommend'
+import { ALLOWANCE, ask, guideOn, usedThisMonth } from '@/lib/guide'
 import { billingOn, checkoutUrl, isPaidPlan, portalUrl } from '@/lib/billing'
 import { checkPassword, hashPassword, memberIdFrom, ROLES, sameOrigin, signInCookies, signOutCookies, validEmail } from '@/lib/member-auth'
 
@@ -9,6 +10,7 @@ import { checkPassword, hashPassword, memberIdFrom, ROLES, sameOrigin, signInCoo
  * Answers are never cached. Passwords are stored hashed; the session is a signed cookie of its own.
  */
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 const json = (data: unknown, status = 200, cookies: string[] = []) => {
   const h = new Headers({ 'content-type': 'application/json', 'cache-control': 'no-store' })
   for (const c of cookies) h.append('set-cookie', c)
@@ -90,6 +92,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ action:
     const m = await payload.update({ collection: 'members', id, data: profile, depth: 0 })
     return json({ ok: true, member: publicMember(m) })
   }
+  if (action === 'chat') {
+    // one question to the guide; the conversation so far comes from the browser and is not stored
+    const id = memberIdFrom(req.headers.get('cookie'))
+    if (!id) return fail('Please log in.', 401)
+    if (!guideOn()) return fail('The guide is not available yet.', 503)
+    const turns = (Array.isArray(body.messages) ? body.messages : []).filter((t: any) => (t?.role === 'user' || t?.role === 'assistant') && typeof t.content === 'string' && t.content.trim()).slice(-16)
+    if (!turns.length || turns[turns.length - 1].role !== 'user') return fail('Please type a question.')
+    if (turns[turns.length - 1].content.length > 2000) return fail('Please keep the question under 2,000 characters.')
+    try { return json(await ask(id, turns)) } catch (e) {
+      const status = (e as any)?.status
+      if (status === 402 || status === 429) return fail((e as Error).message, status)
+      console.error('guide', (e as Error).message)
+      return fail('The guide could not answer just now. Please try again in a moment.', 502)
+    }
+  }
   if (action === 'checkout' || action === 'portal') {
     // paying happens on Stripe's own pages; this only hands out the address to go to
     const id = memberIdFrom(req.headers.get('cookie'))
@@ -116,6 +133,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ action:
 
 export async function GET(req: Request, { params }: { params: Promise<{ action: string }> }) {
   const { action } = await params
+  if (action === 'guide') {
+    // what the chat page needs to know: is the guide on, may this member use it, how much is left this month
+    const mid = memberIdFrom(req.headers.get('cookie'))
+    if (!mid) return json({ member: null, on: guideOn() })
+    const p: any = await getPayload({ config })
+    const row = (await p.db.pool.query('select plan::text, name from members where id = $1', [mid])).rows[0]
+    if (!row) return json({ member: null, on: guideOn() }, 200, signOutCookies())
+    const allowance = ALLOWANCE[row.plan] || 0
+    return json({ member: true, name: row.name, plan: row.plan, on: guideOn(), allowance, used: allowance ? await usedThisMonth(mid) : 0, paid: billingOn() })
+  }
   if (action === 'plans') return json({ paid: billingOn() }) // whether paid plans can be bought yet
   if (action !== 'me' && action !== 'home') return fail('Not found.', 404)
   const id = memberIdFrom(req.headers.get('cookie'))

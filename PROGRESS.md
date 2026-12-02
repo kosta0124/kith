@@ -243,7 +243,23 @@ Status:
   His steps are in docs/aws-video-upload-setup.md (sent to him 2026-12-02): MediaConvert role, IAM user + policy,
   bucket CORS, env vars in Vercel. Setting S3_BUCKET also switches on picture uploads (prefix uploads/); how those
   are served (CloudFront path) must be checked on the first real upload.
-- Step 6 (AI agent, text) needs a model API key from him. Not started.
+- Step 6 CODE DONE 2026-12-02 10:10Z (text guide), waiting for his model API key:
+  lib/guide.ts (@anthropic-ai/sdk 1.16.0, Messages API with a manual tool loop, 5 steps at most): tools
+  search_videos (full-text search over title, tags and transcript, weighted by views), search_experts (name, job,
+  expert category) and save_note (appends a dated line to members.notes, 2,000 characters kept). The system prompt
+  carries the member's profile, interests, last watched titles and notes; rules: recommend only what the tools
+  returned, as links to this site; not a doctor; emergencies -> call local emergency number; stay on parenting.
+  Conversations are NOT stored: the browser sends the current conversation (16 turns at most) with each question.
+  Monthly allowance per member in kith_ai_usage (migration 20261202_100000_ai_usage): AI_TOKENS_PREMIUM default
+  300,000, AI_TOKENS_PREMIUM_PLUS default 3,000,000 (MY DEFAULTS, his to decide). Model: AI_MODEL / AI_MODEL_PLUS,
+  default claude-haiku-5-5. ON when ANTHROPIC_API_KEY is set; GUIDE_FAKE=1 = stand-in model for local tests.
+  Endpoints POST /api/member/chat, GET /api/member/guide. Page /guide (members; free members see the upsell);
+  header shows "Ask the guide" for signed-in members. Tested with the stand-in (curl + uitest/guide.py): free
+  member refused, premium answered with links and cards, use counted, notes saved, allowance enforced.
+  NOT TESTED with the real model (no key). Voice/video for Premium+ is not built (he said decide later).
+- LEFT IN PHASE 8 that needs nothing from him: ads hook (VAST pre-roll for free members only, none for visitors'
+  3 free videos or paid members: needs a readable plan cookie), "forgot password" and email verification once a mail
+  service exists, member self-delete, a how-to for him. Everything else waits for his keys (Stripe, AWS, model).
 
 ## Improvement loop (hourly, started 2026-11-30 at Konstantin's request)
 His words: "go to https://kith-iota.vercel.app/ and test all functionality, create self improvement loop that wakes up

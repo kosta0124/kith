@@ -459,3 +459,17 @@ blockquote.expert-quote::after { content: ''; position: absolute; left: 88%; bot
 .for-you-row { margin-bottom: 18px; }
 .for-you-row h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px; font-size: 17px; }
 .for-you-row h3 .see-all { font-size: 13px; font-weight: 400; }
+
+/* ---- the guide (chat for paid members) ---- */
+.guide-page { max-width: 760px; }
+.guide-log { border: 1px solid #ddd; border-radius: 4px; padding: 14px; min-height: 220px; max-height: 60vh; overflow-y: auto; background: #fff; margin-bottom: 12px; }
+.guide-turn { margin: 0 0 14px; }
+.guide-turn p, .guide-turn li { margin: 0 0 6px; }
+.guide-turn li { margin-left: 20px; }
+.guide-turn.user { text-align: right; }
+.guide-turn.user p { display: inline-block; background: var(--bg-soft, #f1f1f1); border-radius: 12px; padding: 8px 12px; text-align: left; max-width: 85%; }
+.guide-videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 8px; }
+.guide-videos .card-title { font-size: 13px; }
+.guide-form { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; margin-bottom: 8px; }
+.guide-form textarea { font: inherit; padding: 9px 10px; border: 1px solid #bbb; border-radius: 4px; resize: vertical; width: 100%; box-sizing: border-box; }
+.guide-form button[disabled] { opacity: .6; }

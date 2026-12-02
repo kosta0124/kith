@@ -7,5 +7,5 @@ import { VIDEO_CDN } from '@/lib/urls'
 export default async function Video({ videoId, poster, title }: { videoId?: string | null; poster?: string; title: string }) {
   const files = await videoFiles(videoId)
   if (!files) return null
-  return <VideoPlayer hls={files.hls} mp4={files.mp4} poster={poster || `${VIDEO_CDN}/source/${videoId}/thumb_270p_0.jpg`} title={title} />
+  return <VideoPlayer hls={files.hls} mp4={files.mp4} poster={poster || `${VIDEO_CDN}/source/${videoId}/thumb_270p_0.jpg`} title={title} videoId={videoId} />
 }

@@ -11,6 +11,7 @@ import * as migration_20261201_080000_post_body_search from './20261201_080000_p
 import * as migration_20261201_090000_blogger_profiles from './20261201_090000_blogger_profiles';
 import * as migration_20261201_130000_search_text from './20261201_130000_search_text';
 import * as migration_20261201_173000_setup_code_field from './20261201_173000_setup_code_field';
+import * as migration_20261202_050000_stats from './20261202_050000_stats';
 
 export const migrations = [
   {
@@ -72,5 +73,10 @@ export const migrations = [
     up: migration_20261201_173000_setup_code_field.up,
     down: migration_20261201_173000_setup_code_field.down,
     name: '20261201_173000_setup_code_field',
+  },
+  {
+    up: migration_20261202_050000_stats.up,
+    down: migration_20261202_050000_stats.down,
+    name: '20261202_050000_stats',
   },
 ];

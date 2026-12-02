@@ -27,6 +27,8 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' · Kids in the House' },
+    // statistics panel above the collection cards on the dashboard
+    components: { beforeDashboard: ['/components/admin/Stats#Stats'] },
   },
   collections: [Videos, Experts, Categories, ExpertCategories, Playlists, Posts, Articles, Authors, Pages, Redirects, Media, Users],
   // The body editor: a toolbar that is always visible (bold, italic, headings, lists, quote, link, picture), like

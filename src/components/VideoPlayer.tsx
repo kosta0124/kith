@@ -1,15 +1,17 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
+import { report } from './Hit'
 
-type Props = { hls?: string; mp4?: { label: string; src: string }[]; poster?: string; title: string; autoPlay?: boolean; onEnded?: () => void }
+type Props = { hls?: string; mp4?: { label: string; src: string }[]; poster?: string; title: string; autoPlay?: boolean; onEnded?: () => void; videoId?: string | null }
 
 /** Click-to-play player. Plays the MP4 renditions when they are known, otherwise the HLS stream. */
-export default function VideoPlayer({ hls, mp4 = [], poster, title, autoPlay, onEnded }: Props) {
+export default function VideoPlayer({ hls, mp4 = [], poster, title, autoPlay, onEnded, videoId }: Props) {
   const ref = useRef<HTMLVideoElement>(null)
   const [on, setOn] = useState(false)
   const [failed, setFailed] = useState(false)
   const [q, setQ] = useState(0)
   const resume = useRef(0)
+  const counted = useRef(false)
   // playlists start the next video without another click
   useEffect(() => { if (autoPlay) start() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -20,6 +22,8 @@ export default function VideoPlayer({ hls, mp4 = [], poster, title, autoPlay, on
       setQ(i < 0 ? mp4.length - 1 : i)
     }
     setOn(true)
+    // one play per video per page view, for the statistics
+    if (videoId && !counted.current) { counted.current = true; report({ play: String(videoId) }) }
   }
 
   useEffect(() => {

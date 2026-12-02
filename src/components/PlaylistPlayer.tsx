@@ -27,7 +27,7 @@ export default function PlaylistPlayer({ items, first }: { items: PlaylistItem[]
     <div className="pl-player">
       <div className="pl-main">
         {f ? (
-          <VideoPlayer key={cur.videoId} hls={f.hls} mp4={f.mp4} poster={cur.poster} title={cur.title} autoPlay={started.current} onEnded={() => i < items.length - 1 && pick(i + 1)} />
+          <VideoPlayer key={cur.videoId} videoId={cur.videoId} hls={f.hls} mp4={f.mp4} poster={cur.poster} title={cur.title} autoPlay={started.current} onEnded={() => i < items.length - 1 && pick(i + 1)} />
         ) : (
           <div className="player-wrap"><div className="player">{cur.poster && <img src={cur.poster} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />}</div></div>
         )}

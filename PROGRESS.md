@@ -160,7 +160,19 @@ Status:
   picture, publish; public page shows <a href> without nofollow, H2, the search title and description.
   Config: lexicalEditor features in payload.config.ts; after changing editor features run
   `npx payload generate:importmap`.
-- Step 2 next: view counts + admin dashboard.
+- Step 2 DONE 2026-12-02 05:00Z (first version): the site counts its own traffic. Table kith_stats (day, what, key, n;
+  migration 20261202_050000_stats; what = view | play | ref). Every page sends one small report to POST /hit
+  (components/Hit.tsx in the layout; the player reports a play with the S3 video id); lib/stats.ts collects reports in
+  memory and writes them in one statement every 3 s (waitUntil), skips robots by user agent, and adds plays to
+  videos.views and to the latest saved version so an admin save does not put an old number back. Days are Pacific
+  time. Admin dashboard panel (components/admin/Stats.tsx, beforeDashboard, admins and editors only): page views,
+  video plays and visits for today / yesterday / 7 / 30 days, 30-day chart, most played videos, most viewed video
+  pages, most read posts, most viewed pages, where visits came from, content totals and drafts waiting.
+  Tested locally in headless Chrome (uitest/stats.py): browsing 5 pages from a Google referrer and one play gave
+  5 views, 1 visit from google.com, 1 play, shown on the dashboard. /hit ignores robots, bad addresses and bad JSON.
+  Not yet: sign-ups and members by plan (come with step 3-4), watch time, search terms, countries/devices.
+- Step 3 next: members (collection with email + password login, sign-up form with role, kids and ages, interests;
+  3 free video plays per browser then the sign-up prompt; watch history; recommendations; personal home page).
 
 ## Improvement loop (hourly, started 2026-11-30 at Konstantin's request)
 His words: "go to https://kith-iota.vercel.app/ and test all functionality, create self improvement loop that wakes up

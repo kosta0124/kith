@@ -21,4 +21,4 @@ function route(req: NextRequest) {
   }
   return NextResponse.next()
 }
-export const config = { matcher: ['/((?!api|admin|_next|migrated|theme|video-files|favicon.ico|sitemap|robots.txt).*)'] }
+export const config = { matcher: ['/((?!api|admin|_next|migrated|theme|video-files|hit$|favicon.ico|sitemap|robots.txt).*)'] }

@@ -79,6 +79,7 @@ export interface Config {
     redirects: Redirect;
     media: Media;
     users: User;
+    members: Member;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -99,6 +100,7 @@ export interface Config {
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    members: MembersSelect<false> | MembersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -766,6 +768,39 @@ export interface Redirect {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members".
+ */
+export interface Member {
+  id: number;
+  email: string;
+  name: string;
+  role: 'parent' | 'expert' | 'educator' | 'contributor';
+  expecting?: boolean | null;
+  kidsCount?: number | null;
+  /**
+   * One number per child, in years.
+   */
+  kidsAges?: number[] | null;
+  /**
+   * Topics chosen at sign-up; used for recommendations.
+   */
+  interests?: (number | Category)[] | null;
+  plan: 'free' | 'premium' | 'premium_plus';
+  /**
+   * Interests and topics noted by the AI agent. Conversations themselves are not stored.
+   */
+  notes?: string | null;
+  lastLoginAt?: string | null;
+  /**
+   * Type a new password for this member and save. It is stored encrypted and this box is emptied.
+   */
+  newPassword?: string | null;
+  passwordHash?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -927,6 +962,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'members';
+        value: number | Member;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1298,6 +1337,26 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members_select".
+ */
+export interface MembersSelect<T extends boolean = true> {
+  email?: T;
+  name?: T;
+  role?: T;
+  expecting?: T;
+  kidsCount?: T;
+  kidsAges?: T;
+  interests?: T;
+  plan?: T;
+  notes?: T;
+  lastLoginAt?: T;
+  newPassword?: T;
+  passwordHash?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

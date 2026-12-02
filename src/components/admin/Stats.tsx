@@ -76,6 +76,12 @@ export async function Stats(props: any) {
         <Tile label="Video plays" t={s.plays} />
         <Tile label="Visits" t={s.visits} />
         <div style={card}>
+          <div style={small}>Members</div>
+          <div style={{ fontSize: 28, fontWeight: 600, lineHeight: 1.2 }}><a href="/admin/collections/members" style={{ textDecoration: 'none' }}>{fmt(c.members)}</a></div>
+          <div style={small}>New: 24 hours {fmt(c.members_1d)} · 7 days {fmt(c.members_7d)} · 30 days {fmt(c.members_30d)}</div>
+          <div style={small}>Premium {fmt(c.premium)} · Premium+ {fmt(c.premium_plus)}</div>
+        </div>
+        <div style={card}>
           <div style={small}>Content</div>
           <div style={{ fontSize: 15, lineHeight: 1.6 }}>{fmt(c.videos)} videos · {fmt(c.posts)} blog posts · {fmt(c.experts)} experts</div>
           <div style={small}>Published in the last 30 days: {fmt(c.new_videos)} videos, {fmt(c.new_posts)} posts</div>

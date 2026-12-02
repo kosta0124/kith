@@ -171,8 +171,34 @@ Status:
   Tested locally in headless Chrome (uitest/stats.py): browsing 5 pages from a Google referrer and one play gave
   5 views, 1 visit from google.com, 1 play, shown on the dashboard. /hit ignores robots, bad addresses and bad JSON.
   Not yet: sign-ups and members by plan (come with step 3-4), watch time, search terms, countries/devices.
-- Step 3 next: members (collection with email + password login, sign-up form with role, kids and ages, interests;
-  3 free video plays per browser then the sign-up prompt; watch history; recommendations; personal home page).
+- Step 3, first part DONE 2026-12-02 06:00Z:
+  * Members collection (collections/Members.ts; tables members, members_numbers, members_rels, kith_watch; migration
+    20261202_060000_members, written by hand from a scratch database because `payload migrate:create` cannot run
+    here: the newest .json beside the migrations is a data file, not a schema snapshot. Method: add the collection,
+    push the schema into an empty scratch database with NODE_ENV=development, pg_dump -s the new tables, write
+    idempotent SQL, test with the tsx harness).
+  * Member sign-in is separate from the admin login: own signed HttpOnly cookie kith_member (HMAC with
+    PAYLOAD_SECRET, 30 days) plus a readable hint cookie kith_m; passwords hashed with scrypt (lib/member-auth.ts).
+    Endpoints /api/member/signup | login | logout | me (app/(payload)/api/member/[action]/route.ts): same-origin
+    check, input validated, a member cannot set their own plan or change email, REST /api/members is staff only.
+  * Pages /join (email, password, name, parent/expert/educator/contributor, expecting, number of children and ages,
+    interests = age groups with their topics, plan: Free selectable, Premium and Premium+ shown as "available soon"),
+    /login, /account (profile, change password, recently watched, log out). Header shows "Login | Join free" or
+    "My account" (staff still log in at /admin).
+  * 3 free videos: VideoPlayer.mayPlay counts distinct videos in the browser (localStorage kith-free); the 4th shows
+    "You have watched your 3 free videos" with Create account / Log in; members are not limited. Only the player is
+    gated. Members' plays are recorded in kith_watch through /hit.
+  * Admin: Members list and edit screen (plan can be changed by an admin, "Set a new password" box), members tile on
+    the statistics panel (total, new in 24 h / 7 / 30 days, Premium, Premium+).
+  * Tested locally (uitest/member.py, members-admin.py and curl): 3 plays then the message, sign-up returns to the
+    video, member plays freely, history on the account page, logout brings the limit back; bad email, short
+    password, duplicate email, cross-site post, forged cookie, self-chosen plan all refused or ignored.
+  * NOT DONE YET: email verification and "forgot password" (need a mail service: his action later; until then an
+    admin can set a new password), sign-up abuse protection beyond the same-origin check, account deletion by the
+    member, recommendations and the personal home page (next), Stripe plans (step 4).
+  * I did not create any member on the preview (creating accounts there is his to do).
+- Step 3, second part next: recommendations from interests, children's ages and watch history; personal home page
+  for signed-in members.
 
 ## Improvement loop (hourly, started 2026-11-30 at Konstantin's request)
 His words: "go to https://kith-iota.vercel.app/ and test all functionality, create self improvement loop that wakes up

@@ -402,3 +402,49 @@ blockquote.expert-quote::after { content: ''; position: absolute; left: 88%; bot
 .blogger-top { margin-top: 0; min-height: 330px; } .blogger-top img { align-self: flex-start; width: 100px; height: auto; } .blogger-top h1 { margin: 0 0 4px; font: 400 22px 'Eraser', var(--cond); text-transform: uppercase; color: var(--red); } .tagline { font-size: 12px; font-weight: 700; margin: 0 0 4px; } .blogger-top p { margin: 0 0 4px; } .blogger-top .bio { font-size: 12px; margin-top: 10px; } .blogger-top .bio p { margin: 0 0 8px; }
 .blogger-social a { display: inline-block; margin-right: 10px; padding: 2px 8px; border: 1px solid #ccc; border-radius: 3px; font-size: 11px; background: #fff; }
 .voice-tag { display: block; font-size: 11px; font-weight: 700; margin-bottom: 3px; }
+
+/* ---- members: join, login, account, and the "3 free videos" message on the player ---- */
+.member-page { max-width: 640px; margin: 0 auto 40px; }
+.member-page h1 { margin-bottom: 6px; }
+.member-page .lead-line { margin: 0 0 18px; color: #555; }
+.member-form { display: grid; gap: 14px; }
+.member-form.narrow { max-width: 380px; }
+.member-form label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.member-form input[type=text], .member-form input[type=email], .member-form input[type=password], .member-form select { font: inherit; font-weight: 400; padding: 9px 10px; border: 1px solid #bbb; border-radius: 4px; background: #fff; width: 100%; box-sizing: border-box; }
+.member-form fieldset { border: 1px solid #ddd; border-radius: 4px; padding: 12px 14px; margin: 0; display: grid; gap: 10px; }
+.member-form legend { font-weight: 700; padding: 0 6px; }
+.member-form .hint, .member-page .hint { font-weight: 400; color: #666; font-size: 13px; }
+.member-form .choices { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.member-form .choice { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; }
+.member-form .ages { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.member-form .interest-groups { display: grid; gap: 6px; }
+.member-form details { border-bottom: 1px solid #eee; padding: 4px 0; }
+.member-form summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; }
+.member-form summary::-webkit-details-marker { display: none; }
+.member-form summary .more { font-size: 12px; color: #888; }
+.member-form summary .more::after { content: ' ▾'; }
+.member-form details[open] summary .more::after { content: ' ▴'; }
+.member-form details .choices { padding: 8px 0 6px 22px; }
+.member-form .plans { display: grid; gap: 8px; }
+.member-form .plan { display: grid; gap: 2px; border: 1px solid #ccc; border-radius: 4px; padding: 10px 12px; font-weight: 400; }
+.member-form .plan.on { border-color: var(--red); background: #fff7f7; grid-template-columns: auto 1fr; column-gap: 8px; }
+.member-form .plan.on span { grid-column: 2; }
+.member-form .plan.soon { color: #777; background: #f6f6f6; }
+.member-form .plan span { font-size: 13px; }
+.btn-red { display: inline-block; background: var(--red); color: #fff; font-weight: 700; font-size: 16px; padding: 10px 20px; border: 0; border-radius: 4px; cursor: pointer; text-decoration: none; justify-self: start; }
+.btn-red:hover { background: #c9151b; color: #fff; }
+.member-form button[disabled] { opacity: .6; }
+.form-error { color: #b00020; font-weight: 600; margin: 0; }
+.form-ok { color: #1b6e2d; font-weight: 600; margin: 0; }
+.account-line { margin: 0 0 16px; }
+.linkish { background: none; border: 0; padding: 0; color: var(--red); cursor: pointer; font: inherit; text-decoration: underline; }
+.watched { columns: 2; padding-left: 18px; margin: 0 0 20px; }
+.watched li { margin-bottom: 4px; break-inside: avoid; }
+.player-wall { position: relative; width: 100%; height: 100%; }
+.player-wall > img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.35); display: block; }
+.player-wall-box { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: #fff; padding: 16px 24px; gap: 6px; }
+.player-wall-box strong { font-size: 20px; }
+.player-wall-box p { margin: 0; max-width: 460px; }
+.player-wall-box a.btn-red { margin-top: 8px; }
+.player-wall-box a.wall-login { color: #fff; margin-left: 14px; text-decoration: underline; }
+@media (max-width: 700px) { .watched { columns: 1; } .player-wall-box strong { font-size: 16px; } .player-wall-box p { font-size: 13px; } }

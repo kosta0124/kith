@@ -18,6 +18,7 @@ import { Posts, Articles } from './collections/Posts'
 import { Playlists } from './collections/Playlists'
 import { Pages } from './collections/Pages'
 import { Redirects } from './collections/Redirects'
+import { Members } from './collections/Members'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -30,7 +31,7 @@ export default buildConfig({
     // statistics panel above the collection cards on the dashboard
     components: { beforeDashboard: ['/components/admin/Stats#Stats'] },
   },
-  collections: [Videos, Experts, Categories, ExpertCategories, Playlists, Posts, Articles, Authors, Pages, Redirects, Media, Users],
+  collections: [Videos, Experts, Categories, ExpertCategories, Playlists, Posts, Articles, Authors, Pages, Redirects, Media, Users, Members],
   // The body editor: a toolbar that is always visible (bold, italic, headings, lists, quote, link, picture), like
   // a word processor. Headings start at H2 because the title is the page's H1. Links are plain web addresses.
   editor: lexicalEditor({

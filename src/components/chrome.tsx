@@ -1,3 +1,4 @@
+import MemberNav from './member/MemberNav'
 import Link from '@/components/Link'
 import React from 'react'
 import { topCategories, expertTree } from '@/lib/data'
@@ -19,7 +20,7 @@ export async function Header() {
           <input name="q" type="search" placeholder="Search & learn from 9,000 videos from top experts & parents" aria-label="Search videos" />
           <button type="submit">SEARCH</button>
         </form>
-        <nav className="util" aria-label="Site"><Link href="/about-us">About Us</Link><Link href="/support">Support</Link><a href="/admin">Login</a></nav>
+        <nav className="util" aria-label="Site"><Link href="/about-us">About Us</Link><Link href="/support">Support</Link><MemberNav /></nav>
         <label htmlFor="nav-toggle" className="nav-button"><span aria-hidden /><span aria-hidden /><span aria-hidden /><b>Menu</b></label>
       </div>
       <Tabs items={primary} />

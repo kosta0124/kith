@@ -55,7 +55,7 @@ export const count = (what: What, key: string) => {
 const BOT = /bot|crawl|spider|slurp|preview|monitor|lighthouse|headless|facebookexternalhit|curl|wget|python|scrapy|httpclient|okhttp|go-http/i
 
 /** Handles one report from a page. Returns nothing useful on purpose. */
-export const record = (body: any, userAgent: string, host: string) => {
+export const record = (body: any, userAgent: string, host: string, memberId: number | null = null) => {
   if (!body || typeof body !== 'object' || BOT.test(userAgent || '')) return
   if (typeof body.p === 'string' && body.p.startsWith('/') && body.p.length <= 300 && !/[\s<>"]/.test(body.p)) {
     count('view', body.p.replace(/\/+$/, '') || '/')
@@ -65,7 +65,22 @@ export const record = (body: any, userAgent: string, host: string) => {
       count('ref', r && /^[a-z0-9.-]+$/.test(r) && r !== host.replace(/:\d+$/, '').replace(/^www\./, '') ? r : '(direct)')
     }
   }
-  if (typeof body.play === 'string' && /^\d{6,20}$/.test(body.play)) count('play', body.play)
+  if (typeof body.play === 'string' && /^\d{6,20}$/.test(body.play)) {
+    count('play', body.play)
+    if (memberId) remember(memberId, body.play)
+  }
+}
+
+/** Watch history of a signed-in member: one row per member and video, with the number of plays and the last time. */
+const remember = (memberId: number, videoId: string) => {
+  const work = (async () => {
+    try {
+      await (await pool()).query(
+        `insert into kith_watch (member_id, video_id) select $1, v.id from videos v where v.video_id = $2 limit 1
+         on conflict (member_id, video_id) do update set plays = kith_watch.plays + 1, last_at = now()`, [memberId, videoId])
+    } catch (e) { console.error('watch history failed', (e as Error).message) }
+  })()
+  try { waitUntil(work) } catch { /* outside Vercel the promise just runs */ }
 }
 
 // ---- reading, for the admin dashboard ----
@@ -93,7 +108,12 @@ export const dashboardStats = async () => {
               (select count(*) from experts)::int experts, (select count(*) from posts where _status = 'draft')::int post_drafts,
               (select count(*) from videos where _status = 'draft')::int video_drafts,
               (select count(*) from posts where _status = 'published' and published_at > now() - interval '30 days')::int new_posts,
-              (select count(*) from videos where _status = 'published' and published_at > now() - interval '30 days')::int new_videos`),
+              (select count(*) from videos where _status = 'published' and published_at > now() - interval '30 days')::int new_videos,
+              (select count(*) from members)::int members, (select count(*) from members where plan = 'premium')::int premium,
+              (select count(*) from members where plan = 'premium_plus')::int premium_plus,
+              (select count(*) from members where created_at > now() - interval '1 day')::int members_1d,
+              (select count(*) from members where created_at > now() - interval '7 days')::int members_7d,
+              (select count(*) from members where created_at > now() - interval '30 days')::int members_30d`),
   ])
   const t = (what: What) => totals.find((r) => r.what === what) || { today: 0, yesterday: 0, d7: 0, d30: 0 }
   return { views: t('view'), plays: t('play'), visits: t('ref'), daily, topVideoPages, topPlays, topPosts, topPages, refs, content: content[0] }

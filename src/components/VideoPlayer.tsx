@@ -4,6 +4,24 @@ import { report } from './Hit'
 
 type Props = { hls?: string; mp4?: { label: string; src: string }[]; poster?: string; title: string; autoPlay?: boolean; onEnded?: () => void; videoId?: string | null }
 
+/**
+ * Visitors may play three different videos; after that the player asks them to create a free account.
+ * Counted in this browser only (the page text and transcript stay open to everyone, including search engines).
+ * Signed-in members are not limited.
+ */
+const FREE_VIDEOS = 3
+const mayPlay = (videoId?: string | null) => {
+  if (!videoId || typeof window === 'undefined') return true
+  try {
+    if (document.cookie.split(';').some((c) => c.trim() === 'kith_m=1')) return true
+    const seen: string[] = JSON.parse(localStorage.getItem('kith-free') || '[]')
+    if (seen.includes(String(videoId))) return true
+    if (seen.length >= FREE_VIDEOS) return false
+    localStorage.setItem('kith-free', JSON.stringify([...seen, String(videoId)]))
+  } catch { /* storage switched off: do not block the video */ }
+  return true
+}
+
 /** Click-to-play player. Plays the MP4 renditions when they are known, otherwise the HLS stream. */
 export default function VideoPlayer({ hls, mp4 = [], poster, title, autoPlay, onEnded, videoId }: Props) {
   const ref = useRef<HTMLVideoElement>(null)
@@ -12,10 +30,12 @@ export default function VideoPlayer({ hls, mp4 = [], poster, title, autoPlay, on
   const [q, setQ] = useState(0)
   const resume = useRef(0)
   const counted = useRef(false)
+  const [wall, setWall] = useState(false)
   // playlists start the next video without another click
   useEffect(() => { if (autoPlay) start() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const start = () => {
+    if (!mayPlay(videoId)) { setWall(true); return }
     if (mp4.length) {
       const want = typeof window !== 'undefined' && window.innerWidth < 700 ? 540 : 720
       const i = mp4.findIndex((s) => parseInt(s.label, 10) <= want)
@@ -57,7 +77,16 @@ export default function VideoPlayer({ hls, mp4 = [], poster, title, autoPlay, on
   return (
     <div className="player-wrap">
       <div className="player">
-        {on ? (
+        {wall ? (
+          <div className="player-wall" role="dialog" aria-label="Create a free account to keep watching">
+            {poster && <img src={poster} alt="" />}
+            <div className="player-wall-box">
+              <strong>You have watched your {FREE_VIDEOS} free videos</strong>
+              <p>Create a free account to keep watching. It takes a minute, and we will suggest videos for your family.</p>
+              <p><a className="btn-red" href={`/join?next=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/')}`}>Create my free account</a> <a className="wall-login" href={`/login?next=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/')}`}>Log in</a></p>
+            </div>
+          </div>
+        ) : on ? (
           <video ref={ref} controls playsInline poster={poster} aria-label={title} onError={() => setFailed(true)} onEnded={onEnded} />
         ) : (
           <button type="button" className="player-poster" onClick={start} aria-label={`Play video: ${title}`}>

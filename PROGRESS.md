@@ -275,6 +275,11 @@ Status:
   first 400 characters of the transcript; sets the expert when empty; tested: title, file name, no name, last name
   only), canonical address on /premium. No keys had been added on the preview at 12:00Z (plans paid: false, guide
   on: false, uploads 503).
+- DONE 2026-12-02 13:10Z: phone check of the member pages (uitest/phone.py at 390 px: join, login, premium, guide,
+  account, member home: no sideways scroll). FOUND: the header links (Login, Join free, My account, Ask the guide)
+  were hidden on phones, so a phone visitor had no way to log in except through the video message. Fixed: on phones
+  the member links show in a small row above the logo (About Us and Support stay in the footer). No keys on the
+  preview at 13:02Z.
 - STILL OPEN in Phase 8: "forgot password" + email verification (mail service), voice/video agent for Premium+
   (he said later), a how-to for him (written to the project as a doc on 2026-12-02). Everything else waits for his keys:
   STRIPE_SECRET_KEY + STRIPE_WEBHOOK_SECRET, AWS key + MEDIACONVERT_ROLE_ARN (+ S3_BUCKET, S3_REGION),

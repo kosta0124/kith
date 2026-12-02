@@ -339,7 +339,11 @@ body:has(.expert-wall) { overflow-x: hidden; } .bw-sign { right: -157px; }
 @media (max-width: 760px) {
   html, body { overflow-x: hidden; }
   .site-header { position: relative; }
-  .head-top { display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'logo button' 'search search'; align-items: center; row-gap: 8px; padding-top: 8px; }
+  .head-top { display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'util util' 'logo button' 'search search'; align-items: center; row-gap: 8px; padding-top: 8px; }
+  /* member links stay reachable on a phone: one small row above the logo (About Us and Support are in the footer) */
+  .site-header .util { display: flex; grid-area: util; justify-self: end; font-size: 14px; }
+  .site-header .util a { padding: 4px 0 4px 12px; margin-left: 12px; } .site-header .util a:first-child { border-left: 0; margin-left: 0; }
+  .site-header .util a[href="/about-us"], .site-header .util a[href="/support"] { display: none; } .site-header .util a[href="/support"] + a { border-left: 0; }
   .logo img { width: 170px; height: auto; }
   .nav-button { grid-area: button; display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 46px; height: 40px; padding: 0 10px; border: 1px solid #ddd; border-radius: 3px; cursor: pointer; }
   .nav-button span { display: block; height: 3px; background: var(--red); border-radius: 2px; } .nav-button b { position: absolute; left: -999px; }

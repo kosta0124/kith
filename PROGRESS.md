@@ -280,6 +280,8 @@ Status:
   were hidden on phones, so a phone visitor had no way to log in except through the video message. Fixed: on phones
   the member links show in a small row above the logo (About Us and Support stay in the footer). No keys on the
   preview at 13:02Z.
+- 2026-12-02 14:04Z: health check only, nothing pushed. 16 pages answer 200, /hit 204, no keys on the preview yet
+  (plans paid: false, guide on: false, uploads 503), no new content.
 - STILL OPEN in Phase 8: "forgot password" + email verification (mail service), voice/video agent for Premium+
   (he said later), a how-to for him (written to the project as a doc on 2026-12-02). Everything else waits for his keys:
   STRIPE_SECRET_KEY + STRIPE_WEBHOOK_SECRET, AWS key + MEDIACONVERT_ROLE_ARN (+ S3_BUCKET, S3_REGION),

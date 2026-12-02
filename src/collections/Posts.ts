@@ -16,6 +16,8 @@ const setExcerpt = ({ data }: any) => {
   }
   return data
 }
+/** On Vercel pictures can only be uploaded once the S3 bucket is configured; until then a post may be published without one. */
+const uploadsOff = () => Boolean(process.env.VERCEL && !process.env.S3_BUCKET)
 const isNew = (data: any) => !data?.legacyNid
 const publishing = (data: any) => data?._status === 'published'
 const need = (label: string, ok: (v: any, d: any) => boolean) => (value: any, { data }: any) => (!isNew(data) || !publishing(data) || ok(value, data) ? true : `${label} is required before a post can be published.`)
@@ -30,7 +32,7 @@ const articleFields: Field[] = [
   { name: 'categories', type: 'relationship', relationTo: 'categories', hasMany: true },
   { name: 'topicSource', type: 'select', options: ['editor', 'imported', 'auto'], admin: { position: 'sidebar', description: 'How the topic was assigned.', condition: (data) => Boolean(data?.topicSource) || isLegacy(data) } },
   legacyImage('image', 'Featured image (old site)'),
-  { name: 'imageUpload', type: 'upload', relationTo: 'media', label: 'Featured image', validate: need('A featured image', (v, d) => Boolean(v || d?.image)) as any },
+  { name: 'imageUpload', type: 'upload', relationTo: 'media', label: 'Featured image', admin: { description: 'Needed before a post can be published (except while image uploads are not yet switched on for the site).' }, validate: need('A featured image', (v, d) => Boolean(v || d?.image) || uploadsOff()) as any },
   { name: 'summary', type: 'textarea', admin: { description: 'Optional short introduction shown in lists. When empty, the opening of the body is used.' } },
   { name: 'excerpt', type: 'textarea', admin: { readOnly: true, description: 'Filled in automatically from the body each time the post is saved.', condition: (data) => Boolean(data?.excerpt) } },
   { name: 'searchText', type: 'textarea', admin: { hidden: true } },

@@ -407,6 +407,14 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       authors and expert categories; authors and expert categories also got the after-save refresh they lacked.
       Retested: publish -> listed, unpublish -> gone and page 404, republish -> back, delete -> gone and page 404.
 
+- [x] Wake-up 27 (2026-12-02 01:43Z): visual and content check of ten page types on the preview after the data
+      changes (video, topic, subtopic, post, blog index, expert, experts wall, playlists, author, search): all render,
+      no broken images, related lists filled. FOUND: with uploads off on the preview (no S3 bucket yet) a new blog
+      post could not be published at all, because a featured image is required and the old-site image box is hidden
+      on new posts (I had told Konstantin posts without a new picture were fine: wrong for posts). Fixed: while
+      VERCEL is set and S3_BUCKET is not, a post may be published without a picture (uploadsOff in Posts.ts); the
+      rule returns by itself once the bucket is configured. Tested locally in the three cases.
+
 ### Backlog (top first)
 - [ ] LOAD, optional: subtopic pages run about 17-19 queries and expert pages 12 (fine); consider 503 + Retry-After
       when the pool queue is long; re-run the 40/80/150 bursts (one at a time, polled) after any change to data.ts or

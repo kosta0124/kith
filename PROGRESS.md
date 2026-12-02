@@ -131,6 +131,37 @@ re-arm the wake-up. If he has connected GitHub or sent accounts/files: follow DE
   try search, and send feedback on the look. Remaining before go-live: S3 upload bucket + env vars, copy old
   /sites/default/files + theme images to S3, visual fixes from his feedback, domain switch (DEPLOY.md step 6).
 
+## Phase 8: backend and membership (asked by Konstantin 2026-12-01 20:34 PT) - THE CURRENT MAIN JOB
+His words, condensed: very simple article submission (title, image, WYSIWYG body, links, basic SEO: meta title and
+description); easy video upload that adds the file to S3, transcribes, transcodes, categorises, tags, assigns expert;
+admin dashboard with stats (traffic, video views, post views, "everything a site admin would want to know"); new
+visitors watch 3 videos free with no ads, then are asked to register: name, email, status (parent / expert /
+educator / contributor), if parent how many kids and their ages, topics of interest; database stores interests;
+recommendation engine and a personalised home page with video recommendations after login; tiers chosen at sign-up:
+Free (unlimited videos, ad supported), Premium $5/month (no ads, text chat with a Kids in the House AI agent that
+recommends experts or specific videos, limited by token use), Premium+ $20/month (text/audio/video agent, much higher
+token limits). Do not store conversations; do update notes in the database with interests and topics, and track which
+videos each member watched.
+His answers the same evening: member login = email and password; AI agent = text first, voice/video decided later;
+video upload = his own AWS account (S3 + AWS transcoding + transcription; he adds an AWS access key in Vercel, I tell
+him the exact permissions); ads = "will add VAST network later" (video ads through a VAST tag in the player: build the
+hook, leave it empty). Payments = Stripe (decided earlier). Old members are not carried over (decided earlier).
+My assumptions, told to him: only the player is gated after 3 free videos (page text and transcript stay public for
+search engines); the 3 free videos are counted per browser; traffic stats are counted by the site itself.
+Build order: (1) simple article form; (2) view counts + admin dashboard; (3) members: metering, sign-up form,
+profile, watch history, recommendations, personal home page; (4) Stripe plans; (5) video upload pipeline (needs his
+AWS key); (6) AI agent (needs a model API key from him). Steps 1-3 need nothing from him.
+Status:
+- Step 1 DONE 2026-12-02 04:45Z: post form is Title, Featured image, Body, Topic, Search listing (title, description,
+  keywords), then a closed "More options" box (author, byline, more topics, summary, expert, related videos, keywords).
+  Body editor has a fixed toolbar: add (picture, rule), text style (normal, H2-H4, lists, quote), align, bold, italic,
+  underline, strikethrough, link. Links are plain web addresses (internal-document links are off because the public
+  page has no converter for them). Tested in headless Chrome (uitest/article.py, article2.py): bold, link, heading,
+  picture, publish; public page shows <a href> without nofollow, H2, the search title and description.
+  Config: lexicalEditor features in payload.config.ts; after changing editor features run
+  `npx payload generate:importmap`.
+- Step 2 next: view counts + admin dashboard.
+
 ## Improvement loop (hourly, started 2026-11-30 at Konstantin's request)
 His words: "go to https://kith-iota.vercel.app/ and test all functionality, create self improvement loop that wakes up
 every hour and checks for design, functionality, features compared to kidsinthehouse.com and fixes all issues".
@@ -432,6 +463,7 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
       and the local server must answer 200, before any push.
 
 ### Backlog (top first)
+- [ ] PHASE 8 (see the section above the improvement loop): continue with the next unfinished step each wake-up.
 - [ ] LOAD, optional: subtopic pages run about 17-19 queries and expert pages 12 (fine); consider 503 + Retry-After
       when the pool queue is long; re-run the 40/80/150 bursts (one at a time, polled) after any change to data.ts or
       lib/pg-pool.ts. To see database errors on the preview again, restore /api/kith-diag from commit 53fa3b0.

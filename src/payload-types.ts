@@ -413,42 +413,20 @@ export interface Post {
   id: number;
   title: string;
   /**
-   * Page address without the leading slash. Leave empty on a new post: it is created from the author and title.
-   */
-  path?: string | null;
-  author?: (number | null) | Author;
-  /**
-   * Byline to show instead of the author account.
-   */
-  otherAuthor?: string | null;
-  publishedAt?: string | null;
-  /**
-   * Topic page this post lives on. Required for new posts.
-   */
-  primaryCategory?: (number | null) | Category;
-  categories?: (number | Category)[] | null;
-  /**
-   * How the topic was assigned.
-   */
-  topicSource?: ('editor' | 'imported' | 'auto') | null;
-  /**
    * Path of an image carried over from the old site. Use the upload field for new images.
    */
   image?: string | null;
+  /**
+   * Needed before a post can be published (except while image uploads are not yet switched on for the site).
+   */
   imageUpload?: (number | null) | Media;
-  /**
-   * Optional short introduction shown in lists. When empty, the opening of the body is used.
-   */
-  summary?: string | null;
-  /**
-   * Filled in automatically from the body each time the post is saved.
-   */
-  excerpt?: string | null;
-  searchText?: string | null;
   /**
    * Shown when the rich-text body below is empty.
    */
   bodyHtml?: string | null;
+  /**
+   * Write or paste the article. Select text to format it or to add a link.
+   */
   content?: {
     root: {
       type: string;
@@ -464,10 +442,10 @@ export interface Post {
     };
     [k: string]: unknown;
   } | null;
-  expert?: (number | null) | Expert;
-  relatedVideos?: (number | Video)[] | null;
-  keywords?: string | null;
-  inSitemap?: boolean | null;
+  /**
+   * Topic page this post lives on. Needed before a post can be published.
+   */
+  primaryCategory?: (number | null) | Category;
   seo?: {
     /**
      * Title shown in search results. Leave empty to use the page title.
@@ -479,6 +457,37 @@ export interface Post {
     description?: string | null;
     keywords?: string | null;
   };
+  /**
+   * Leave empty to use your own byline.
+   */
+  author?: (number | null) | Author;
+  /**
+   * Byline to show instead of the author account.
+   */
+  otherAuthor?: string | null;
+  categories?: (number | Category)[] | null;
+  /**
+   * Optional short introduction shown in lists. When empty, the opening of the body is used.
+   */
+  summary?: string | null;
+  /**
+   * Filled in automatically from the body each time the post is saved.
+   */
+  excerpt?: string | null;
+  expert?: (number | null) | Expert;
+  relatedVideos?: (number | Video)[] | null;
+  keywords?: string | null;
+  searchText?: string | null;
+  /**
+   * Page address without the leading slash. Leave empty on a new post: it is created from the author and title.
+   */
+  path?: string | null;
+  publishedAt?: string | null;
+  /**
+   * How the topic was assigned.
+   */
+  topicSource?: ('editor' | 'imported' | 'auto') | null;
+  inSitemap?: boolean | null;
   createdBy?: (number | null) | User;
   /**
    * ID in the old Drupal site.
@@ -585,42 +594,20 @@ export interface Article {
   id: number;
   title: string;
   /**
-   * Page address without the leading slash. Leave empty on a new post: it is created from the author and title.
-   */
-  path?: string | null;
-  author?: (number | null) | Author;
-  /**
-   * Byline to show instead of the author account.
-   */
-  otherAuthor?: string | null;
-  publishedAt?: string | null;
-  /**
-   * Topic page this post lives on. Required for new posts.
-   */
-  primaryCategory?: (number | null) | Category;
-  categories?: (number | Category)[] | null;
-  /**
-   * How the topic was assigned.
-   */
-  topicSource?: ('editor' | 'imported' | 'auto') | null;
-  /**
    * Path of an image carried over from the old site. Use the upload field for new images.
    */
   image?: string | null;
+  /**
+   * Needed before a post can be published (except while image uploads are not yet switched on for the site).
+   */
   imageUpload?: (number | null) | Media;
-  /**
-   * Optional short introduction shown in lists. When empty, the opening of the body is used.
-   */
-  summary?: string | null;
-  /**
-   * Filled in automatically from the body each time the post is saved.
-   */
-  excerpt?: string | null;
-  searchText?: string | null;
   /**
    * Shown when the rich-text body below is empty.
    */
   bodyHtml?: string | null;
+  /**
+   * Write or paste the article. Select text to format it or to add a link.
+   */
   content?: {
     root: {
       type: string;
@@ -636,10 +623,10 @@ export interface Article {
     };
     [k: string]: unknown;
   } | null;
-  expert?: (number | null) | Expert;
-  relatedVideos?: (number | Video)[] | null;
-  keywords?: string | null;
-  inSitemap?: boolean | null;
+  /**
+   * Topic page this post lives on. Needed before a post can be published.
+   */
+  primaryCategory?: (number | null) | Category;
   seo?: {
     /**
      * Title shown in search results. Leave empty to use the page title.
@@ -651,6 +638,37 @@ export interface Article {
     description?: string | null;
     keywords?: string | null;
   };
+  /**
+   * Leave empty to use your own byline.
+   */
+  author?: (number | null) | Author;
+  /**
+   * Byline to show instead of the author account.
+   */
+  otherAuthor?: string | null;
+  categories?: (number | Category)[] | null;
+  /**
+   * Optional short introduction shown in lists. When empty, the opening of the body is used.
+   */
+  summary?: string | null;
+  /**
+   * Filled in automatically from the body each time the post is saved.
+   */
+  excerpt?: string | null;
+  expert?: (number | null) | Expert;
+  relatedVideos?: (number | Video)[] | null;
+  keywords?: string | null;
+  searchText?: string | null;
+  /**
+   * Page address without the leading slash. Leave empty on a new post: it is created from the author and title.
+   */
+  path?: string | null;
+  publishedAt?: string | null;
+  /**
+   * How the topic was assigned.
+   */
+  topicSource?: ('editor' | 'imported' | 'auto') | null;
+  inSitemap?: boolean | null;
   createdBy?: (number | null) | User;
   /**
    * ID in the old Drupal site.
@@ -1111,24 +1129,11 @@ export interface PlaylistsSelect<T extends boolean = true> {
  */
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
-  path?: T;
-  author?: T;
-  otherAuthor?: T;
-  publishedAt?: T;
-  primaryCategory?: T;
-  categories?: T;
-  topicSource?: T;
   image?: T;
   imageUpload?: T;
-  summary?: T;
-  excerpt?: T;
-  searchText?: T;
   bodyHtml?: T;
   content?: T;
-  expert?: T;
-  relatedVideos?: T;
-  keywords?: T;
-  inSitemap?: T;
+  primaryCategory?: T;
   seo?:
     | T
     | {
@@ -1136,6 +1141,19 @@ export interface PostsSelect<T extends boolean = true> {
         description?: T;
         keywords?: T;
       };
+  author?: T;
+  otherAuthor?: T;
+  categories?: T;
+  summary?: T;
+  excerpt?: T;
+  expert?: T;
+  relatedVideos?: T;
+  keywords?: T;
+  searchText?: T;
+  path?: T;
+  publishedAt?: T;
+  topicSource?: T;
+  inSitemap?: T;
   createdBy?: T;
   legacyNid?: T;
   updatedAt?: T;
@@ -1148,24 +1166,11 @@ export interface PostsSelect<T extends boolean = true> {
  */
 export interface ArticlesSelect<T extends boolean = true> {
   title?: T;
-  path?: T;
-  author?: T;
-  otherAuthor?: T;
-  publishedAt?: T;
-  primaryCategory?: T;
-  categories?: T;
-  topicSource?: T;
   image?: T;
   imageUpload?: T;
-  summary?: T;
-  excerpt?: T;
-  searchText?: T;
   bodyHtml?: T;
   content?: T;
-  expert?: T;
-  relatedVideos?: T;
-  keywords?: T;
-  inSitemap?: T;
+  primaryCategory?: T;
   seo?:
     | T
     | {
@@ -1173,6 +1178,19 @@ export interface ArticlesSelect<T extends boolean = true> {
         description?: T;
         keywords?: T;
       };
+  author?: T;
+  otherAuthor?: T;
+  categories?: T;
+  summary?: T;
+  excerpt?: T;
+  expert?: T;
+  relatedVideos?: T;
+  keywords?: T;
+  searchText?: T;
+  path?: T;
+  publishedAt?: T;
+  topicSource?: T;
+  inSitemap?: T;
   createdBy?: T;
   legacyNid?: T;
   updatedAt?: T;

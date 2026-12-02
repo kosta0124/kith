@@ -787,6 +787,13 @@ export interface Member {
   interests?: (number | Category)[] | null;
   plan: 'free' | 'premium' | 'premium_plus';
   /**
+   * From Stripe: active, past_due, canceled... Empty for free members.
+   */
+  planStatus?: string | null;
+  stripeCustomerId?: string | null;
+  stripeSubscriptionId?: string | null;
+  stripeEventAt?: number | null;
+  /**
    * Interests and topics noted by the AI agent. Conversations themselves are not stored.
    */
   notes?: string | null;
@@ -1351,6 +1358,10 @@ export interface MembersSelect<T extends boolean = true> {
   kidsAges?: T;
   interests?: T;
   plan?: T;
+  planStatus?: T;
+  stripeCustomerId?: T;
+  stripeSubscriptionId?: T;
+  stripeEventAt?: T;
   notes?: T;
   lastLoginAt?: T;
   newPassword?: T;

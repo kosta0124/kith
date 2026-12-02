@@ -1,6 +1,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { homeFor } from '@/lib/recommend'
+import { billingOn, checkoutUrl, isPaidPlan, portalUrl } from '@/lib/billing'
 import { checkPassword, hashPassword, memberIdFrom, ROLES, sameOrigin, signInCookies, signOutCookies, validEmail } from '@/lib/member-auth'
 
 /**
@@ -37,7 +38,7 @@ const profileFrom = async (payload: any, body: any) => {
   return out
 }
 
-const publicMember = (m: any) => ({ id: m.id, email: m.email, name: m.name, role: m.role, expecting: Boolean(m.expecting), kidsAges: m.kidsAges || [], interests: (m.interests || []).map((c: any) => (typeof c === 'object' ? c.id : c)), plan: m.plan })
+const publicMember = (m: any) => ({ id: m.id, email: m.email, name: m.name, role: m.role, expecting: Boolean(m.expecting), kidsAges: m.kidsAges || [], interests: (m.interests || []).map((c: any) => (typeof c === 'object' ? c.id : c)), plan: m.plan, planStatus: m.planStatus || null, hasBilling: Boolean(m.stripeCustomerId) })
 
 export async function POST(req: Request, { params }: { params: Promise<{ action: string }> }) {
   const { action } = await params
@@ -89,11 +90,33 @@ export async function POST(req: Request, { params }: { params: Promise<{ action:
     const m = await payload.update({ collection: 'members', id, data: profile, depth: 0 })
     return json({ ok: true, member: publicMember(m) })
   }
+  if (action === 'checkout' || action === 'portal') {
+    // paying happens on Stripe's own pages; this only hands out the address to go to
+    const id = memberIdFrom(req.headers.get('cookie'))
+    if (!id) return fail('Please log in.', 401)
+    if (!billingOn()) return fail('Paid plans are not available yet.', 503)
+    const m = (await payload.find({ collection: 'members', where: { id: { equals: id } }, limit: 1, depth: 0, pagination: false })).docs[0]
+    if (!m) return fail('Please log in.', 401)
+    const origin = new URL(req.url).origin
+    try {
+      if (action === 'portal') {
+        if (!m.stripeCustomerId) return fail('There is no paid plan on this account.', 400)
+        return json({ url: await portalUrl(m.stripeCustomerId, origin) })
+      }
+      if (!isPaidPlan(body.plan)) return fail('Please choose a plan.')
+      if (m.plan !== 'free' && m.stripeCustomerId) return json({ url: await portalUrl(m.stripeCustomerId, origin) }) // already paying: change it on Stripe's page
+      return json({ url: await checkoutUrl(m, body.plan, origin) })
+    } catch (e) {
+      console.error('stripe', action, (e as Error).message)
+      return fail('The payment page could not be opened. Please try again in a moment.', 502)
+    }
+  }
   return fail('Not found.', 404)
 }
 
 export async function GET(req: Request, { params }: { params: Promise<{ action: string }> }) {
   const { action } = await params
+  if (action === 'plans') return json({ paid: billingOn() }) // whether paid plans can be bought yet
   if (action !== 'me' && action !== 'home') return fail('Not found.', 404)
   const id = memberIdFrom(req.headers.get('cookie'))
   if (!id) return json({ member: null }, 200)
@@ -107,5 +130,5 @@ export async function GET(req: Request, { params }: { params: Promise<{ action: 
   if (!m) return json({ member: null }, 200, signOutCookies())
   const watched = (await payload.db.pool.query(
     `select v.title, v.path, v.video_id as "videoId", w.last_at as "lastAt" from kith_watch w join videos v on v.id = w.video_id where w.member_id = $1 and v._status = 'published' order by w.last_at desc limit 24`, [id])).rows
-  return json({ member: publicMember(m), watched })
+  return json({ member: publicMember(m), watched, paid: billingOn() })
 }

@@ -425,12 +425,17 @@ blockquote.expert-quote::after { content: ''; position: absolute; left: 88%; bot
 .member-form summary .more::after { content: ' ▾'; }
 .member-form details[open] summary .more::after { content: ' ▴'; }
 .member-form details .choices { padding: 8px 0 6px 22px; }
-.member-form .plans { display: grid; gap: 8px; }
-.member-form .plan { display: grid; gap: 2px; border: 1px solid #ccc; border-radius: 4px; padding: 10px 12px; font-weight: 400; }
-.member-form .plan.on { border-color: var(--red); background: #fff7f7; grid-template-columns: auto 1fr; column-gap: 8px; }
+.member-form .plans, .plan-box .plans { display: grid; gap: 8px; }
+.member-form .plan, .plan-box .plan { display: grid; gap: 2px; border: 1px solid #ccc; border-radius: 4px; padding: 10px 12px; font-weight: 400; }
+.member-form label.plan { grid-template-columns: auto 1fr; column-gap: 8px; cursor: pointer; }
+.member-form label.plan span { grid-column: 2; }
+.member-form .plan.on { border-color: var(--red); background: #fff7f7; }
 .member-form .plan.on span { grid-column: 2; }
 .member-form .plan.soon { color: #777; background: #f6f6f6; }
-.member-form .plan span { font-size: 13px; }
+.member-form .plan span, .plan-box .plan span { font-size: 13px; }
+.plan-box { margin-bottom: 20px; }
+.plan-box .plans { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.plan-box .plan .btn-red { margin-top: 8px; font-size: 14px; padding: 8px 14px; }
 .btn-red { display: inline-block; background: var(--red); color: #fff; font-weight: 700; font-size: 16px; padding: 10px 20px; border: 0; border-radius: 4px; cursor: pointer; text-decoration: none; justify-self: start; }
 .btn-red:hover { background: #c9151b; color: #fff; }
 .member-form button[disabled] { opacity: .6; }

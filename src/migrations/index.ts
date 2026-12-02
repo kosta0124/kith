@@ -13,6 +13,7 @@ import * as migration_20261201_130000_search_text from './20261201_130000_search
 import * as migration_20261201_173000_setup_code_field from './20261201_173000_setup_code_field';
 import * as migration_20261202_050000_stats from './20261202_050000_stats';
 import * as migration_20261202_060000_members from './20261202_060000_members';
+import * as migration_20261202_080000_billing from './20261202_080000_billing';
 
 export const migrations = [
   {
@@ -84,5 +85,10 @@ export const migrations = [
     up: migration_20261202_060000_members.up,
     down: migration_20261202_060000_members.down,
     name: '20261202_060000_members',
+  },
+  {
+    up: migration_20261202_080000_billing.up,
+    down: migration_20261202_080000_billing.down,
+    name: '20261202_080000_billing',
   },
 ];

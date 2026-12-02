@@ -208,10 +208,25 @@ Status:
   login and sign-up now land on the home page unless they came from a video.
   Tested locally (curl + uitest/foryou.py): rows match the profile, change after watching, watched videos drop out.
   Thumbnails cannot load in the workspace (no route to the video CDN); check them on the preview when signed in.
-- Step 4 next: Stripe plans (Free / Premium $5 / Premium+ $20). Needs from Konstantin: a Stripe account and its
-  keys added in Vercel (secret key, webhook signing secret, publishable key); I must not handle the keys in chat.
-  Can be built and tested first against Stripe test mode once he adds test keys. Until then prepare: plan field
-  already exists; ads hook (VAST) for free members; "no ads" flag for paid.
+- Step 4 CODE DONE 2026-12-02 08:05Z, waiting for his Stripe keys to go live:
+  lib/billing.ts (stripe SDK 23.2.0): checkoutUrl (Checkout Session, mode subscription; uses STRIPE_PRICE_PREMIUM /
+  STRIPE_PRICE_PREMIUM_PLUS when set, otherwise an inline monthly price of $5 / $20), portalUrl (billing portal),
+  applyEvent (checkout.session.completed and customer.subscription.created/updated/deleted change the member's
+  plan; active, trialing and past_due keep the plan, anything else or "deleted" returns to free; an event older
+  than the last one applied to that member is ignored). Webhook POST /api/stripe/webhook verifies the signature.
+  Endpoints /api/member/checkout, /api/member/portal, /api/member/plans. Members got plan_status,
+  stripe_customer_id, stripe_subscription_id, stripe_event_at (migration 20261202_080000_billing).
+  Paid plans are ON only when STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET are set; otherwise the pages say
+  "available soon" and the webhook answers 503. /join lets the visitor pick a paid plan (account is created first,
+  then Stripe's checkout); /account shows Choose Premium / Premium+ or "Change card, switch plan or cancel".
+  Tested locally with a fake key and signed test events (13 cases: bad signature, paid checkout, plan switch,
+  late/duplicate events, failed card, cancellation, unknown member, lookup by customer id, unpaid checkout, member
+  cannot set own plan). NOT tested: the real calls to Stripe (checkout and portal pages) - needs his test keys; he
+  must make the test payment himself (I do not make payments).
+  HIS STEPS (told 2026-12-02): in Stripe test mode copy the secret key into Vercel as STRIPE_SECRET_KEY; add a
+  webhook endpoint https://kith-iota.vercel.app/api/stripe/webhook for the four events above and copy its signing
+  secret into Vercel as STRIPE_WEBHOOK_SECRET; switch on the customer portal in Stripe; redeploy.
+  Still to build for plans: "no ads" for paid members and the VAST hook for free members (with step 6 the chat).
 - Step 5 (video upload pipeline) needs his AWS key; step 6 (AI agent, text) needs a model API key.
 
 ## Improvement loop (hourly, started 2026-11-30 at Konstantin's request)

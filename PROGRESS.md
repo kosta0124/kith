@@ -607,3 +607,11 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - [ ] Performance, remaining: content images still load at full size from the old server (/sites/default/files);
       move them to S3/CloudFront with sized variants at go-live.
 - [ ] Util links "Login | Create new account" and Watch Later / like buttons: come back with sign-up (phase 8).
+
+### 8 Dec 2026: Supabase warning `rls_disabled_in_public` (Konstantin forwarded the email)
+- Cause: Payload creates plain tables in `public`; Supabase's Data API can serve such tables unless Row-Level Security is on. The site never uses that API or its anon key (it connects as the owning role through the pooler, which Row-Level Security does not limit).
+- Fix (b11b217): `scripts/lock-tables.mjs` runs on every deploy after `payload migrate` (see `ci` in package.json): Row-Level Security on for every table in `public`, no policies; `anon` and `authenticated` lose their rights on tables and sequences, also for tables created later. The deploy fails if any table is left with Row-Level Security off, so new tables from future migrations are covered.
+- Proof on the live database (5bd43a3, workflow "Check table locks", read-only, run by hand from Actions): 43 tables, 0 with Row-Level Security off, 0 policies, 0 rights left for anon/authenticated, 0 views. Preview healthy after the deploy (pages, search, API, /hit all answer; /api/users and /api/members still 403 for visitors).
+- Local test with stand-in `anon`/`authenticated` roles: before = the API role could read posts and videos; after = permission denied; with rights given back, Row-Level Security alone returns 0 rows and deletes 0.
+- Not done, his to decide in the Supabase dashboard: switch the Data API off altogether (the site does not need it).
+- Hourly loop: the scheduled task armed on 2 Dec 18:11Z for 19:12Z shows as paused at 18:14Z and never fired. Not re-armed (a pause is his call); asked him on 8 Dec.

@@ -1,0 +1,23 @@
+# Read-only check: are all tables closed to Supabase's Data API? Prints counts only, changes nothing.
+# The locking itself happens on every deploy (scripts/lock-tables.mjs). Run this by hand from the Actions tab.
+name: Check table locks
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Count open tables
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          test -n "$DATABASE_URL" || (echo "No DATABASE_URL secret" && exit 1)
+          psql "$DATABASE_URL" -At -v ON_ERROR_STOP=1 <<'SQL'
+          select 'tables in public: ' || count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r', 'p');
+          select 'tables with Row-Level Security off: ' || count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity;
+          select 'policies that open a table: ' || count(*) from pg_policies where schemaname = 'public';
+          select 'rights left for the Data API roles (anon, authenticated): ' || count(*) from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated');
+          select 'views in public: ' || count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('v', 'm');
+          SQL
+          open=$(psql "$DATABASE_URL" -Atc "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity")
+          test "$open" = "0" || (echo "NOT LOCKED" && exit 1)

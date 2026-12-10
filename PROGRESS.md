@@ -615,3 +615,10 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - Local test with stand-in `anon`/`authenticated` roles: before = the API role could read posts and videos; after = permission denied; with rights given back, Row-Level Security alone returns 0 rows and deletes 0.
 - Not done, his to decide in the Supabase dashboard: switch the Data API off altogether (the site does not need it).
 - Hourly loop: the scheduled task armed on 2 Dec 18:11Z for 19:12Z shows as paused at 18:14Z and never fired. Not re-armed (a pause is his call); asked him on 8 Dec.
+
+### 10 Dec 2026: blog post form as simple as the old Drupal one (Konstantin recorded his Drupal routine)
+- His routine: paste the article from a Google Doc, delete the title and the AI screenshot from the body, remove empty lines, resize the picture to 1000 px in Photos and save as JPEG, upload it, tick a category, add tags, save.
+- New site, tested with a Google-Docs-style paste: headings, lists, bold, italics and links already survived. Problems found: the doc's title landed in the body as a heading, the pasted screenshot opened an upload window, headings came in bold, links underlined, empty lines kept.
+- Fix: `PasteCleanupFeature` (src/fields/pasteCleanup.ts + src/components/admin/PasteCleanup.tsx) cleans HTML pastes before the editor sees them: first H1 → Title box when empty (dropped when it repeats the title), pictures left out with a notice, Google wrapper/empty lines/bold-in-headings/link underline removed, H1→H2, H5/H6→H4. Copy-paste inside the editor and plain text are untouched.
+- Pictures (Media): resized on upload to at most 1200 px wide and saved as JPEG (quality 82); see-through pictures are put on white first; alt text optional, made from the file name when empty (migration 20261210_120000_media_alt_optional drops NOT NULL). Tested: 2400×1350 transparent PNG → 1200×675 JPEG, 78 KB, white background, alt "First safe phone for kids".
+- Picture uploads on the preview still need the S3 keys.

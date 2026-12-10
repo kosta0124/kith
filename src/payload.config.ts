@@ -1,5 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor, FixedToolbarFeature, HeadingFeature, LinkFeature } from '@payloadcms/richtext-lexical'
+import { PasteCleanupFeature } from './fields/pasteCleanup'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
@@ -34,12 +35,14 @@ export default buildConfig({
   collections: [Videos, Experts, Categories, ExpertCategories, Playlists, Posts, Articles, Authors, Pages, Redirects, Media, Users, Members],
   // The body editor: a toolbar that is always visible (bold, italic, headings, lists, quote, link, picture), like
   // a word processor. Headings start at H2 because the title is the page's H1. Links are plain web addresses.
+  // Pasted Google Docs and Word text is cleaned on the way in (PasteCleanupFeature).
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => [
       ...defaultFeatures.filter((f) => !['heading', 'link', 'relationship', 'checklist', 'inlineCode', 'subscript', 'superscript', 'indent'].includes(f.key)),
       HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
       LinkFeature({ enabledCollections: [] }),
       FixedToolbarFeature(),
+      PasteCleanupFeature(),
     ],
   }),
   secret: process.env.PAYLOAD_SECRET || '',

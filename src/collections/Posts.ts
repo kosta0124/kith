@@ -1,7 +1,7 @@
 import type { CollectionConfig, Field, Where } from 'payload'
 import { pathField, seoFields, legacyFields, legacyImage, publicRead, htmlBody, isLegacy, hideFromContributors } from '../fields/common'
 import { revalidateDoc, revalidateDeleted } from '../hooks/revalidate'
-import { isStaff, loggedIn } from './Users'
+import { isStaff, loggedIn, staffField } from './Users'
 
 /** Plain text of a rich-text body. */
 const richText = (n: any): string => (!n ? '' : typeof n.text === 'string' ? n.text : (n.root?.children || n.children || []).map(richText).join(' '))
@@ -53,7 +53,7 @@ const articleFields: Field[] = [
 export const Posts: CollectionConfig = {
   slug: 'posts',
   labels: { singular: 'Blog post', plural: 'Blog posts' },
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'author', 'publishedAt', '_status'], group: 'Blog' },
+  admin: { useAsTitle: 'title', defaultColumns: ['title', 'author', 'publishedAt', '_status'], group: 'Blog', components: { beforeListTable: ['/components/admin/ImportArticle#ImportArticle'] } },
   access: {
     ...publicRead,
     // a contributor sees published posts and their own drafts, not other writers' drafts
@@ -95,7 +95,12 @@ export const Posts: CollectionConfig = {
       return data
     }],
   },
-  fields: articleFields,
+  fields: [
+    // An imported article (Blog posts → Import article) shows its QA report above the form (staff only).
+    { name: 'importReportView', type: 'ui', admin: { components: { Field: '/components/admin/ImportReport#ImportReport' }, condition: (data) => Boolean(data?.importReport) } },
+    { name: 'importReport', type: 'json', access: { read: staffField, create: staffField, update: staffField }, admin: { hidden: true } },
+    ...articleFields,
+  ],
 }
 
 export const Articles: CollectionConfig = {

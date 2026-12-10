@@ -7,6 +7,8 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // read at run time from node_modules (they load their own files), not bundled
+  serverExternalPackages: ['jsdom', 'mammoth'],
   images: {
     localPatterns: [
       {

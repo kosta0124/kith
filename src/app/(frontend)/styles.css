@@ -497,3 +497,22 @@ blockquote.expert-quote::after { content: ''; position: absolute; left: 88%; bot
 .plans-page .plan-card .price small { font-size: 13px; font-weight: 400; color: #666; }
 .plans-page .plan-card ul { margin: 0 0 6px; padding-left: 18px; flex: 1; }
 .plans-page .plan-card li { margin-bottom: 4px; }
+
+/* seasonal snow (components/Snow.tsx): compositor-only animations, no clicks captured */
+.snow { position: fixed; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; contain: strict; transition: opacity .6s ease; }
+.snow.is-paused { opacity: 0; }
+.snow.is-paused .snow__flake, .snow.is-paused .snow__flake > i { animation-play-state: paused; }
+.snow__flake { position: absolute; top: -24px; left: var(--x); width: var(--size); height: var(--size); opacity: var(--alpha); will-change: translate; animation: snow-fall var(--fall) linear var(--delay) infinite; }
+.snow__flake > i { display: block; width: 100%; height: 100%; border-radius: 50%; will-change: translate;
+  /* white core with an ice-blue rim, so flakes show on the white page as well as on photos */
+  background: radial-gradient(circle, #fff 0 34%, rgba(205,226,246,.95) 52%, rgba(160,195,230,.45) 63%, rgba(160,195,230,0) 72%);
+  animation: snow-sway var(--sway) ease-in-out var(--sway-delay) infinite alternate; }
+.snow__flake.crystal > i { border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M12 1.5v21M2.9 6.75l18.2 10.5M2.9 17.25l18.2-10.5M9.5 3l2.5 2 2.5-2M9.5 21l2.5-2 2.5 2M3.6 10.2l3.1-.5-1.1-3M20.4 13.8l-3.1.5 1.1 3M3.6 13.8l3.1.5-1.1 3M20.4 10.2l-3.1-.5 1.1-3'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 0 1px rgba(110,155,205,.9)); will-change: translate, rotate;
+  animation: snow-sway var(--sway) ease-in-out var(--sway-delay) infinite alternate, snow-spin var(--spin) linear infinite; }
+@keyframes snow-fall { from { translate: 0 0; } to { translate: 0 calc(100vh + 48px); } }
+@keyframes snow-sway { from { translate: calc(var(--drift) * -1) 0; } to { translate: var(--drift) 0; } }
+@keyframes snow-spin { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { .snow, .snow-toggle { display: none; } }
+.snow-toggle { position: fixed; left: 12px; bottom: 12px; z-index: 10000; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.92); color: var(--muted); font: 12px var(--body); cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.snow-toggle:hover, .snow-toggle:focus-visible { color: var(--ink-dark); border-color: var(--muted); }
+@media print { .snow, .snow-toggle { display: none; } }

@@ -631,3 +631,8 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - Tested locally with IMPORT_FAKE=1 (stand-ins for Claude and OpenAI): Word file with a bold title, an embedded screenshot, five bold subtitles, a bulleted list and three links → draft with title, five H2s, list, links, topic, description, keywords and picture; published fine; wrong file and non-Doc link give plain messages; paste clean-up unchanged.
 - jsdom pinned to 26.1.0: jsdom 31 needs Node 22.22+ and crashed the import route on Vercel (500 on load).
 - Not yet run against the real services: needs ANTHROPIC_API_KEY, OPENAI_API_KEY and the S3 keys in Vercel. Google Doc link fetching also untested (the workspace cannot reach Google).
+
+### 15 Dec 2026: seasonal snow (Konstantin liked the CSS snow on another site)
+- `components/Snow.tsx` + styles: CSS-only flakes (no canvas), fall/sway via `translate`, crystals spin via `rotate`; per-flake CSS variables; negative delays so it is already snowing on load. 170 flakes on desktop, 110 on tablets, 60 on phones; ~12% six-armed crystals (inline SVG). White core with an ice-blue rim so flakes show on the white page.
+- Shows 1 Dec–6 Jan by the visitor's date; `NEXT_PUBLIC_SNOW=on|off` overrides. Hidden for prefers-reduced-motion and in print. "Snow off / Snow on" button bottom-left, remembered per browser. Fades out while any video plays. Flakes are made in the browser, so cached pages are unchanged.
+- Tested locally: 61 fps headless without GPU, clicks pass through, off button persists, phone count 60, reduced motion shows nothing.

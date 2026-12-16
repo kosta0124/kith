@@ -517,21 +517,3 @@ blockquote.expert-quote::after { content: ''; position: absolute; left: 88%; bot
 .snow-toggle:hover, .snow-toggle:focus-visible { color: var(--ink-dark); border-color: var(--muted); }
 @media print { .snow, .snow-toggle { display: none; } }
 
-/* larger site on wide screens: the fixed 1040px design scales with the window, up to 150%.
-   Only the page (header, content, footer) is zoomed; backgrounds scale with it; the snow overlay is not zoomed. */
-:root { --z: 1; }
-@media (min-width: 1184px) { :root { --z: 1.1; } }
-@media (min-width: 1236px) { :root { --z: 1.15; } }
-@media (min-width: 1288px) { :root { --z: 1.2; } }
-@media (min-width: 1340px) { :root { --z: 1.25; } }
-@media (min-width: 1392px) { :root { --z: 1.3; } }
-@media (min-width: 1444px) { :root { --z: 1.35; } }
-@media (min-width: 1496px) { :root { --z: 1.4; } }
-@media (min-width: 1548px) { :root { --z: 1.45; } }
-@media (min-width: 1600px) { :root { --z: 1.5; } }
-@media (min-width: 1184px) {
-  .page-top, .site-footer { zoom: var(--z); }
-  .handprints, .bw-sign { display: none; } /* decorations beside the column: no room once the page fills the screen */
-  html { background-size: auto calc(840px * var(--z)); }
-  body { background-size: calc(1040px * var(--z)) auto; }
-}

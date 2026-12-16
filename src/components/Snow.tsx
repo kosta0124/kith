@@ -5,13 +5,17 @@
  *
  * When it shows: 1 December to 6 January by the visitor's own date, unless NEXT_PUBLIC_SNOW is "on" (always) or
  * "off" (never). Never for visitors whose device asks for less motion. Visitors can switch it off with the small
- * button (remembered in this browser). It fades out while a video plays and comes back when the video stops.
- * Flakes are made in the browser after the page loads, so pages stay cacheable and the HTML stays small.
+ * button (remembered in this browser).
+ * Idle snow: it only falls after IDLE_MS without mouse, keyboard, scroll or touch, and fades away at the next movement.
+ * It also stays away while a video plays. While hidden the animations are paused, so it costs nothing.
+ * Flakes are made in the browser the first time it shows, so pages stay cacheable and the HTML stays small.
  */
 import { useEffect, useState } from 'react'
 
 const SETTING = process.env.NEXT_PUBLIC_SNOW // 'on' | 'off' | unset = season
 const KEY = 'kith-snow'
+const IDLE_MS = 15000
+const ACTIVITY = ['mousemove', 'mousedown', 'pointerdown', 'keydown', 'wheel', 'scroll', 'touchstart'] as const
 
 const inSeason = (d = new Date()) => (d.getMonth() === 11) || (d.getMonth() === 0 && d.getDate() <= 6)
 const rand = (a: number, b: number) => a + Math.random() * (b - a)
@@ -49,6 +53,7 @@ export default function Snow() {
   const [on, setOn] = useState(false)
   const [flakes, setFlakes] = useState<Flake[]>([])
   const [paused, setPaused] = useState(false)
+  const [idle, setIdle] = useState(false)
 
   useEffect(() => {
     if (SETTING === 'off') return
@@ -60,7 +65,25 @@ export default function Snow() {
     setOn(stored !== 'off')
   }, [])
 
-  useEffect(() => { if (on && !flakes.length) setFlakes(makeFlakes()) }, [on, flakes.length])
+  useEffect(() => { if (on && idle && !flakes.length) setFlakes(makeFlakes()) }, [on, idle, flakes.length])
+
+  // idle detection: any activity hides the snow and restarts the 15-second wait
+  useEffect(() => {
+    if (!on) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let last = 0
+    const wait = () => { clearTimeout(timer); timer = setTimeout(() => setIdle(true), IDLE_MS) }
+    const active = () => {
+      const now = Date.now()
+      if (now - last < 200) return // mousemove fires constantly: react at most 5 times a second
+      last = now
+      setIdle(false)
+      wait()
+    }
+    for (const ev of ACTIVITY) window.addEventListener(ev, active, { passive: true, capture: true })
+    wait()
+    return () => { clearTimeout(timer); for (const ev of ACTIVITY) window.removeEventListener(ev, active, { capture: true }) }
+  }, [on])
 
   // fade out while any video plays
   useEffect(() => {
@@ -75,8 +98,8 @@ export default function Snow() {
 
   return (
     <>
-      {on && (
-        <div className={`snow${paused ? ' is-paused' : ''}`} aria-hidden="true">
+      {on && flakes.length > 0 && (
+        <div className={`snow${paused || !idle ? ' is-paused' : ''}`} aria-hidden="true">
           {flakes.map((f, i) => <div key={i} className={`snow__flake${f.crystal ? ' crystal' : ''}`} style={f.style}><i /></div>)}
         </div>
       )}

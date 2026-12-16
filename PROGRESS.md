@@ -636,3 +636,8 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 - `components/Snow.tsx` + styles: CSS-only flakes (no canvas), fall/sway via `translate`, crystals spin via `rotate`; per-flake CSS variables; negative delays so it is already snowing on load. 170 flakes on desktop, 110 on tablets, 60 on phones; ~12% six-armed crystals (inline SVG). White core with an ice-blue rim so flakes show on the white page.
 - Shows 1 Dec–6 Jan by the visitor's date; `NEXT_PUBLIC_SNOW=on|off` overrides. Hidden for prefers-reduced-motion and in print. "Snow off / Snow on" button bottom-left, remembered per browser. Fades out while any video plays. Flakes are made in the browser, so cached pages are unchanged.
 - Tested locally: 61 fps headless without GPU, clicks pass through, off button persists, phone count 60, reduced motion shows nothing.
+
+### 15 Dec 2026 (later): idle snow, larger site on wide screens (Konstantin)
+- Snow now waits for 15 s without mouse, keyboard, scroll or touch, fades in over 2 s, and fades out (0.5 s) at the next movement; animations pause while hidden; flakes are only made the first time it shows. Still hidden while a video plays.
+- Desktop scale: the 1040px design is zoomed (CSS `zoom` on .page-top and .site-footer, not on the snow) in 5% steps from 1.1× at 1184px windows to 1.75× from 1860px; background images scale with it; the experts-wall decorations are hidden when scaled. Checked 8 pages at 1024–2560px: no sideways scroll. Phones and tablets unchanged.
+- Note: video thumbnails are 270p images, so they look softer when scaled up.

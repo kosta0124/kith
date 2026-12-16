@@ -639,5 +639,5 @@ How to read live styles: in the browser, `getComputedStyle` on the live element;
 
 ### 15 Dec 2026 (later): idle snow, larger site on wide screens (Konstantin)
 - Snow now waits for 15 s without mouse, keyboard, scroll or touch, fades in over 2 s, and fades out (0.5 s) at the next movement; animations pause while hidden; flakes are only made the first time it shows. Still hidden while a video plays.
-- Desktop scale: the 1040px design is zoomed (CSS `zoom` on .page-top and .site-footer, not on the snow) in 5% steps from 1.1× at 1184px windows to 1.75× from 1860px; background images scale with it; the experts-wall decorations are hidden when scaled. Checked 8 pages at 1024–2560px: no sideways scroll. Phones and tablets unchanged.
+- Desktop scale: the 1040px design is zoomed (CSS `zoom` on .page-top and .site-footer, not on the snow) in 5% steps from 1.1× at 1184px windows to 1.75× from 1860px (capped at 1.5× from 1600px on 15 Dec); background images scale with it; the experts-wall decorations are hidden when scaled. Checked 8 pages at 1024–2560px: no sideways scroll. Phones and tablets unchanged.
 - Note: video thumbnails are 270p images, so they look softer when scaled up.
